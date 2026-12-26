@@ -148,11 +148,14 @@ fun UpdateDialog(onDismiss: () -> Unit) {
         is UpdateState.Idle -> Triple(stringResource(R.string.upd_badge_manual), MaterialTheme.colorScheme.onSurfaceVariant, null)
     }
 
+    val cs = MaterialTheme.colorScheme
     ModalBottomSheet(
         onDismissRequest = { if (!busy) onDismiss() },
         sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = com.zenkai.recorder.ui.ZenkaiGlassSurface.SheetShape,
+        containerColor = com.zenkai.recorder.ui.ZenkaiGlassSurface.modalBaseColor(cs),
+        contentColor = cs.onSurface,
+        tonalElevation = 0.dp,
         dragHandle = {
             Box(
                 Modifier
@@ -166,6 +169,7 @@ fun UpdateDialog(onDismiss: () -> Unit) {
         Column(
             Modifier
                 .fillMaxWidth()
+                .background(com.zenkai.recorder.ui.ZenkaiGlassSurface.modalTopGloss(cs))
                 .navigationBarsPadding()
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 20.dp),
@@ -427,7 +431,7 @@ fun UpdateDialog(onDismiss: () -> Unit) {
                     Button(
                         onClick = { UpdateManager.check(ctx) },
                         shape = btnShape,
-                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                     ) {
                         Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -439,7 +443,7 @@ fun UpdateDialog(onDismiss: () -> Unit) {
                     Button(
                         onClick = { UpdateManager.check(ctx) },
                         shape = btnShape,
-                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                     ) {
                         Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -451,7 +455,7 @@ fun UpdateDialog(onDismiss: () -> Unit) {
                     Button(
                         onClick = { UpdateManager.download(ctx, s.release) },
                         shape = btnShape,
-                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                     ) {
                         Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -463,7 +467,7 @@ fun UpdateDialog(onDismiss: () -> Unit) {
                     OutlinedButton(
                         onClick = { UpdateManager.cancel(ctx) },
                         shape = btnShape,
-                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                     ) {
                         Text(stringResource(R.string.cancel), style = MaterialTheme.typography.labelLarge)
                     }
@@ -480,7 +484,7 @@ fun UpdateDialog(onDismiss: () -> Unit) {
                             }
                         },
                         shape = btnShape,
-                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                     ) {
                         Icon(Icons.Rounded.SystemUpdate, contentDescription = null, modifier = Modifier.size(18.dp))

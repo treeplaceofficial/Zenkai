@@ -96,7 +96,7 @@ fun rememberDeleter(onDone: () -> Unit): (List<Item>) -> Unit {
 /** Asks before deleting, as the original does. */
 @Composable
 fun DeleteDialog(count: Int, onDismiss: () -> Unit, onYes: () -> Unit) {
-    AlertDialog(
+    com.zenkai.recorder.ui.ZenkaiGlassDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.delete)) },
         text = { Text(stringResource(R.string.delete_ask, count)) },
@@ -109,7 +109,7 @@ fun DeleteDialog(count: Int, onDismiss: () -> Unit, onYes: () -> Unit) {
 fun RenameDialog(item: Item, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     var name by remember { mutableStateOf(item.name.substringBeforeLast('.')) }
-    AlertDialog(
+    com.zenkai.recorder.ui.ZenkaiGlassDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.rename)) },
         text = { OutlinedTextField(name, { name = it }, singleLine = true, modifier = Modifier.fillMaxWidth()) },
@@ -357,21 +357,19 @@ private fun facts(ctx: Context, item: Item): Facts {
 fun InfoDialog(item: Item, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val f by produceState<Facts?>(null, item.uri) { value = withContext(Dispatchers.IO) { facts(ctx, item) } }
-    AlertDialog(
+    com.zenkai.recorder.ui.ZenkaiGlassDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.info)) },
         text = {
-            Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) {
-                (f?.rows ?: emptyList()).forEach { (k, v) ->
-                    Row(Modifier.padding(vertical = 5.dp)) {
-                        Text(stringResource(k), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(124.dp))
-                        Text(v, style = MaterialTheme.typography.bodyMedium)
-                    }
+            (f?.rows ?: emptyList()).forEach { (k, v) ->
+                Row(Modifier.padding(vertical = 5.dp)) {
+                    Text(stringResource(k), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(124.dp))
+                    Text(v, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                 }
-                if (f == null) Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    androidx.compose.material3.CircularProgressIndicator(Modifier.padding(end = 12.dp).width(20.dp), strokeWidth = 2.dp)
-                    Text(stringResource(R.string.i_reading))
-                }
+            }
+            if (f == null) Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                androidx.compose.material3.CircularProgressIndicator(Modifier.padding(end = 12.dp).width(20.dp), strokeWidth = 2.dp)
+                Text(stringResource(R.string.i_reading))
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },

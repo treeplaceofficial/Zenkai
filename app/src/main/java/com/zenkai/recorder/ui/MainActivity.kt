@@ -238,18 +238,16 @@ private fun Root(fromOutside: Item?, consumed: () -> Unit) {
     // Before the first recording on a phone whose shell stops long work in the background: how to prevent it.
     val phone = com.zenkai.recorder.core.Phone
     val record: () -> Unit = { if (phone.found.entry.hard && !p.tipXiaomi) { xiaomiTip = true } else go() }
-    if (xiaomiTip) androidx.compose.material3.AlertDialog(
+    if (xiaomiTip) ZenkaiGlassDialog(
         onDismissRequest = { xiaomiTip = false; save { it.copy(tipXiaomi = true) } },
         title = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.hard_title, phone.found.name)) },
         text = {
-            androidx.compose.foundation.layout.Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) {
-                androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.hard_text))
-                for (r in phone.found.entry.rows) if (r.kind != com.zenkai.recorder.core.Firmware.Kind.POPUP) {
-                    if (r.kind == com.zenkai.recorder.core.Firmware.Kind.RECENTS) androidx.compose.material3.Text(phone.where(ctx, r), style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
-                    else {
-                        androidx.compose.material3.TextButton(onClick = { phone.open(ctx, r) }) { androidx.compose.material3.Text(phone.title(ctx, r.kind)) }
-                        androidx.compose.material3.Text(phone.where(ctx, r), style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
-                    }
+            androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.hard_text))
+            for (r in phone.found.entry.rows) if (r.kind != com.zenkai.recorder.core.Firmware.Kind.POPUP) {
+                if (r.kind == com.zenkai.recorder.core.Firmware.Kind.RECENTS) androidx.compose.material3.Text(phone.where(ctx, r), style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+                else {
+                    androidx.compose.material3.TextButton(onClick = { phone.open(ctx, r) }) { androidx.compose.material3.Text(phone.title(ctx, r.kind)) }
+                    androidx.compose.material3.Text(phone.where(ctx, r), style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
                 }
             }
         },
@@ -259,7 +257,7 @@ private fun Root(fromOutside: Item?, consumed: () -> Unit) {
     if (p.killed != 0) {
         val tip = remember(p.killed) { phone.tip(ctx, p.killed - 100) }
         if (tip == null) androidx.compose.runtime.LaunchedEffect(p.killed) { save { it.copy(killed = 0) } }
-        else androidx.compose.material3.AlertDialog(
+        else ZenkaiGlassDialog(
             onDismissRequest = { save { it.copy(killed = 0) } },
             title = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.cut_title)) },
             text = { androidx.compose.material3.Text(tip) },

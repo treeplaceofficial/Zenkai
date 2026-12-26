@@ -938,29 +938,43 @@ private fun TestRow(p: Prefs, plan: com.zenkai.recorder.ui.Plan) {
         else -> stringResource(R.string.mark_unknown) + "\n" + stringResource(R.string.test_honest)
     }, onClick = { if (job == null && known.runs.isEmpty()) run() else table = true })
     // Offered once on this system, never insisted on.
-    if (known.runs.isEmpty() && p.askedTest != Build.FINGERPRINT && job == null && !table) androidx.compose.material3.AlertDialog(
+    if (known.runs.isEmpty() && p.askedTest != Build.FINGERPRINT && job == null && !table) com.zenkai.recorder.ui.ZenkaiGlassDialog(
         onDismissRequest = { save { it.copy(askedTest = Build.FINGERPRINT) } },
         title = { Text(stringResource(R.string.test_title)) },
         text = { Text(stringResource(R.string.test_offer)) },
         confirmButton = { androidx.compose.material3.TextButton(onClick = { save { it.copy(askedTest = Build.FINGERPRINT) }; run() }) { Text(stringResource(R.string.test_go)) } },
         dismissButton = { androidx.compose.material3.TextButton(onClick = { save { it.copy(askedTest = Build.FINGERPRINT) } }) { Text(stringResource(R.string.later)) } },
     )
-    if (table) androidx.compose.material3.AlertDialog(
+    if (table) com.zenkai.recorder.ui.ZenkaiGlassDialog(
         onDismissRequest = { if (job == null) table = false },
         title = { Text(stringResource(R.string.phone_table)) },
+        scrollable = job == null,
         text = {
-            if (job != null) Column {
+            if (job != null) {
                 Text(stringResource(R.string.test_running))
                 androidx.compose.material3.LinearProgressIndicator(progress = { part }, modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
-            } else Column(Modifier.verticalScroll(rememberScrollState())) {
+            } else {
                 val rates = listOf(30, 60, plan.hz).distinct().filter { it <= plan.hz }
-                for (r in known.runs) {
-                    Text("${com.zenkai.recorder.ui.codecName(r.mime)} · ${r.w}×${r.h}", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
-                    Text(if (r.fps == 0) stringResource(R.string.phone_no) else stringResource(R.string.phone_got, r.fps) + "\n" + rates.joinToString("   ") { f -> "$f " + if (known.mark(r.mime, r.w, r.h, f) == Verified.Mark.OK) "✓" else "✗" }, style = MaterialTheme.typography.bodySmall)
+                for ((idx, r) in known.runs.withIndex()) {
+                    Text(
+                        "${com.zenkai.recorder.ui.codecName(r.mime)} · ${r.w}×${r.h}",
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.padding(top = if (idx == 0) 0.dp else 6.dp),
+                    )
+                    Text(
+                        if (r.fps == 0) stringResource(R.string.phone_no)
+                        else stringResource(R.string.phone_got, r.fps) + "\n" + rates.joinToString("   ") { f -> "$f " + if (known.mark(r.mime, r.w, r.h, f) == Verified.Mark.OK) "✓" else "✗" },
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                 }
-                Text(stringResource(R.string.phone_screen, plan.hz) + "\n" + stringResource(R.string.test_honest), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 12.dp))
+                Text(
+                    stringResource(R.string.phone_screen, plan.hz) + "\n" + stringResource(R.string.test_honest),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 10.dp),
+                )
                 val rows by androidx.compose.runtime.produceState(emptyList<com.zenkai.recorder.rec.Ready.Row>()) { value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.zenkai.recorder.rec.Ready.rows(ctx, p) } }
-                Text(stringResource(R.string.rp_ready), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp))
+                Text(stringResource(R.string.rp_ready), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 10.dp, bottom = 2.dp))
                 for (r in rows) Text((if (r.ok) "✓ " else "✗ ") + r.name + ": " + r.state, style = MaterialTheme.typography.bodySmall)
             }
         },

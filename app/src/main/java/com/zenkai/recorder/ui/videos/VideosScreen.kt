@@ -213,7 +213,7 @@ fun VideosScreen(
                         }
                         Box {
                             IconButton(onClick = { sortMenu = true }) { Icon(Icons.AutoMirrored.Rounded.Sort, stringResource(R.string.sort)) }
-                            DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
+                            com.zenkai.recorder.ui.ZenkaiGlassDropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
                                 listOf(R.string.sort_new, R.string.sort_old, R.string.sort_size, R.string.sort_long, R.string.sort_name).forEachIndexed { i, r ->
                                     DropdownMenuItem(text = { Text(stringResource(r)) }, leadingIcon = { RadioButton(selected = p.libSort == i, onClick = null) },
                                         onClick = { sortMenu = false; save { it.copy(libSort = i) } })
@@ -527,7 +527,7 @@ fun VideoRow(
         }
         if (!choosing && (onShare != null || onDelete != null)) Box {
             IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.more), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            com.zenkai.recorder.ui.ZenkaiGlassDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 onShare?.let { DropdownMenuItem(text = { Text(stringResource(R.string.share)) }, leadingIcon = { Icon(Icons.Outlined.Share, null) }, onClick = { menu = false; it() }) }
                 onFav?.let { DropdownMenuItem(text = { Text(stringResource(if (fav) R.string.fav_off else R.string.fav_on)) }, leadingIcon = { Icon(if (fav) Icons.Rounded.Star else Icons.Outlined.StarOutline, null) }, onClick = { menu = false; it() }) }
                 onTrim?.let { DropdownMenuItem(text = { Text(stringResource(R.string.trim)) }, leadingIcon = { Icon(Icons.Outlined.ContentCut, null) }, onClick = { menu = false; it() }) }
