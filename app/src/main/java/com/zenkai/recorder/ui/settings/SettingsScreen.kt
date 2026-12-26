@@ -112,7 +112,6 @@ import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.Alignment
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -207,11 +206,6 @@ fun SettingsScreen() {
         ISLAND -> R.string.h_island
         LOOK -> R.string.h_look
         else -> R.string.tab_settings
-    }
-    // Inside a section the round button would lie on the switches; the menu and every other tab keep it.
-    DisposableEffect(page) {
-        Chrome.fab.value = page == MAIN
-        onDispose { Chrome.fab.value = true }
     }
     val busy by remember { Rec.state.map { it.busy }.distinctUntilChanged() }.collectAsState(initial = false)
     Column(Modifier.fillMaxSize()) {

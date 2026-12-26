@@ -90,10 +90,6 @@ fun TrimScreen(onTrim: (Item, Boolean) -> Unit, onBack: (() -> Unit)? = null) {
     var progress by remember { mutableStateOf<Float?>(null) }
     var prog by remember { mutableFloatStateOf(0f) }
     BackHandler(joining) { joining = false; order.clear() }
-    androidx.compose.runtime.DisposableEffect(joining) {
-        com.zenkai.recorder.ui.Chrome.fab.value = !joining
-        onDispose { com.zenkai.recorder.ui.Chrome.fab.value = true }
-    }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) scope.launch {
             val item = withContext(Dispatchers.IO) { outside(ctx, uri) }
