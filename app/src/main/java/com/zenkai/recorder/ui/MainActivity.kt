@@ -220,7 +220,6 @@ private fun Root(fromOutside: Item?, consumed: () -> Unit) {
     var open by remember { mutableStateOf<Open?>(null) }
     LaunchedEffect(fromOutside) { if (fromOutside != null) { open = Open(fromOutside); consumed() } }
     BackHandler(open == null && tab != 0) { tab = 0 }
-    val busy by remember { Rec.state.map { it.busy }.distinctUntilChanged() }.collectAsState(initial = false)
     val p = prefs()
     // Permissions are asked when they are needed: notifications and the microphone at the first recording.
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -268,34 +267,28 @@ private fun Root(fromOutside: Item?, consumed: () -> Unit) {
         )
     }
 
-    // Four target tabs per Mandatory UI/UX Spec Section 3; Trim/Merge opens as a nested screen from Videos.
+    // Four target tabs; Trim/Merge opens as a nested screen from Videos.
     val wide = LocalConfiguration.current.screenWidthDp >= 600
     var trimOpen by rememberSaveable { mutableStateOf(false) }
     BackHandler(open == null && trimOpen) { trimOpen = false }
-    val items = remember {
+    val tabs = remember {
         listOf(
-            Triple(R.string.videos, Icons.Rounded.Videocam, Icons.Outlined.Videocam),
-            Triple(R.string.screenshots, Icons.Rounded.Image, Icons.Outlined.Image),
-            Triple(R.string.tab_settings, Icons.Rounded.Settings, Icons.Outlined.Settings),
-            Triple(R.string.support, Icons.Rounded.Support, Icons.Outlined.Support),
+            NavTab(R.string.videos, Icons.Rounded.Videocam, Icons.Outlined.Videocam),
+            NavTab(R.string.screenshots, Icons.Rounded.Image, Icons.Outlined.Image),
+            NavTab(R.string.tab_settings, Icons.Rounded.Settings, Icons.Outlined.Settings),
+            NavTab(R.string.support, Icons.Rounded.Support, Icons.Outlined.Support),
         )
     }
     val activeTab = if (trimOpen) -1 else tab
-    val showFab = (activeTab == 0) || busy
+    val stateHolder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+
+    // Synchronous 1-frame tab switching: zero fade/slide/crossfade on tab content,
+    // scroll position preserved via SaveableStateHolder, FAB isolated strictly inside VideosScreen.
     val content: @Composable (Modifier) -> Unit = { m ->
-        AnimatedContent(
-            targetState = activeTab,
-            transitionSpec = {
-                fadeIn(tween(130, delayMillis = 65, easing = FastOutSlowInEasing)) togetherWith
-                    fadeOut(tween(65, easing = FastOutSlowInEasing))
-            },
-            label = "tabs",
-            modifier = m,
-        ) { t ->
-            // Long lists stay readable on big screens: centered, not stretched.
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                Box(Modifier.fillMaxSize().widthIn(max = if (t == 0 || t == 1 || t == -1) 1400.dp else 860.dp)) {
-                    when (t) {
+        Box(m.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            Box(Modifier.fillMaxSize().widthIn(max = if (activeTab == 0 || activeTab == 1 || activeTab == -1) 1400.dp else 860.dp)) {
+                stateHolder.SaveableStateProvider(activeTab) {
+                    when (activeTab) {
                         -1 -> TrimScreen(
                             onTrim = { item, outside -> open = Open(item, trim = true, outside = outside) },
                             onBack = { trimOpen = false },
@@ -304,6 +297,7 @@ private fun Root(fromOutside: Item?, consumed: () -> Unit) {
                             onOpen = { item, trim -> open = Open(item, trim) },
                             onSettings = { tab = 2 },
                             onTrimTool = { trimOpen = true },
+                            fab = { RecordFab(onRecord = record) },
                         )
                         1 -> ShotsScreen(onOpen = { open = Open(it) })
                         2 -> SettingsScreen()
@@ -313,21 +307,20 @@ private fun Root(fromOutside: Item?, consumed: () -> Unit) {
             }
         }
     }
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
         if (wide) {
-            Row(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+            Row(Modifier.fillMaxSize()) {
                 NavigationRail(
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    header = { if (showFab) Box(Modifier.padding(top = 8.dp, bottom = 12.dp)) { RecordFab(onRecord = record) } },
                     modifier = Modifier.fillMaxHeight().systemBarsPadding(),
                 ) {
-                    items.forEachIndexed { i, (label, on, off) ->
+                    tabs.forEachIndexed { i, navTab ->
                         val selected = !trimOpen && tab == i
                         NavigationRailItem(
                             selected = selected,
                             onClick = { if (trimOpen || tab != i) { trimOpen = false; tab = i } },
-                            icon = { Icon(if (selected) on else off, stringResource(label)) },
-                            label = { Text(stringResource(label), maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelSmall) },
+                            icon = { Icon(if (selected) navTab.selectedIcon else navTab.unselectedIcon, stringResource(navTab.labelRes)) },
+                            label = { Text(stringResource(navTab.labelRes), maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelSmall) },
                             alwaysShowLabel = false,
                             colors = NavigationRailItemDefaults.colors(
                                 indicatorColor = com.zenkai.recorder.ui.theme.ZenkaiAccentSubtle,
@@ -341,33 +334,19 @@ private fun Root(fromOutside: Item?, consumed: () -> Unit) {
                 }
                 content(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding())
             }
-        } else Scaffold(
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            bottomBar = {
+        } else {
+            Box(Modifier.fillMaxSize()) {
+                content(Modifier.fillMaxSize())
                 if (!trimOpen) {
-                    NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 0.dp) {
-                        items.forEachIndexed { i, (label, on, off) ->
-                            val selected = tab == i
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = { if (tab != i) tab = i },
-                                icon = { Icon(if (selected) on else off, stringResource(label)) },
-                                label = { Text(stringResource(label), maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelSmall) },
-                                colors = NavigationBarItemDefaults.colors(
-                                    indicatorColor = com.zenkai.recorder.ui.theme.ZenkaiAccentSubtle,
-                                    selectedIconColor = MaterialTheme.colorScheme.tertiary,
-                                    selectedTextColor = MaterialTheme.colorScheme.tertiary,
-                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                ),
-                            )
-                        }
-                    }
+                    FloatingGlassNavBar(
+                        tabs = tabs,
+                        selectedTab = tab,
+                        onSelect = { next -> if (tab != next) tab = next },
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    )
                 }
-            },
-            floatingActionButton = { if (showFab) RecordFab(onRecord = record) },
-        ) { pad -> content(Modifier.padding(pad)) }
+            }
+        }
         AnimatedContent(
             targetState = open,
             transitionSpec = {
@@ -383,7 +362,7 @@ private fun Root(fromOutside: Item?, consumed: () -> Unit) {
     }
 }
 
-/** The blue record button of the original; red with a square while recording. */
+/** Record button isolated inside VideosScreen; turns red with a stop square while recording. */
 @Composable
 private fun RecordFab(onRecord: () -> Unit) {
     val ctx = LocalContext.current
@@ -407,26 +386,11 @@ private fun RecordFab(onRecord: () -> Unit) {
         contentColor = Color.White,
         modifier = Modifier.size(60.dp).semantics { contentDescription = desc },
     ) {
-        val stateKey = when {
-            s.phase == Phase.COUNTDOWN -> s.countdown
-            s.finalizing || s.phase == Phase.STARTING || s.phase == Phase.RECOVERING || s.phase == Phase.SHOOTING -> -1
-            live -> -2
-            else -> -3
-        }
-        AnimatedContent(
-            targetState = stateKey,
-            transitionSpec = {
-                (fadeIn(tween(140)) + scaleIn(tween(160), initialScale = 0.85f)) togetherWith
-                    (fadeOut(tween(100)) + scaleOut(tween(120), targetScale = 0.85f))
-            },
-            label = "fabIcon",
-        ) { key ->
-            when {
-                key >= 0 -> Text(key.toString(), style = MaterialTheme.typography.titleLarge)
-                key == -1 -> CircularProgressIndicator(Modifier.size(24.dp), color = Color.White, strokeWidth = 2.5.dp)
-                key == -2 -> Icon(Icons.Rounded.Stop, null, Modifier.size(30.dp))
-                else -> Icon(Icons.Rounded.Videocam, null, Modifier.size(28.dp))
-            }
+        when {
+            s.phase == Phase.COUNTDOWN -> Text(s.countdown.toString(), style = MaterialTheme.typography.titleLarge)
+            s.finalizing || s.phase == Phase.STARTING || s.phase == Phase.RECOVERING || s.phase == Phase.SHOOTING -> CircularProgressIndicator(Modifier.size(24.dp), color = Color.White, strokeWidth = 2.5.dp)
+            live -> Icon(Icons.Rounded.Stop, null, Modifier.size(30.dp))
+            else -> Icon(Icons.Rounded.Videocam, null, Modifier.size(28.dp))
         }
     }
 }
