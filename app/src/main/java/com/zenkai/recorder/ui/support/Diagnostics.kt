@@ -170,8 +170,15 @@ fun DiagnosticsScreen(onClose: () -> Unit) {
     val parts = remember { Diagnostics.parts(ctx) }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val dialogWindow = (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
-        androidx.compose.runtime.SideEffect {
-            dialogWindow?.setWindowAnimations(R.style.ZenkaiDialogWindowAnimation)
+        androidx.compose.runtime.DisposableEffect(dialogWindow) {
+            dialogWindow?.apply {
+                setLayout(
+                    android.view.WindowManager.LayoutParams.MATCH_PARENT,
+                    android.view.WindowManager.LayoutParams.MATCH_PARENT,
+                )
+                setWindowAnimations(0)
+            }
+            onDispose {}
         }
         BackHandler(onBack = onClose)
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
