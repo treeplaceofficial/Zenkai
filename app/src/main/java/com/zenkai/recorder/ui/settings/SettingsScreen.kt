@@ -11,15 +11,10 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -28,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material.icons.outlined.Crop
 import androidx.compose.material.icons.outlined.SettingsVoice
 import androidx.compose.material.icons.outlined.Thermostat
@@ -164,7 +160,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private class FpsMenu(val values: List<Int>, val names: List<String>, val off: Set<Int>, val heads: Map<Int, String>)
+private class FpsMenu(val values: List<Int>, val names: List<String>, val off: Set<Int>, val heads: Map<Int, String>, val headNotes: Map<Int, String> = emptyMap())
 private const val CUSTOM_BR = -2
 private val BITRATE = listOf(-1, 0, 1000, 2000, 4000, 6000, 8000, 10000, 12000, 16000, 20000, 25000, 30000, 40000, 50000, 60000, 80000, 100000, 120000, 150000, 200000, CUSTOM_BR)
 private val KEYS = listOf(1, 2, 3, 5)
@@ -195,10 +191,31 @@ private fun own(change: (Prefs) -> Prefs) = save { change(it).copy(profile = 0) 
 @Composable
 fun SettingsScreen(onSubPageChange: (Boolean) -> Unit = {}) {
     var page by rememberSaveable { mutableIntStateOf(MAIN) }
-    BackHandler(page != MAIN) { page = MAIN }
-    androidx.compose.runtime.LaunchedEffect(page) { onSubPageChange(page != MAIN) }
+    val isRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val overlayHost = com.zenkai.recorder.ui.LocalZenkaiOverlayHost.current
+    var backProgress by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+
+    androidx.activity.compose.PredictiveBackHandler(
+        enabled = page != MAIN && overlayHost?.hasDialog != true && overlayHost?.hasFullScreen != true,
+    ) { progress ->
+        try {
+            progress.collect { backEvent ->
+                backProgress = backEvent.progress.coerceIn(0f, 1f)
+            }
+            backProgress = 0f
+            page = MAIN
+        } catch (_: kotlinx.coroutines.CancellationException) {
+            backProgress = 0f
+        }
+    }
+
+    androidx.compose.runtime.LaunchedEffect(page) {
+        backProgress = 0f
+        onSubPageChange(page != MAIN)
+    }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { onSubPageChange(false) } }
-    val title = when (page) {
+
+    fun titleFor(pg: Int): Int = when (pg) {
         VIDEO -> R.string.h_video
         SOUND -> R.string.h_audio
         CONTROL -> R.string.h_control
@@ -211,51 +228,86 @@ fun SettingsScreen(onSubPageChange: (Boolean) -> Unit = {}) {
         LOOK -> R.string.h_look
         else -> R.string.tab_settings
     }
+
     val busy by remember { Rec.state.map { it.busy }.distinctUntilChanged() }.collectAsState(initial = false)
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        TopBar(stringResource(title), nav = if (page == MAIN) null else ({
-            IconButton(onClick = { page = MAIN }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back)) }
-        }))
+    val mainScroll = rememberScrollState()
+
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AnimatedContent(
             targetState = page,
             transitionSpec = {
                 val forward = targetState != MAIN
-                slideInHorizontally(tween(200, easing = FastOutSlowInEasing)) { full -> if (forward) full else -full } togetherWith
-                    slideOutHorizontally(tween(200, easing = FastOutSlowInEasing)) { full -> if (forward) -full / 3 else full / 3 }
+                if (forward) {
+                    com.zenkai.recorder.ui.ZenkaiMotion.nestedEnter(isRtl) togetherWith
+                        com.zenkai.recorder.ui.ZenkaiMotion.parentParallaxExit(isRtl)
+                } else {
+                    com.zenkai.recorder.ui.ZenkaiMotion.parentParallaxPopEnter(isRtl) togetherWith
+                        com.zenkai.recorder.ui.ZenkaiMotion.nestedPopExit(isRtl)
+                }
             },
-            label = "page",
+            label = "settingsPage",
         ) { pg ->
             val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
             val navBottom = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-            val scrollMod = if (pg != MAIN) {
-                Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background)
-                    .navigationBarsPadding()
-                    .imePadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(bottom = 24.dp)
-            } else {
-                Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background)
-                    .verticalScroll(rememberScrollState())
-                    .padding(bottom = if (wide) 32.dp else navBottom + com.zenkai.recorder.ui.FloatingDockBottomClearance)
-            }
-            Column(scrollMod) {
-                if (busy) Note(stringResource(R.string.settings_busy))
-                when (pg) {
-                    VIDEO -> Video()
-                    SOUND -> Sound()
-                    CONTROL -> Control()
-                    MAGIC -> Magic()
-                    CAMERA -> Camera()
-                    LOGO -> Logo()
-                    BANNER -> Banner()
-                    FILES -> Files()
-                    ISLAND -> Group { Island(prefs()) }
-                    LOOK -> Look()
-                    else -> Main { page = it }
+            val isSub = pg != MAIN
+            val pageScroll = if (isSub) rememberScrollState() else mainScroll
+
+            val pageMod = Modifier
+                .fillMaxSize()
+                .then(
+                    if (isSub && backProgress > 0f) {
+                        Modifier.graphicsLayer {
+                            val dir = if (isRtl) -1f else 1f
+                            translationX = size.width * 0.14f * backProgress * dir
+                            val s = 1f - 0.03f * backProgress
+                            scaleX = s
+                            scaleY = s
+                        }
+                    } else {
+                        Modifier
+                    },
+                )
+                .background(MaterialTheme.colorScheme.background)
+
+            Column(pageMod) {
+                TopBar(
+                    title = stringResource(titleFor(pg)),
+                    nav = if (!isSub) null else ({
+                        IconButton(onClick = { page = MAIN }) {
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back))
+                        }
+                    }),
+                )
+                val scrollMod = if (isSub) {
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .imePadding()
+                        .verticalScroll(pageScroll)
+                        .padding(bottom = 24.dp)
+                } else {
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .verticalScroll(pageScroll)
+                        .padding(bottom = if (wide) 32.dp else navBottom + com.zenkai.recorder.ui.FloatingDockBottomClearance)
+                }
+                Column(scrollMod) {
+                    if (busy) Note(stringResource(R.string.settings_busy))
+                    when (pg) {
+                        VIDEO -> Video()
+                        SOUND -> Sound()
+                        CONTROL -> Control()
+                        MAGIC -> Magic()
+                        CAMERA -> Camera()
+                        LOGO -> Logo()
+                        BANNER -> Banner()
+                        FILES -> Files()
+                        ISLAND -> Group { Island(prefs()) }
+                        LOOK -> Look()
+                        else -> Main { page = it }
+                    }
                 }
             }
         }
@@ -379,9 +431,13 @@ private fun Video() {
                 return if (size != null) ctx.getString(R.string.fps_at, f, "${size}p") else ctx.getString(R.string.fps_no, f)
             }
             val names = inside.map { r -> if (r.why == Rates.Why.ENCODER) wayOut(r.fps) else if (r.fps == hz) ctx.getString(R.string.fps_top, r.fps) else "${r.fps} FPS" } +
-                above.map { r -> ctx.getString(R.string.fps_screen, r.fps, hz) }
+                above.map { r -> "${r.fps} FPS" }
             val off = (inside + above).withIndex().filter { it.value.why != Rates.Why.OK }.map { it.index }.toSet()
-            FpsMenu((inside + above).map { if (it.fps == hz && it.why == Rates.Why.OK) 0 else it.fps }, names, off, if (above.isEmpty()) emptyMap() else mapOf(inside.size to ctx.getString(R.string.fps_up_header)))
+            val note = above.firstOrNull()?.let { r ->
+                ctx.getString(R.string.fps_screen, r.fps, hz).substringAfter(" — ", "").takeIf { it.isNotBlank() }
+            }
+            val headNotes = if (above.isEmpty() || note == null) emptyMap() else mapOf(inside.size to note)
+            FpsMenu((inside + above).map { if (it.fps == hz && it.why == Rates.Why.OK) 0 else it.fps }, names, off, if (above.isEmpty()) emptyMap() else mapOf(inside.size to ctx.getString(R.string.fps_up_header)), headNotes)
         }
         val fpsNow = fpsMenu.values.indexOf(if (p.fps >= hz) 0 else p.fps)
         val fpsSub = when {
@@ -390,7 +446,7 @@ private fun Video() {
             encMax < p.fps -> ctx.getString(R.string.fps_sub_no)
             else -> ctx.getString(R.string.fps_sub_ok)
         } + if (p.rungText.isNotEmpty() && p.rungSig == Quality.rungSig(plan.q, p)) "\n" + ctx.getString(R.string.rung_mark, p.rungText) else ""
-        ChoiceRow(Icons.Outlined.Speed, stringResource(R.string.fps_t2), fpsMenu.names, fpsNow, headers = fpsMenu.heads, disabled = fpsMenu.off, value = "${if (p.fps == 0) plan.fps else minOf(p.fps, hz)} FPS", sub = fpsSub, hint = stringResource(R.string.h2_fps_t2)) { i -> own { it.copy(fps = fpsMenu.values[i]) } }
+        ChoiceRow(Icons.Outlined.Speed, stringResource(R.string.fps_t2), fpsMenu.names, fpsNow, headers = fpsMenu.heads, headerNotes = fpsMenu.headNotes, disabled = fpsMenu.off, value = "${if (p.fps == 0) plan.fps else minOf(p.fps, hz)} FPS", sub = fpsSub, hint = stringResource(R.string.h2_fps_t2)) { i -> own { it.copy(fps = fpsMenu.values[i]) } }
         SwitchRow(Icons.Outlined.Timer, stringResource(R.string.cfr), stringResource(if (p.cfr) R.string.cfr_on else R.string.cfr_off) + if (p.cfr && p.engine == 1) "\n" + stringResource(R.string.cfr_engine) else "", p.cfr) { v -> save { it.copy(cfr = v) } }
 
         val maxBr = plan.caps?.maxBitrate ?: Int.MAX_VALUE

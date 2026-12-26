@@ -149,6 +149,12 @@ fun UpdateDialog(onDismiss: () -> Unit) {
     }
 
     val cs = MaterialTheme.colorScheme
+    val overlayHost = com.zenkai.recorder.ui.LocalZenkaiOverlayHost.current
+    androidx.compose.runtime.DisposableEffect(overlayHost) {
+        overlayHost?.acquireSheetBlur()
+        onDispose { overlayHost?.releaseSheetBlur() }
+    }
+
     ModalBottomSheet(
         onDismissRequest = { if (!busy) onDismiss() },
         sheetState = sheetState,
@@ -156,15 +162,9 @@ fun UpdateDialog(onDismiss: () -> Unit) {
         containerColor = com.zenkai.recorder.ui.ZenkaiGlassSurface.modalBaseColor(cs),
         contentColor = cs.onSurface,
         tonalElevation = 0.dp,
-        dragHandle = {
-            Box(
-                Modifier
-                    .padding(top = 12.dp, bottom = 6.dp)
-                    .size(width = 36.dp, height = 4.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
-            )
-        },
+        scrimColor = Color.Black.copy(alpha = com.zenkai.recorder.ui.ZenkaiMotion.DIALOG_SCRIM_ALPHA),
+        contentWindowInsets = { androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0) },
+        dragHandle = null,
     ) {
         Column(
             Modifier
@@ -172,56 +172,70 @@ fun UpdateDialog(onDismiss: () -> Unit) {
                 .background(com.zenkai.recorder.ui.ZenkaiGlassSurface.modalTopGloss(cs))
                 .navigationBarsPadding()
                 .padding(horizontal = 20.dp)
-                .padding(bottom = 20.dp),
+                .padding(top = 12.dp, bottom = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            // Header: title + status pill on left, circular close button on right
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.SpaceBetween,
+            // Unified drag handle inside the same monolithic surface — zero horizontal seam.
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center,
             ) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(
+                    Modifier
+                        .size(width = 36.dp, height = 4.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)),
+                )
+            }
+
+            // Header: title & close button vertically aligned on the same row, status pill cleanly below.
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
                     Text(
                         stringResource(R.string.updates_title),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f),
                     )
-                    Surface(
-                        shape = CircleShape,
-                        color = badge.second.copy(alpha = 0.16f),
-                    ) {
-                        Row(
-                            Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    if (!busy) {
+                        Box(
+                            Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                                .clickable(onClick = onDismiss),
+                            contentAlignment = Alignment.Center,
                         ) {
-                            badge.third?.let { ic ->
-                                Icon(ic, contentDescription = null, tint = badge.second, modifier = Modifier.size(15.dp))
-                            }
-                            Text(
-                                badge.first,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = badge.second,
-                                fontWeight = FontWeight.SemiBold,
+                            Icon(
+                                Icons.Rounded.Close,
+                                contentDescription = stringResource(R.string.close),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp),
                             )
                         }
                     }
                 }
-                if (!busy) {
-                    Box(
-                        Modifier
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                            .clickable(onClick = onDismiss),
-                        contentAlignment = Alignment.Center,
+                Surface(
+                    shape = CircleShape,
+                    color = badge.second.copy(alpha = 0.16f),
+                ) {
+                    Row(
+                        Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Icon(
-                            Icons.Rounded.Close,
-                            contentDescription = stringResource(R.string.close),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp),
+                        badge.third?.let { ic ->
+                            Icon(ic, contentDescription = null, tint = badge.second, modifier = Modifier.size(15.dp))
+                        }
+                        Text(
+                            badge.first,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = badge.second,
+                            fontWeight = FontWeight.SemiBold,
                         )
                     }
                 }

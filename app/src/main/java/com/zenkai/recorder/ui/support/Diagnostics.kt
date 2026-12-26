@@ -26,13 +26,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.zenkai.recorder.App
 import com.zenkai.recorder.BuildConfig
 import com.zenkai.recorder.R
@@ -168,20 +169,33 @@ object Diagnostics {
 fun DiagnosticsScreen(onClose: () -> Unit) {
     val ctx = LocalContext.current
     val parts = remember { Diagnostics.parts(ctx) }
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        val dialogWindow = (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
-        androidx.compose.runtime.DisposableEffect(dialogWindow) {
-            dialogWindow?.apply {
-                setLayout(
-                    android.view.WindowManager.LayoutParams.MATCH_PARENT,
-                    android.view.WindowManager.LayoutParams.MATCH_PARENT,
-                )
-                setWindowAnimations(0)
+    val isRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    com.zenkai.recorder.ui.ZenkaiFullScreenOverlay(onDismissRequest = onClose) {
+        var backProgress by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+        androidx.activity.compose.PredictiveBackHandler(enabled = true) { progress ->
+            try {
+                progress.collect { backEvent ->
+                    backProgress = backEvent.progress.coerceIn(0f, 1f)
+                }
+                backProgress = 0f
+                onClose()
+            } catch (_: kotlinx.coroutines.CancellationException) {
+                backProgress = 0f
             }
-            onDispose {}
         }
-        BackHandler(onBack = onClose)
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
+        Surface(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    val dir = if (isRtl) -1f else 1f
+                    translationX = size.width * 0.12f * backProgress * dir
+                    val s = 1f - 0.03f * backProgress
+                    scaleX = s
+                    scaleY = s
+                },
+            color = MaterialTheme.colorScheme.background,
+            contentColor = MaterialTheme.colorScheme.onBackground,
+        ) {
             Column(Modifier.fillMaxSize().navigationBarsPadding()) {
                 TopBar(stringResource(R.string.diag), nav = {
                     IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back)) }

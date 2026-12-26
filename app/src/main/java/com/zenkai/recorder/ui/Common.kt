@@ -291,18 +291,42 @@ fun SwitchRow(icon: ImageVector?, title: String, sub: String?, checked: Boolean,
 
 /** A row that opens a list to choose from: the chosen one, then what it means. */
 @Composable
-fun ChoiceRow(icon: ImageVector?, title: String, options: List<String>, selected: Int, enabled: Boolean = true, sub: String? = null, disabled: Set<Int> = emptySet(), headers: Map<Int, String> = emptyMap(), hint: String? = null, value: String? = null, onSelect: (Int) -> Unit) {
+fun ChoiceRow(
+    icon: ImageVector?,
+    title: String,
+    options: List<String>,
+    selected: Int,
+    enabled: Boolean = true,
+    sub: String? = null,
+    disabled: Set<Int> = emptySet(),
+    headers: Map<Int, String> = emptyMap(),
+    headerNotes: Map<Int, String> = emptyMap(),
+    hint: String? = null,
+    value: String? = null,
+    onSelect: (Int) -> Unit,
+) {
     var open by remember { mutableStateOf(false) }
     ItemRow(icon, title, listOfNotNull(sub, hint).joinToString("\n"), enabled, onClick = { open = true }, value = value ?: options.getOrNull(selected)?.replace(" — ", ", ") ?: "—")
-    if (open) ChoiceDialog(title, options, selected, disabled, headers, onDismiss = { open = false }) { open = false; onSelect(it) }
+    if (open) ChoiceDialog(title, options, selected, disabled, headers, headerNotes, onDismiss = { open = false }) { open = false; onSelect(it) }
 }
 
 /**
- * A compact list: one line per choice. "Name — detail" shows the name and, to the right in grey, the detail.
- * [headers] puts a small caption before the choice with that index.
+ * A compact list of choices. Short "Name — detail" pairs sit on one row; longer names or
+ * explanations stack full-width below the title without ellipsis so no meaning is ever cut off.
+ * [headers] puts a small caption before the choice with that index; [headerNotes] adds an optional
+ * explanatory line once underneath that caption.
  */
 @Composable
-fun ChoiceDialog(title: String, options: List<String>, selected: Int, disabled: Set<Int> = emptySet(), headers: Map<Int, String> = emptyMap(), onDismiss: () -> Unit, onSelect: (Int) -> Unit) {
+fun ChoiceDialog(
+    title: String,
+    options: List<String>,
+    selected: Int,
+    disabled: Set<Int> = emptySet(),
+    headers: Map<Int, String> = emptyMap(),
+    headerNotes: Map<Int, String> = emptyMap(),
+    onDismiss: () -> Unit,
+    onSelect: (Int) -> Unit,
+) {
     ZenkaiGlassDialog(
         onDismissRequest = onDismiss,
         title = { Text(title, style = MaterialTheme.typography.titleLarge) },
@@ -311,35 +335,67 @@ fun ChoiceDialog(title: String, options: List<String>, selected: Int, disabled: 
                 headers[i]?.let { h ->
                     Text(
                         h, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 4.dp, top = if (i == 0) 0.dp else 12.dp, bottom = 4.dp),
+                        modifier = Modifier.padding(start = 4.dp, top = if (i == 0) 0.dp else 12.dp, bottom = if (headerNotes[i] != null) 2.dp else 4.dp),
                     )
+                    headerNotes[i]?.let { note ->
+                        Text(
+                            note,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 6.dp),
+                        )
+                    }
                 }
                 val on = i !in disabled
                 val cut = o.indexOf(" — ")
                 val name = if (cut > 0) o.substring(0, cut) else o
                 val detail = if (cut > 0) o.substring(cut + 3) else null
+                val stackDetail = detail != null && (name.length > 18 || detail.length > 22)
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
                         .background(if (i == selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent)
                         .selectable(i == selected, enabled = on, role = Role.RadioButton) { onSelect(i) }
-                        .padding(vertical = 7.dp, horizontal = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                        .padding(vertical = 8.dp, horizontal = 6.dp),
+                    verticalAlignment = if (stackDetail || name.length > 26) Alignment.Top else Alignment.CenterVertically,
                 ) {
-                    RadioButton(selected = i == selected, onClick = null, enabled = on, modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(12.dp))
-                    Text(
-                        name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
-                        modifier = if (detail == null) Modifier.weight(1f) else Modifier,
+                    RadioButton(
+                        selected = i == selected,
+                        onClick = null,
+                        enabled = on,
+                        modifier = Modifier.padding(top = if (stackDetail || name.length > 26) 2.dp else 0.dp).size(20.dp),
                     )
-                    if (detail != null) {
-                        Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(12.dp))
+                    if (stackDetail) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                name,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                detail,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (on) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.outline,
+                            )
+                        }
+                    } else {
                         Text(
-                            detail, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                            color = if (on) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.outline,
-                            modifier = Modifier.weight(1f),
+                            name,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
+                            modifier = if (detail == null) Modifier.weight(1f) else Modifier,
                         )
+                        if (detail != null) {
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                detail,
+                                style = MaterialTheme.typography.bodyMedium,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                                color = if (on) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.outline,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
                     }
                 }
             }

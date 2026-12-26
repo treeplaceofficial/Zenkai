@@ -90,7 +90,10 @@ private val PillShape = RoundedCornerShape(26.dp)
 fun FloatingGlassNavBar(
     tabs: List<NavTab>,
     selectedTab: Int,
-    onSelect: (Int) -> Unit,
+    pageProgress: Float,
+    onTapTab: (Int) -> Unit,
+    onScrubProgress: (Float) -> Unit,
+    onScrubEnd: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (tabs.isEmpty()) return
@@ -100,50 +103,32 @@ fun FloatingGlassNavBar(
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val density = LocalDensity.current
     val view = LocalView.current
-    val scope = rememberCoroutineScope()
 
     val currentSelected by rememberUpdatedState(selectedTab)
-    val currentOnSelect by rememberUpdatedState(onSelect)
+    val currentOnTap by rememberUpdatedState(onTapTab)
+    val currentOnScrub by rememberUpdatedState(onScrubProgress)
+    val currentOnScrubEnd by rememberUpdatedState(onScrubEnd)
     val currentIsRtl by rememberUpdatedState(isRtl)
 
     var barWidthPx by remember { mutableIntStateOf(0) }
     var isDragging by remember { mutableStateOf(false) }
 
-    val pillX = remember { Animatable(0f) }
-    var pillInitialized by remember { mutableStateOf(false) }
-
     val tabCount = tabs.size
+    val maxIndexF = (tabCount - 1).coerceAtLeast(0).toFloat()
     val horizontalInsetPx = with(density) { 5.dp.toPx() }
     val innerWidthPx = (barWidthPx - horizontalInsetPx * 2f).coerceAtLeast(0f)
     val slotWidthPx = if (tabCount > 0) innerWidthPx / tabCount else 0f
     val maxPillOffsetPx = (innerWidthPx - slotWidthPx).coerceAtLeast(0f)
 
-    fun visualSlotOf(tabIndex: Int): Int =
-        if (isRtl) (tabCount - 1 - tabIndex).coerceIn(0, tabCount - 1)
-        else tabIndex.coerceIn(0, tabCount - 1)
-
-    // Keep the sliding pill synced with selectedTab when not actively scrubbing.
-    LaunchedEffect(selectedTab, barWidthPx, isDragging, isRtl) {
-        if (barWidthPx <= 0) return@LaunchedEffect
-        val target = (visualSlotOf(selectedTab) * slotWidthPx).coerceIn(0f, maxPillOffsetPx)
-        if (!pillInitialized) {
-            pillX.snapTo(target)
-            pillInitialized = true
-        } else if (!isDragging) {
-            pillX.animateTo(
-                targetValue = target,
-                animationSpec = spring(
-                    dampingRatio = 0.78f,
-                    stiffness = Spring.StiffnessMediumLow,
-                ),
-            )
-        }
-    }
+    // Single source of truth: pill X tracks HorizontalPager's continuous progress 1-to-1.
+    val clampedProgress = pageProgress.coerceIn(0f, maxIndexF)
+    val visualProgress = if (isRtl) (maxIndexF - clampedProgress) else clampedProgress
+    val pillTranslationX = (visualProgress * slotWidthPx).coerceIn(0f, maxPillOffsetPx)
 
     // Subtle lift & brighter highlight while scrubbing.
     val pillScale by animateFloatAsState(
         targetValue = if (isDragging) 1.04f else 1f,
-        animationSpec = spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMedium),
+        animationSpec = ZenkaiMotion.MicroSpring,
         label = "pillScale",
     )
 
@@ -223,22 +208,21 @@ fun FloatingGlassNavBar(
                         var scrubbing = false
                         var lastTab = currentSelected
 
+                        fun progressAt(x: Float): Float {
+                            val w = size.width.toFloat()
+                            if (w <= 0f) return currentSelected.toFloat()
+                            val inset = 5.dp.toPx()
+                            val inner = (w - inset * 2f).coerceAtLeast(1f)
+                            val slotW = inner / tabCount
+                            val visual = ((x - inset - slotW / 2f) / slotW).coerceIn(0f, maxIndexF)
+                            return if (currentIsRtl) (maxIndexF - visual) else visual
+                        }
+
                         fun slotAt(x: Float): Int {
                             val w = size.width.toFloat()
                             if (w <= 0f) return currentSelected
                             val raw = ((x / w) * tabCount).toInt().coerceIn(0, tabCount - 1)
                             return if (currentIsRtl) (tabCount - 1 - raw) else raw
-                        }
-
-                        fun updatePillForX(x: Float) {
-                            val w = size.width.toFloat()
-                            if (w <= 0f) return
-                            val inset = 5.dp.toPx()
-                            val inner = (w - inset * 2f).coerceAtLeast(0f)
-                            val slotW = inner / tabCount
-                            val maxOff = (inner - slotW).coerceAtLeast(0f)
-                            val target = (x - inset - slotW / 2f).coerceIn(0f, maxOff)
-                            scope.launch { pillX.snapTo(target) }
                         }
 
                         while (true) {
@@ -253,12 +237,12 @@ fun FloatingGlassNavBar(
                             }
                             if (scrubbing) {
                                 change.consume()
-                                updatePillForX(change.position.x)
-                                val next = slotAt(change.position.x)
-                                if (next != lastTab) {
-                                    lastTab = next
+                                val targetProgress = progressAt(change.position.x)
+                                currentOnScrub(targetProgress)
+                                val nearest = kotlin.math.round(targetProgress).toInt().coerceIn(0, tabCount - 1)
+                                if (nearest != lastTab) {
+                                    lastTab = nearest
                                     performTickHaptic()
-                                    currentOnSelect(next)
                                 }
                             }
                         }
@@ -267,14 +251,16 @@ fun FloatingGlassNavBar(
                             val tapped = slotAt(downX)
                             if (tapped != currentSelected) {
                                 performTickHaptic()
-                                currentOnSelect(tapped)
+                                currentOnTap(tapped)
                             }
+                        } else {
+                            currentOnScrubEnd(lastTab)
                         }
                         isDragging = false
                     }
                 },
         ) {
-            // Sliding glass pill indicator (physical left-anchored + GPU-layer translationX for LTR & RTL).
+            // Sliding glass pill indicator synced 1-to-1 with HorizontalPager progress (LTR & RTL).
             if (barWidthPx > 0 && slotWidthPx > 0f) {
                 val pillWidthDp = with(density) { slotWidthPx.toDp() }
                 Box(
@@ -284,7 +270,7 @@ fun FloatingGlassNavBar(
                         .fillMaxHeight()
                         .width(pillWidthDp)
                         .graphicsLayer {
-                            translationX = pillX.value
+                            translationX = pillTranslationX
                             scaleX = pillScale
                             scaleY = pillScale
                         }
