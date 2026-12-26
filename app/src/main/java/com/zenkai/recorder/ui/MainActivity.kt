@@ -280,14 +280,14 @@ private fun Root(fromOutside: Item?, consumed: () -> Unit) {
             Triple(R.string.support, Icons.Rounded.Support, Icons.Outlined.Support),
         )
     }
-    val showFab = (tab == 0 && !trimOpen && Chrome.fab.value) || busy
+    val activeTab = if (trimOpen) -1 else tab
+    val showFab = (activeTab == 0) || busy
     val content: @Composable (Modifier) -> Unit = { m ->
         AnimatedContent(
-            targetState = if (trimOpen) -1 else tab,
+            targetState = activeTab,
             transitionSpec = {
-                (fadeIn(tween(180, easing = FastOutSlowInEasing)) +
-                    scaleIn(tween(200, easing = FastOutSlowInEasing), initialScale = 0.985f)) togetherWith
-                    fadeOut(tween(110, easing = FastOutSlowInEasing))
+                fadeIn(tween(130, delayMillis = 65, easing = FastOutSlowInEasing)) togetherWith
+                    fadeOut(tween(65, easing = FastOutSlowInEasing))
             },
             label = "tabs",
             modifier = m,
@@ -325,7 +325,7 @@ private fun Root(fromOutside: Item?, consumed: () -> Unit) {
                         val selected = !trimOpen && tab == i
                         NavigationRailItem(
                             selected = selected,
-                            onClick = { trimOpen = false; tab = i },
+                            onClick = { if (trimOpen || tab != i) { trimOpen = false; tab = i } },
                             icon = { Icon(if (selected) on else off, stringResource(label)) },
                             label = { Text(stringResource(label), maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelSmall) },
                             alwaysShowLabel = false,
@@ -351,7 +351,7 @@ private fun Root(fromOutside: Item?, consumed: () -> Unit) {
                             val selected = tab == i
                             NavigationBarItem(
                                 selected = selected,
-                                onClick = { tab = i },
+                                onClick = { if (tab != i) tab = i },
                                 icon = { Icon(if (selected) on else off, stringResource(label)) },
                                 label = { Text(stringResource(label), maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelSmall) },
                                 colors = NavigationBarItemDefaults.colors(
