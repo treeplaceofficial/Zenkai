@@ -37,7 +37,7 @@ class Journal(val settings: Map<String, String>, val events: List<Event>) {
         }
 
         /**
-         * The report that 1.2.1 and 1.2.2 kept in another form ([settings] and [events] with their own names), as a journal.
+         * Converts a legacy JSON report ([settings] and [events] with legacy keys) into a [Journal].
          * An empty [end]: the recording was cut off, or went on in the next part.
          */
         fun old(settings: Map<String, String>, events: List<Event>, end: String): Journal {

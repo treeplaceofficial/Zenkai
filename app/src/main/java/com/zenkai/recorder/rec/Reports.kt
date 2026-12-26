@@ -17,7 +17,7 @@ object Reports {
     private fun dir(ctx: Context) = File(ctx.filesDir, "reports").apply { mkdirs() }
     private fun file(ctx: Context, uri: Uri) = File(dir(ctx), Journal.key(uri.toString()) + ".txt")
 
-    /** The journal of the recording at [uri]; [name] finds the report that 1.2.1 and 1.2.2 kept by the file's name. */
+    /** The journal of the recording at [uri]; [name] also checks legacy JSON reports stored by file name. */
     fun of(ctx: Context, uri: Uri, name: String): Journal? = runCatching { file(ctx, uri).takeIf { it.exists() }?.readText()?.let(Journal::parse) }.getOrNull()
         ?: runCatching { oldFile(ctx, name).takeIf { it.exists() }?.let { old(JSONObject(it.readText())) } }.getOrNull()
 

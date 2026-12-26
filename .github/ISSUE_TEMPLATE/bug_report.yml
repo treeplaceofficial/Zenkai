@@ -7,7 +7,7 @@ body:
     id: version
     attributes:
       label: Версия Zenkai
-      placeholder: Например, 1.4.0 (сборка 10900)
+      placeholder: Например, 1.4.5 (сборка 10905)
     validations:
       required: true
   - type: input
