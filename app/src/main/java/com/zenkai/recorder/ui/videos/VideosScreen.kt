@@ -28,6 +28,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -142,7 +144,12 @@ else arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
 /** The first tab: what is being recorded now, then all recordings, newest first. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun VideosScreen(onOpen: (Item, Boolean) -> Unit, onSettings: () -> Unit, onTrimTool: () -> Unit = {}) {
+fun VideosScreen(
+    onOpen: (Item, Boolean) -> Unit,
+    onSettings: () -> Unit,
+    onTrimTool: () -> Unit = {},
+    fab: @Composable () -> Unit = {},
+) {
     val ctx = LocalContext.current
     val p = prefs()
     val busy by remember { Rec.state.map { it.busy }.distinctUntilChanged() }.collectAsState(initial = false)
@@ -180,92 +187,107 @@ fun VideosScreen(onOpen: (Item, Boolean) -> Unit, onSettings: () -> Unit, onTrim
         }
     }
 
-    Column(Modifier.fillMaxSize()) {
-        if (choosing) {
-            TopBar(
-                stringResource(R.string.chosen, picked.size),
-                nav = { IconButton(onClick = { picked.clear() }) { Icon(Icons.Rounded.Close, stringResource(R.string.cancel)) } },
-            ) {
-                IconButton(onClick = { picked.clear(); picked.addAll(shown.map { it.uri }) }) { Icon(Icons.Rounded.SelectAll, stringResource(R.string.select_all)) }
-                IconButton(onClick = { Actions.share(ctx, videos.filter { it.uri in picked }) }) { Icon(Icons.Rounded.Share, stringResource(R.string.share)) }
-                IconButton(onClick = { asking = videos.filter { it.uri in picked } }) { Icon(Icons.Rounded.Delete, stringResource(R.string.delete)) }
-            }
-        } else Column(
-            Modifier.fillMaxWidth().padding(bottom = 4.dp),
-        ) {
-            TopBar(stringResource(R.string.title_videos)) {
-                IconButton(onClick = onTrimTool) {
-                    Icon(Icons.Outlined.ContentCut, stringResource(R.string.video_trimmer))
+    val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
+    val navBottom = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
+            if (choosing) {
+                TopBar(
+                    stringResource(R.string.chosen, picked.size),
+                    nav = { IconButton(onClick = { picked.clear() }) { Icon(Icons.Rounded.Close, stringResource(R.string.cancel)) } },
+                ) {
+                    IconButton(onClick = { picked.clear(); picked.addAll(shown.map { it.uri }) }) { Icon(Icons.Rounded.SelectAll, stringResource(R.string.select_all)) }
+                    IconButton(onClick = { Actions.share(ctx, videos.filter { it.uri in picked }) }) { Icon(Icons.Rounded.Share, stringResource(R.string.share)) }
+                    IconButton(onClick = { asking = videos.filter { it.uri in picked } }) { Icon(Icons.Rounded.Delete, stringResource(R.string.delete)) }
                 }
-                if (videos.isNotEmpty()) {
-                    IconButton(onClick = { searching = !searching; if (!searching) query = "" }) {
-                        Icon(if (searching) Icons.Rounded.Close else Icons.Rounded.Search, stringResource(R.string.search))
+            } else Column(
+                Modifier.fillMaxWidth().padding(bottom = 4.dp),
+            ) {
+                TopBar(stringResource(R.string.title_videos)) {
+                    IconButton(onClick = onTrimTool) {
+                        Icon(Icons.Outlined.ContentCut, stringResource(R.string.video_trimmer))
                     }
-                    Box {
-                        IconButton(onClick = { sortMenu = true }) { Icon(Icons.AutoMirrored.Rounded.Sort, stringResource(R.string.sort)) }
-                        DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
-                            listOf(R.string.sort_new, R.string.sort_old, R.string.sort_size, R.string.sort_long, R.string.sort_name).forEachIndexed { i, r ->
-                                DropdownMenuItem(text = { Text(stringResource(r)) }, leadingIcon = { RadioButton(selected = p.libSort == i, onClick = null) },
-                                    onClick = { sortMenu = false; save { it.copy(libSort = i) } })
+                    if (videos.isNotEmpty()) {
+                        IconButton(onClick = { searching = !searching; if (!searching) query = "" }) {
+                            Icon(if (searching) Icons.Rounded.Close else Icons.Rounded.Search, stringResource(R.string.search))
+                        }
+                        Box {
+                            IconButton(onClick = { sortMenu = true }) { Icon(Icons.AutoMirrored.Rounded.Sort, stringResource(R.string.sort)) }
+                            DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
+                                listOf(R.string.sort_new, R.string.sort_old, R.string.sort_size, R.string.sort_long, R.string.sort_name).forEachIndexed { i, r ->
+                                    DropdownMenuItem(text = { Text(stringResource(r)) }, leadingIcon = { RadioButton(selected = p.libSort == i, onClick = null) },
+                                        onClick = { sortMenu = false; save { it.copy(libSort = i) } })
+                                }
+                                HorizontalDivider()
+                                DropdownMenuItem(text = { Text(stringResource(R.string.only_favs)) }, leadingIcon = { Checkbox(checked = onlyFav, onCheckedChange = null) },
+                                    onClick = { onlyFav = !onlyFav; sortMenu = false })
                             }
-                            HorizontalDivider()
-                            DropdownMenuItem(text = { Text(stringResource(R.string.only_favs)) }, leadingIcon = { Checkbox(checked = onlyFav, onCheckedChange = null) },
-                                onClick = { onlyFav = !onlyFav; sortMenu = false })
                         }
                     }
                 }
+                AnimatedVisibility(searching, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+                    OutlinedTextField(
+                        query, { query = it }, singleLine = true, placeholder = { Text(stringResource(R.string.search_hint)) },
+                        leadingIcon = { Icon(Icons.Rounded.Search, null) }, shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                    )
+                }
+                AnimatedVisibility(showLive, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+                    Live()
+                }
             }
-            AnimatedVisibility(searching, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
-                OutlinedTextField(
-                    query, { query = it }, singleLine = true, placeholder = { Text(stringResource(R.string.search_hint)) },
-                    leadingIcon = { Icon(Icons.Rounded.Search, null) }, shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                )
-            }
-            AnimatedVisibility(showLive, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
-                Live()
+
+            LazyVerticalGrid(
+                GridCells.Adaptive(380.dp),
+                Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = if (wide) 96.dp else navBottom + com.zenkai.recorder.ui.FloatingDockFabBottomClearance),
+            ) {
+                if (!busy) {
+                    item(key = "preflight", contentType = "preflight", span = { GridItemSpan(maxLineSpan) }) {
+                        Strip(p, resumed, onSettings)
+                    }
+                }
+                item(key = "state", contentType = "state", span = { GridItemSpan(maxLineSpan) }) {
+                    StateHints(p, canOverlay, canRead, loaded, videos.isEmpty(), onAllowRead = { askRead.launch(readPerms()) })
+                }
+                if (!loaded) item(key = "loading", contentType = "loading", span = { GridItemSpan(maxLineSpan) }) {
+                    Column(Modifier.fillMaxWidth().padding(top = 72.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        androidx.compose.material3.CircularProgressIndicator(Modifier.size(32.dp), strokeWidth = 3.dp)
+                        Spacer(Modifier.height(12.dp))
+                        Text(stringResource(R.string.loading_videos), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                else if (videos.isEmpty()) item(key = "empty", contentType = "empty", span = { GridItemSpan(maxLineSpan) }) { Empty(Icons.Outlined.VideoLibrary, stringResource(R.string.empty_videos), stringResource(R.string.empty_videos_hint)) }
+                else if (shown.isEmpty()) item(key = "none", contentType = "empty", span = { GridItemSpan(maxLineSpan) }) { Empty(Icons.Outlined.SearchOff, stringResource(R.string.nothing_found), stringResource(if (onlyFav) R.string.nothing_found_fav else R.string.nothing_found_hint)) }
+                items(shown, key = { it.uri.toString() }, contentType = { "video" }) { v ->
+                    val on = v.uri in picked
+                    VideoRow(
+                        v, on, choosing,
+                        onClick = { if (choosing) { if (on) picked.remove(v.uri) else picked.add(v.uri) } else onOpen(v, false) },
+                        onLong = { if (on) picked.remove(v.uri) else picked.add(v.uri) },
+                        onShare = { Actions.share(ctx, v) },
+                        onTrim = { onOpen(v, true) },
+                        onRename = { renaming = v },
+                        onInfo = { info = v },
+                        onDelete = { asking = listOf(v) },
+                        modifier = Modifier.animateItem(
+                            fadeInSpec = tween(160),
+                            placementSpec = androidx.compose.animation.core.spring(stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow),
+                            fadeOutSpec = tween(120),
+                        ),
+                        fav = v.name in p.favs,
+                        onFav = { save { it.copy(favs = if (v.name in it.favs) it.favs - v.name else it.favs + v.name) } },
+                        note = if (v.name in p.recovered) stringResource(R.string.recovered_note) else null,
+                    )
+                }
             }
         }
-
-        LazyVerticalGrid(GridCells.Adaptive(380.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
-            if (!busy) {
-                item(key = "preflight", contentType = "preflight", span = { GridItemSpan(maxLineSpan) }) {
-                    Strip(p, resumed, onSettings)
-                }
-            }
-            item(key = "state", contentType = "state", span = { GridItemSpan(maxLineSpan) }) {
-                StateHints(p, canOverlay, canRead, loaded, videos.isEmpty(), onAllowRead = { askRead.launch(readPerms()) })
-            }
-            if (!loaded) item(key = "loading", contentType = "loading", span = { GridItemSpan(maxLineSpan) }) {
-                Column(Modifier.fillMaxWidth().padding(top = 72.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    androidx.compose.material3.CircularProgressIndicator(Modifier.size(32.dp), strokeWidth = 3.dp)
-                    Spacer(Modifier.height(12.dp))
-                    Text(stringResource(R.string.loading_videos), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            else if (videos.isEmpty()) item(key = "empty", contentType = "empty", span = { GridItemSpan(maxLineSpan) }) { Empty(Icons.Outlined.VideoLibrary, stringResource(R.string.empty_videos), stringResource(R.string.empty_videos_hint)) }
-            else if (shown.isEmpty()) item(key = "none", contentType = "empty", span = { GridItemSpan(maxLineSpan) }) { Empty(Icons.Outlined.SearchOff, stringResource(R.string.nothing_found), stringResource(if (onlyFav) R.string.nothing_found_fav else R.string.nothing_found_hint)) }
-            items(shown, key = { it.uri.toString() }, contentType = { "video" }) { v ->
-                val on = v.uri in picked
-                VideoRow(
-                    v, on, choosing,
-                    onClick = { if (choosing) { if (on) picked.remove(v.uri) else picked.add(v.uri) } else onOpen(v, false) },
-                    onLong = { if (on) picked.remove(v.uri) else picked.add(v.uri) },
-                    onShare = { Actions.share(ctx, v) },
-                    onTrim = { onOpen(v, true) },
-                    onRename = { renaming = v },
-                    onInfo = { info = v },
-                    onDelete = { asking = listOf(v) },
-                    modifier = Modifier.animateItem(
-                        fadeInSpec = tween(160),
-                        placementSpec = androidx.compose.animation.core.spring(stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow),
-                        fadeOutSpec = tween(120),
-                    ),
-                    fav = v.name in p.favs,
-                    onFav = { save { it.copy(favs = if (v.name in it.favs) it.favs - v.name else it.favs + v.name) } },
-                    note = if (v.name in p.recovered) stringResource(R.string.recovered_note) else null,
-                )
-            }
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = if (wide) 20.dp else 16.dp, bottom = if (wide) 20.dp else navBottom + 94.dp),
+        ) {
+            fab()
         }
     }
     asking?.let { list -> DeleteDialog(list.size, { asking = null }) { delete(list) } }
