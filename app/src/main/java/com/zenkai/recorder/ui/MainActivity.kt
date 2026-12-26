@@ -268,6 +268,7 @@ private fun Root(fromOutside: Item?, consumed: () -> Unit) {
     // Four target tabs; Trim/Merge opens as a nested screen from Videos.
     val wide = LocalConfiguration.current.screenWidthDp >= 600
     var trimOpen by rememberSaveable { mutableStateOf(false) }
+    var settingsSubOpen by rememberSaveable { mutableStateOf(false) }
     BackHandler(open == null && trimOpen) { trimOpen = false }
     val tabs = remember {
         listOf(
@@ -278,6 +279,7 @@ private fun Root(fromOutside: Item?, consumed: () -> Unit) {
         )
     }
     val activeTab = if (trimOpen) -1 else tab
+    val showDock = !trimOpen && !(activeTab == 2 && settingsSubOpen)
     val stateHolder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
 
     // Synchronous 1-frame tab switching: zero fade/slide/crossfade on tab content,
@@ -298,7 +300,7 @@ private fun Root(fromOutside: Item?, consumed: () -> Unit) {
                             fab = { RecordFab(onRecord = record) },
                         )
                         1 -> ShotsScreen(onOpen = { open = Open(it) })
-                        2 -> SettingsScreen()
+                        2 -> SettingsScreen(onSubPageChange = { settingsSubOpen = it })
                         else -> SupportScreen()
                     }
                 }
@@ -340,7 +342,7 @@ private fun Root(fromOutside: Item?, consumed: () -> Unit) {
         } else {
             Box(Modifier.fillMaxSize()) {
                 content(Modifier.fillMaxSize())
-                if (!trimOpen) {
+                if (showDock) {
                     FloatingGlassNavBar(
                         tabs = tabs,
                         selectedTab = tab,

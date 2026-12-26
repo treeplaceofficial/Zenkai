@@ -20,7 +20,7 @@ android {
         applicationId = "com.zenkai.recorder"
         minSdk = 26
         targetSdk = 37
-        versionCode = 10908
+        versionCode = 10909
         versionName = "1.4.5"
     }
     androidResources {

@@ -18,8 +18,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -52,7 +50,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -193,9 +193,11 @@ private const val LOOK = 11
 private fun own(change: (Prefs) -> Prefs) = save { change(it).copy(profile = 0) }
 
 @Composable
-fun SettingsScreen() {
+fun SettingsScreen(onSubPageChange: (Boolean) -> Unit = {}) {
     var page by rememberSaveable { mutableIntStateOf(MAIN) }
     BackHandler(page != MAIN) { page = MAIN }
+    androidx.compose.runtime.LaunchedEffect(page) { onSubPageChange(page != MAIN) }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { onSubPageChange(false) } }
     val title = when (page) {
         VIDEO -> R.string.h_video
         SOUND -> R.string.h_audio
@@ -210,7 +212,7 @@ fun SettingsScreen() {
         else -> R.string.tab_settings
     }
     val busy by remember { Rec.state.map { it.busy }.distinctUntilChanged() }.collectAsState(initial = false)
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         TopBar(stringResource(title), nav = if (page == MAIN) null else ({
             IconButton(onClick = { page = MAIN }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back)) }
         }))
@@ -218,18 +220,29 @@ fun SettingsScreen() {
             targetState = page,
             transitionSpec = {
                 val forward = targetState != MAIN
-                val enterOffset: (Int) -> Int = { full -> if (forward) full / 7 else -full / 7 }
-                val exitOffset: (Int) -> Int = { full -> if (forward) -full / 10 else full / 10 }
-                (slideInHorizontally(tween(220, easing = FastOutSlowInEasing), enterOffset) +
-                    fadeIn(tween(180, easing = FastOutSlowInEasing))) togetherWith
-                    (slideOutHorizontally(tween(180, easing = FastOutSlowInEasing), exitOffset) +
-                        fadeOut(tween(120, easing = FastOutSlowInEasing)))
+                slideInHorizontally(tween(200, easing = FastOutSlowInEasing)) { full -> if (forward) full else -full } togetherWith
+                    slideOutHorizontally(tween(200, easing = FastOutSlowInEasing)) { full -> if (forward) -full / 3 else full / 3 }
             },
             label = "page",
         ) { pg ->
             val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
             val navBottom = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = if (wide) 32.dp else navBottom + com.zenkai.recorder.ui.FloatingDockBottomClearance)) {
+            val scrollMod = if (pg != MAIN) {
+                Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background)
+                    .navigationBarsPadding()
+                    .imePadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(bottom = 24.dp)
+            } else {
+                Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background)
+                    .verticalScroll(rememberScrollState())
+                    .padding(bottom = if (wide) 32.dp else navBottom + com.zenkai.recorder.ui.FloatingDockBottomClearance)
+            }
+            Column(scrollMod) {
                 if (busy) Note(stringResource(R.string.settings_busy))
                 when (pg) {
                     VIDEO -> Video()

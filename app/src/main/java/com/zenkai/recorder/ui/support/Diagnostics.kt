@@ -169,9 +169,13 @@ fun DiagnosticsScreen(onClose: () -> Unit) {
     val ctx = LocalContext.current
     val parts = remember { Diagnostics.parts(ctx) }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        val dialogWindow = (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
+        androidx.compose.runtime.SideEffect {
+            dialogWindow?.setWindowAnimations(R.style.ZenkaiDialogWindowAnimation)
+        }
         BackHandler(onBack = onClose)
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            Column(Modifier.fillMaxSize()) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
+            Column(Modifier.fillMaxSize().navigationBarsPadding()) {
                 TopBar(stringResource(R.string.diag), nav = {
                     IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back)) }
                 }) {
@@ -180,7 +184,7 @@ fun DiagnosticsScreen(onClose: () -> Unit) {
                         openIntent(ctx, Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Diagnostics.text(Diagnostics.parts(ctx, names = false))), null))
                     }) { Icon(Icons.Rounded.Share, stringResource(R.string.d_share)) }
                 }
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 24.dp)) {
+                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
                     Text(stringResource(R.string.d_intro), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp))
                     for (part in parts) {
