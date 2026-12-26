@@ -35,7 +35,10 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -216,10 +219,19 @@ private data class Open(val item: Item, val trim: Boolean = false, val outside: 
 @Composable
 private fun Root(fromOutside: Item?, consumed: () -> Unit) {
     val ctx = LocalContext.current
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val overlayHost = remember { ZenkaiOverlayHostState() }
+    val pagerState = androidx.compose.foundation.pager.rememberPagerState(initialPage = 0, pageCount = { 4 })
     var open by remember { mutableStateOf<Open?>(null) }
+    var trimOpen by rememberSaveable { mutableStateOf(false) }
+    var settingsSubOpen by rememberSaveable { mutableStateOf(false) }
+    val isRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+
     LaunchedEffect(fromOutside) { if (fromOutside != null) { open = Open(fromOutside); consumed() } }
-    BackHandler(open == null && tab != 0) { tab = 0 }
+    BackHandler(open == null && !trimOpen && !settingsSubOpen && !overlayHost.hasDialog && !overlayHost.hasFullScreen && pagerState.currentPage != 0) {
+        scope.launch { pagerState.animateScrollToPage(0, animationSpec = ZenkaiMotion.TabSpring) }
+    }
+
     val p = prefs()
     // Permissions are asked when they are needed: notifications and the microphone at the first recording.
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -238,38 +250,8 @@ private fun Root(fromOutside: Item?, consumed: () -> Unit) {
     // Before the first recording on a phone whose shell stops long work in the background: how to prevent it.
     val phone = com.zenkai.recorder.core.Phone
     val record: () -> Unit = { if (phone.found.entry.hard && !p.tipXiaomi) { xiaomiTip = true } else go() }
-    if (xiaomiTip) ZenkaiGlassDialog(
-        onDismissRequest = { xiaomiTip = false; save { it.copy(tipXiaomi = true) } },
-        title = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.hard_title, phone.found.name)) },
-        text = {
-            androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.hard_text))
-            for (r in phone.found.entry.rows) if (r.kind != com.zenkai.recorder.core.Firmware.Kind.POPUP) {
-                if (r.kind == com.zenkai.recorder.core.Firmware.Kind.RECENTS) androidx.compose.material3.Text(phone.where(ctx, r), style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
-                else {
-                    androidx.compose.material3.TextButton(onClick = { phone.open(ctx, r) }) { androidx.compose.material3.Text(phone.title(ctx, r.kind)) }
-                    androidx.compose.material3.Text(phone.where(ctx, r), style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
-                }
-            }
-        },
-        confirmButton = { androidx.compose.material3.TextButton(onClick = { xiaomiTip = false; save { it.copy(tipXiaomi = true) }; go() }) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.xiaomi_go)) } },
-    )
-    // The last recording was cut off: one piece of advice, for the reason Android gives.
-    if (p.killed != 0) {
-        val tip = remember(p.killed) { phone.tip(ctx, p.killed - 100) }
-        if (tip == null) androidx.compose.runtime.LaunchedEffect(p.killed) { save { it.copy(killed = 0) } }
-        else ZenkaiGlassDialog(
-            onDismissRequest = { save { it.copy(killed = 0) } },
-            title = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.cut_title)) },
-            text = { androidx.compose.material3.Text(tip) },
-            confirmButton = { androidx.compose.material3.TextButton(onClick = { save { it.copy(killed = 0) } }) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.close)) } },
-        )
-    }
 
-    // Four target tabs; Trim/Merge opens as a nested screen from Videos.
     val wide = LocalConfiguration.current.screenWidthDp >= 600
-    var trimOpen by rememberSaveable { mutableStateOf(false) }
-    var settingsSubOpen by rememberSaveable { mutableStateOf(false) }
-    BackHandler(open == null && trimOpen) { trimOpen = false }
     val tabs = remember {
         listOf(
             NavTab(R.string.videos, Icons.Rounded.Videocam, Icons.Outlined.Videocam),
@@ -278,92 +260,214 @@ private fun Root(fromOutside: Item?, consumed: () -> Unit) {
             NavTab(R.string.support, Icons.Rounded.Support, Icons.Outlined.Support),
         )
     }
-    val activeTab = if (trimOpen) -1 else tab
-    val showDock = !trimOpen && !(activeTab == 2 && settingsSubOpen)
-    val stateHolder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+    val currentTab = pagerState.currentPage
+    val pageProgress = pagerState.currentPage + pagerState.currentPageOffsetFraction
+    val showDock = !trimOpen && !(currentTab == 2 && settingsSubOpen) && !overlayHost.hasFullScreen
 
-    // Synchronous 1-frame tab switching: zero fade/slide/crossfade on tab content,
-    // scroll position preserved via SaveableStateHolder, FAB isolated strictly inside VideosScreen.
-    val content: @Composable (Modifier) -> Unit = { m ->
-        Box(m.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-            Box(Modifier.fillMaxSize().widthIn(max = if (activeTab == 0 || activeTab == 1 || activeTab == -1) 1400.dp else 860.dp)) {
-                stateHolder.SaveableStateProvider(activeTab) {
-                    when (activeTab) {
-                        -1 -> TrimScreen(
-                            onTrim = { item, outside -> open = Open(item, trim = true, outside = outside) },
-                            onBack = { trimOpen = false },
-                        )
-                        0 -> VideosScreen(
-                            onOpen = { item, trim -> open = Open(item, trim) },
-                            onSettings = { tab = 2 },
-                            onTrimTool = { trimOpen = true },
-                            fab = { RecordFab(onRecord = record) },
-                        )
-                        1 -> ShotsScreen(onOpen = { open = Open(it) })
-                        2 -> SettingsScreen(onSubPageChange = { settingsSubOpen = it })
-                        else -> SupportScreen()
-                    }
-                }
+    // Predictive back progress for TrimScreen nested route
+    var trimBackProgress by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    androidx.activity.compose.PredictiveBackHandler(enabled = open == null && trimOpen && !overlayHost.hasDialog && !overlayHost.hasFullScreen) { progress ->
+        try {
+            progress.collect { backEvent ->
+                trimBackProgress = backEvent.progress.coerceIn(0f, 1f)
             }
+            trimBackProgress = 0f
+            trimOpen = false
+        } catch (_: kotlinx.coroutines.CancellationException) {
+            trimBackProgress = 0f
         }
     }
-    androidx.compose.material3.Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-    ) {
-        Box(Modifier.fillMaxSize()) {
-        if (wide) {
-            Row(Modifier.fillMaxSize()) {
-                NavigationRail(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    modifier = Modifier.fillMaxHeight().systemBarsPadding(),
-                ) {
-                    tabs.forEachIndexed { i, navTab ->
-                        val selected = !trimOpen && tab == i
-                        NavigationRailItem(
-                            selected = selected,
-                            onClick = { if (trimOpen || tab != i) { trimOpen = false; tab = i } },
-                            icon = { Icon(if (selected) navTab.selectedIcon else navTab.unselectedIcon, stringResource(navTab.labelRes)) },
-                            label = { Text(stringResource(navTab.labelRes), maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelSmall) },
-                            alwaysShowLabel = false,
-                            colors = NavigationRailItemDefaults.colors(
-                                indicatorColor = com.zenkai.recorder.ui.theme.ZenkaiAccentSubtle,
-                                selectedIconColor = MaterialTheme.colorScheme.tertiary,
-                                selectedTextColor = MaterialTheme.colorScheme.tertiary,
-                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            ),
-                        )
+
+    val rootBlur by androidx.compose.animation.core.animateDpAsState(
+        targetValue = if (overlayHost.shouldBlurRoot && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) ZenkaiMotion.MODAL_BLUR_RADIUS else 0.dp,
+        animationSpec = tween(
+            durationMillis = if (overlayHost.shouldBlurRoot) ZenkaiMotion.DIALOG_FADE_IN_MS else ZenkaiMotion.DIALOG_FADE_OUT_MS,
+            easing = ZenkaiMotion.StandardEasing,
+        ),
+        label = "rootBlur",
+    )
+
+    androidx.compose.runtime.CompositionLocalProvider(LocalZenkaiOverlayHost provides overlayHost) {
+        if (xiaomiTip) ZenkaiGlassDialog(
+            onDismissRequest = { xiaomiTip = false; save { it.copy(tipXiaomi = true) } },
+            title = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.hard_title, phone.found.name)) },
+            text = {
+                androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.hard_text))
+                for (r in phone.found.entry.rows) if (r.kind != com.zenkai.recorder.core.Firmware.Kind.POPUP) {
+                    if (r.kind == com.zenkai.recorder.core.Firmware.Kind.RECENTS) androidx.compose.material3.Text(phone.where(ctx, r), style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+                    else {
+                        androidx.compose.material3.TextButton(onClick = { phone.open(ctx, r) }) { androidx.compose.material3.Text(phone.title(ctx, r.kind)) }
+                        androidx.compose.material3.Text(phone.where(ctx, r), style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
                     }
                 }
-                content(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding())
-            }
-        } else {
-            Box(Modifier.fillMaxSize()) {
-                content(Modifier.fillMaxSize())
-                if (showDock) {
-                    FloatingGlassNavBar(
-                        tabs = tabs,
-                        selectedTab = tab,
-                        onSelect = { next -> if (tab != next) tab = next },
-                        modifier = Modifier.align(Alignment.BottomCenter),
-                    )
+            },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { xiaomiTip = false; save { it.copy(tipXiaomi = true) }; go() }) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.xiaomi_go)) } },
+        )
+        // The last recording was cut off: one piece of advice, for the reason Android gives.
+        if (p.killed != 0) {
+            val tip = remember(p.killed) { phone.tip(ctx, p.killed - 100) }
+            if (tip == null) androidx.compose.runtime.LaunchedEffect(p.killed) { save { it.copy(killed = 0) } }
+            else ZenkaiGlassDialog(
+                onDismissRequest = { save { it.copy(killed = 0) } },
+                title = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.cut_title)) },
+                text = { androidx.compose.material3.Text(tip) },
+                confirmButton = { androidx.compose.material3.TextButton(onClick = { save { it.copy(killed = 0) } }) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.close)) } },
+            )
+        }
+
+        val pagerContent: @Composable (Modifier) -> Unit = { m ->
+            androidx.compose.foundation.pager.HorizontalPager(
+                state = pagerState,
+                beyondViewportPageCount = 3,
+                userScrollEnabled = !settingsSubOpen && !trimOpen,
+                modifier = m.fillMaxSize(),
+            ) { page ->
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                    Box(Modifier.fillMaxSize().widthIn(max = if (page == 0 || page == 1) 1400.dp else 860.dp)) {
+                        when (page) {
+                            0 -> VideosScreen(
+                                onOpen = { item, trim -> open = Open(item, trim) },
+                                onSettings = {
+                                    scope.launch {
+                                        pagerState.animateScrollToPage(2, animationSpec = ZenkaiMotion.TabSpring)
+                                    }
+                                },
+                                onTrimTool = { trimOpen = true },
+                                fab = { RecordFab(onRecord = record) },
+                            )
+                            1 -> ShotsScreen(onOpen = { open = Open(it) })
+                            2 -> SettingsScreen(onSubPageChange = { settingsSubOpen = it })
+                            else -> SupportScreen()
+                        }
+                    }
                 }
             }
         }
-        AnimatedContent(
-            targetState = open,
-            transitionSpec = {
-                (fadeIn(tween(180, easing = FastOutSlowInEasing)) +
-                    scaleIn(spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow), initialScale = 0.95f)) togetherWith
-                    (fadeOut(tween(140, easing = FastOutSlowInEasing)) +
-                        scaleOut(tween(160, easing = FastOutSlowInEasing), targetScale = 0.97f))
-            },
-            label = "viewer",
-        ) { o ->
-            if (o != null) Viewer(o.item, trim = o.trim, outside = o.outside, onClose = { open = null })
-        }
+
+        androidx.compose.material3.Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ) {
+            Box(Modifier.fillMaxSize()) {
+                // Main app content layer — receives smooth synchronized blur when a dialog or sheet is open on Android 12+.
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .then(
+                            if (rootBlur > 0.dp && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                Modifier.blur(
+                                    rootBlur,
+                                    BlurredEdgeTreatment.Unbounded,
+                                )
+                            } else {
+                                Modifier
+                            },
+                        ),
+                ) {
+                    if (wide) {
+                        Row(Modifier.fillMaxSize()) {
+                            NavigationRail(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                modifier = Modifier.fillMaxHeight().systemBarsPadding(),
+                            ) {
+                                tabs.forEachIndexed { i, navTab ->
+                                    val selected = !trimOpen && currentTab == i
+                                    NavigationRailItem(
+                                        selected = selected,
+                                        onClick = {
+                                            if (trimOpen) trimOpen = false
+                                            if (currentTab != i) {
+                                                scope.launch { pagerState.animateScrollToPage(i, animationSpec = ZenkaiMotion.TabSpring) }
+                                            }
+                                        },
+                                        icon = { Icon(if (selected) navTab.selectedIcon else navTab.unselectedIcon, stringResource(navTab.labelRes)) },
+                                        label = { Text(stringResource(navTab.labelRes), maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelSmall) },
+                                        alwaysShowLabel = false,
+                                        colors = NavigationRailItemDefaults.colors(
+                                            indicatorColor = com.zenkai.recorder.ui.theme.ZenkaiAccentSubtle,
+                                            selectedIconColor = MaterialTheme.colorScheme.tertiary,
+                                            selectedTextColor = MaterialTheme.colorScheme.tertiary,
+                                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        ),
+                                    )
+                                }
+                            }
+                            pagerContent(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding())
+                        }
+                    } else {
+                        Box(Modifier.fillMaxSize()) {
+                            pagerContent(Modifier.fillMaxSize())
+                            if (showDock) {
+                                FloatingGlassNavBar(
+                                    tabs = tabs,
+                                    selectedTab = currentTab,
+                                    pageProgress = pageProgress,
+                                    onTapTab = { next ->
+                                        scope.launch {
+                                            pagerState.animateScrollToPage(next, animationSpec = ZenkaiMotion.TabSpring)
+                                        }
+                                    },
+                                    onScrubProgress = { target ->
+                                        val nearest = kotlin.math.round(target).toInt().coerceIn(0, tabs.lastIndex)
+                                        val frac = (target - nearest).coerceIn(-0.5f, 0.5f)
+                                        scope.launch { pagerState.scrollToPage(nearest, frac) }
+                                    },
+                                    onScrubEnd = { nearest ->
+                                        scope.launch {
+                                            pagerState.animateScrollToPage(nearest, animationSpec = ZenkaiMotion.TabSpring)
+                                        }
+                                    },
+                                    modifier = Modifier.align(Alignment.BottomCenter),
+                                )
+                            }
+                        }
+                    }
+
+                    // Nested TrimScreen route with opaque parallax slide + Predictive Back
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = trimOpen,
+                        enter = ZenkaiMotion.nestedEnter(isRtl),
+                        exit = ZenkaiMotion.nestedPopExit(isRtl),
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .graphicsLayer {
+                                    val dir = if (isRtl) -1f else 1f
+                                    translationX = size.width * 0.12f * trimBackProgress * dir
+                                    val s = 1f - 0.03f * trimBackProgress
+                                    scaleX = s
+                                    scaleY = s
+                                }
+                                .background(MaterialTheme.colorScheme.background),
+                        ) {
+                            TrimScreen(
+                                onTrim = { item, outside -> open = Open(item, trim = true, outside = outside) },
+                                onBack = { trimOpen = false },
+                            )
+                        }
+                    }
+
+                    AnimatedContent(
+                        targetState = open,
+                        transitionSpec = {
+                            (fadeIn(tween(180, easing = ZenkaiMotion.StandardEasing)) +
+                                scaleIn(ZenkaiMotion.DialogEnterSpring, initialScale = 0.95f)) togetherWith
+                                (fadeOut(tween(140, easing = ZenkaiMotion.EmphasizedAccelerate)) +
+                                    scaleOut(tween(140, easing = ZenkaiMotion.EmphasizedAccelerate), targetScale = 0.97f))
+                        },
+                        label = "viewer",
+                    ) { o ->
+                        if (o != null) Viewer(o.item, trim = o.trim, outside = o.outside, onClose = { open = null })
+                    }
+                }
+
+                // Root overlay host: all ZenkaiGlassDialogs + full-screen nested overlays (zero system Dialog).
+                ZenkaiOverlayHost(overlayHost)
+            }
         }
     }
 }
