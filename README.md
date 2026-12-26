@@ -1,10 +1,12 @@
-<p align="center"><img src="docs/img/icon.svg" width="112" alt="Zenkai"></p>
+<p align="right"><strong>English</strong> | <a href="README.ru.md">Русский</a></p>
 
-<h1 align="center">Zenkai</h1>
+<p align="center"><img src="docs/img/icon.svg" width="112" alt="Zenkai Screen Recorder"></p>
+
+<h1 align="center">Zenkai Screen Recorder</h1>
 
 <p align="center">
-  Автономный рекордер экрана для Android с приоритетом надёжности файлов.<br>
-  Без рекламы, аналитики, телеметрии и аккаунтов · 20 языков · Открытый исходный код.
+  Offline open-source Android screen recorder built for file crash safety and smooth 120 Hz UI.<br>
+  No ads, no analytics, no telemetry, no accounts · 20 built-in languages · GNU GPL-3.0-or-later.
 </p>
 
 <p align="center">
@@ -12,181 +14,209 @@
   <a href="https://github.com/treeplaceofficial/Zenkai/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/treeplaceofficial/Zenkai/ci.yml?branch=main&label=CI&style=flat-square" alt="CI Status"></a>
   <a href="https://github.com/treeplaceofficial/Zenkai/actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/treeplaceofficial/Zenkai/codeql.yml?branch=main&label=CodeQL&style=flat-square" alt="CodeQL Status"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0--or--later-blue?style=flat-square" alt="License GPL-3.0-or-later"></a>
-  <img src="https://img.shields.io/badge/Android-8.0%E2%80%9317%20(API%2026%E2%80%9337)-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0-17">
-  <img src="https://img.shields.io/badge/Languages-20%20built--in-6C63FF?style=flat-square" alt="20 Built-in Languages">
+  <a href="#android-compatibility"><img src="https://img.shields.io/badge/Android-8.0%E2%80%9317%20(API%2026%E2%80%9337)-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0-17"></a>
+  <a href="#built-in-languages"><img src="https://img.shields.io/badge/Languages-20%20built--in-6C63FF?style=flat-square" alt="20 Built-in Languages"></a>
 </p>
 
 <p align="center">
-  <b><a href="https://github.com/treeplaceofficial/Zenkai/releases/latest">Скачать APK</a></b> ·
-  <a href="CHANGELOG.md">История версий</a> ·
-  <a href="docs/ARCHITECTURE.md">Архитектура</a> ·
-  <a href="docs/TESTING.md">Тестирование</a> ·
-  <a href="SECURITY.md">Безопасность</a> ·
-  <a href="CONTRIBUTING.md">Участие в разработке</a>
+  <b><a href="https://github.com/treeplaceofficial/Zenkai/releases/latest">Download APK</a></b> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="docs/ARCHITECTURE.md">Architecture</a> ·
+  <a href="docs/TESTING.md">Testing</a> ·
+  <a href="SECURITY.md">Security</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
 ---
 
-## О проекте
+## Overview
 
-**Zenkai** (`com.zenkai.recorder`) — локальное Android-приложение для записи экрана с контролем параметров кодирования, плавным интерфейсом на Jetpack Compose и защитой от потери записей при сбоях.
+**Zenkai Screen Recorder** (`com.zenkai.recorder`) is a local Android screen recorder designed around file reliability, honest hardware telemetry, and a smooth Jetpack Compose interface.
 
-- **Автор и владелец проекта:** Raitorinkus
-- **Официальный репозиторий:** https://github.com/treeplaceofficial/Zenkai
-- **Лицензия:** [GNU GPL-3.0-or-later](LICENSE) с дополнительным условием атрибуции по разделу 7(b) (подробнее в [`NOTICE`](NOTICE))
-
----
-
-## Сетевая политика и приватность
-
-**Основная функциональность Zenkai работает полностью автономно, без подключения к интернету.**
-
-Интернет используется **исключительно** для встроенного механизма обновлений с официальных стабильных [GitHub Releases](https://github.com/treeplaceofficial/Zenkai/releases):
-
-- Нет фоновых сетевых сервисов, периодических воркеров, телеметрии, аналитики, рекламы, аккаунтов и удалённых конфигураций.
-- При открытии вкладки **Поддержка** выполняется один лёгкий кэшируемый запрос (TTL 12 часов) к GitHub Releases, чтобы на карточке «Обновления» сразу отобразить статус (**Актуальная** / **Доступна новая версия** / **Офлайн**). Во время записи экрана и на других вкладках сетевые запросы не выполняются.
-- Повторная проверка, скачивание APK и установка выполняются **только по явному нажатию пользователя** (автоматической загрузки и установки нет).
-- Перед передачей стандартному установщику Android обязательно проверяются подпись APK, совпадение `applicationId`, корректность `versionCode`, совместимость `minSdk` и контрольная сумма **SHA-256** (если опубликована).
-
-Подробнее — в [`SECURITY.md`](SECURITY.md).
+- **Author & Maintainer:** Raitorinkus
+- **Official Repository:** https://github.com/treeplaceofficial/Zenkai
+- **License:** [GNU GPL-3.0-or-later](LICENSE) with Section 7(b) attribution notice ([`NOTICE`](NOTICE))
 
 ---
 
-## Реализованные возможности
+## Network Policy & Privacy
 
-### Видео и кодирование
-- Динамическое определение возможностей устройства через аппаратные `MediaCodecInfo.VideoCapabilities` без завышенных обещаний.
-- Разрешение (как у экрана, стандартные и пользовательские размеры), 12 соотношений сторон + пользовательский формат, режимы вписывания и обрезки.
-- Кодеки **H.264 / AVC**, **H.265 / HEVC** и **AV1** (при наличии аппаратного энкодера на устройстве).
-- Профили качества и ручная настройка FPS, битрейта, режима битрейта (`VBR` / `CBR` / `CQ`) и интервала ключевых кадров; встроенный тест возможностей кодека устройства.
-- Выделенный поток записи на диск (`mux-writer`) с ограниченной очередью (32 МиБ / 512 семплов) и монотонными временными метками (`PTS`).
-- Корректная обработка поворота экрана без потери уже записанной части.
+**All core screen-recording, editing, and library features work 100% offline.**
 
-### Аудио
-- Режимы: без звука, микрофон, системный звук (`AudioPlaybackCapture`, Android 10+), микрофон + системный звук вместе (с мягким лимитером) или двумя раздельными дорожками.
-- Выбор микрофона, раздельная громкость источников, настройка частоты дискретизации, битрейта и кодека (`AAC-LC` / `HE-AAC`).
-- **Живая проверка микрофона (VU-метр)** до начала записи с отображением уровня в дБ и предупреждением о тишине, перегрузе или занятости.
+Internet access is used **exclusively** for the built-in updater against official stable [GitHub Releases](https://github.com/treeplaceofficial/Zenkai/releases):
 
-### Управление, оверлеи и интерфейс
-- 4 вкладки навигации (**Видео**, **Скриншоты**, **Настройки**, **Поддержка**), тёмная / светлая / AMOLED темы, 3 адаптивных значка приложения.
-- **20 встроенных языков** с самостоятельным выбором языка внутри приложения (включая RTL для арабского и урду) — все переводы вшиты в APK.
-- **Zenkai Dynamic Island (Dynamic Recording):** плавающий островок с живой микро-волной, таймером, таймлайном, телеметрией `FPS · кодек`, скрытием без остановки записи и защитой от случайного нажатия на «Стоп».
-- Системное уведомление и **Android 16+ Live Updates** (островок прошивки / статус-бар), плитки быстрых настроек (Quick Settings Tiles; удержание плитки открывает Zenkai).
-- Камера поверх экрана, водяной знак (логотип / текст), рисование поверх экрана и отметки моментов.
+- Zero background network services, periodic workers, telemetry, analytics, ads, accounts, or remote configs.
+- Opening the **Support** tab performs one lightweight cached check (12-hour TTL) against GitHub Releases to display the live status badge (**Up to date** / **Update available** / **Offline**). No network requests occur during screen recording or on other tabs.
+- Manual re-check, APK download, and installation happen **only on explicit user action** — never automatically.
+- Before handing an APK to the Android system installer, Zenkai verifies the **V2/V3 signing certificate**, `applicationId`, `versionCode`, `minSdk`, and **SHA-256** checksum.
 
-### Надёжность, финализация и инструменты
-- Безопасная финализация MP4/fMP4 и журнал восстановления (`RecoveryJournal`) для `MediaStore`, SAF (`TREE`) и Android 8–9 (`FILE`).
-- Автоматическое восстановление незавершённых записей после сбоя или выгрузки процесса без удаления исходных данных.
-- Библиотека видео: поиск, сортировка, избранное, переименование, удаление, Share, «Открыть в другом приложении», подробные сведения (`p50 / p95 / p99`).
-- Инструменты без перекодирования: **Обрезка (Lossless Trim)** с сохранением всех аудиодорожек, **Склейка (Merge)**, **извлечение аудио в M4A**, **снимок точного кадра (Frame Grab)** и экспорт GIF.
-- Локальная диагностика, реальная проверка разрешений и фоновых ограничений (включая Battery Optimization и HyperOS/MIUI AppOps).
+See [`SECURITY.md`](SECURITY.md) for the full threat model and verification rules.
 
 ---
 
-## Совместимость Android и известные ограничения
+## Implemented Features
 
-- **Основной диапазон поддержки:** **Android 10–17 (API 29–37)** (`compileSdk = 37`, `targetSdk = 37`).
-- **Минимальная версия:** **Android 8.0 (API 26)** (`minSdk = 26`).
-- **Ограничения платформы Android:**
-  - `AudioPlaybackCapture` (запись системного звука) доступен начиная с **Android 10 (API 29)** и работает только для приложений, не запрещающих захват звука.
-  - Защищённый контент (`FLAG_SECURE` / DRM) и системные звонки Android не записываются в соответствии с ограничениями ОС.
-  - Системные Live Updates (чип / островок прошивки) поддерживаются начиная с **Android 16 (API 36)** и рендерятся самой прошивкой (кастомные `RemoteViews` в Live Updates запрещены Android).
-  - На прошивках производителей (HyperOS, ColorOS, OriginOS, One UI) для длительной фоновой записи может потребоваться отключение ограничений батареи и включение автозапуска в системных настройках.
+### Video & Encoding
+- Real hardware capability discovery via `MediaCodecInfo.VideoCapabilities` plus a built-in device codec test (**What this phone holds**).
+- Resolution (native screen, standard presets, custom dimensions), 12 aspect ratios + custom ratio, fit/crop modes.
+- Hardware **H.264 / AVC**, **H.265 / HEVC**, and **AV1** (when supported by the device encoder).
+- Quality profiles and manual FPS (up to display refresh rate, including 60 / 90 / 120 FPS), bitrate, bitrate mode (`VBR` / `CBR` / `CQ`), and keyframe interval.
+- Dedicated `mux-writer` disk thread with bounded queue (`32 MiB` / `512` samples), monotonic `PTS`, and timeout-safe finalization.
+- Rotation handling without losing previously recorded segments, plus thermal and free-space monitoring.
+
+### Audio
+- Modes: mute, microphone, internal audio (`AudioPlaybackCapture`, Android 10+), or both — mixed into one track (with soft limiter) or saved as **two separate audio tracks**.
+- Microphone input selector (built-in, wired, USB), independent source gain, sample rate, bitrate, and codec (`AAC-LC` / `HE-AAC`).
+- **Live microphone VU meter** before recording with dB level, silence/clipping/busy-mic warnings.
+
+### UI, Overlays & Navigation
+- **MD3 + Glass floating navigation dock** with a spring-animated sliding glass pill, horizontal finger **scrubbing** with tick haptics, instant 1-frame tab switching (`SaveableStateHolder`), and unified MD3 + Glass floating dialogs, bottom sheets, and menus.
+- 4 tabs (**Videos**, **Screenshots**, **Settings**, **Support**), Light / Dark / pure AMOLED / Material You Dynamic Color themes, and 3 adaptive app icons.
+- **Zenkai Dynamic Island:** floating pill with live micro-waveform, timer, timeline, `FPS · codec` telemetry, hide-without-stopping, and accidental-stop confirmation.
+- System notification and **Android 16+ Live Updates**, Quick Settings Tiles, facecam overlay, logo/text watermark, screen drawing, and timestamp markers.
+
+### Reliability & Lossless Tools
+- Atomic crash recovery (`RecoveryJournal` with `fd.sync()` + `.bak` backup) across `MediaStore`, SAF (`TREE`), and legacy `FILE` storage (Android 8–9), plus automatic recovery of pending screenshots.
+- Video library: search, sorting, favorites, rename, delete, Share, Open with, and technical inspection (`p50 / p95 / p99`).
+- Lossless tools (no video re-encoding): **Lossless Trim** (preserves all audio tracks), **Merge** (adaptive 30 / 60 / 120 FPS), **M4A audio extraction**, exact **Frame Grab**, and **GIF** export.
+- Real permission & background-restriction checks (`PowerManager` and HyperOS/MIUI `AppOpsManager`).
 
 ---
 
-## Установка и обновления
+## Android Compatibility
 
-### Первая установка
-1. Скачайте **`Zenkai-<версия>.apk`** со страницы [последнего стабильного релиза](https://github.com/treeplaceofficial/Zenkai/releases/latest).
-2. Установите APK на устройство.
-3. Готовые видео сохраняются в `Movies/Zenkai`, скриншоты и кадры — в `Pictures/Zenkai`, извлечённый звук — в `Music/Zenkai`.
+Built with `minSdk = 26`, `targetSdk = 37`, `compileSdk = 37` ([`app/build.gradle.kts`](app/build.gradle.kts)).
 
-### Обновление приложения
-- **Внутри Zenkai:** откройте вкладку **Поддержка** — карточка **Обновления** сразу покажет статус (зелёный бейдж **«Актуальная»**, красный **«Доступна vX.Y.Z»** или **«Офлайн»**). Нажмите на карточку для просмотра изменений, скачивания с проверкой SHA-256 и подписи APK и передачи системному установщику Android.
-- **Вручную:** скачайте новый APK со страницы релизов и установите поверх текущей версии — настройки и записи сохранятся.
+| Android Version | API Level | Support & Capabilities |
+| :--- | :---: | :--- |
+| **Android 8.0–9** | 26–28 | Full screen recording (H.264 / H.265), microphone audio, lossless tools, legacy `FILE` storage + `RecoveryJournal`, 20 languages. Internal audio (`AudioPlaybackCapture`) is not available on API < 29. |
+| **Android 10–11** | 29–30 | Adds `AudioPlaybackCapture` (internal audio & dual-track recording), Scoped Storage (`MediaStore` + SAF), and hardware codec telemetry. |
+| **Android 12–13** | 31–33 | Adds Material You Dynamic Color, per-app language sync (`LocaleManager` on API 33+), `POST_NOTIFICATIONS` runtime check, and granular media permissions. |
+| **Android 14–15** | 34–35 | Adds `MediaProjection` foreground service compliance, enhanced `SEGMENT_FREQUENT_TICK` haptics on dock scrubbing, and AV1 hardware encoding where supported by SoC. |
+| **Android 16–17** | 36–37 | Adds system **Live Updates** (`POST_PROMOTED_NOTIFICATIONS`) status-bar / OEM island integration and full API 37 target compliance. |
 
-### Проверка подписи APK (V2 + V3)
+> **Platform limitations:** `FLAG_SECURE` / DRM screens and voice calls cannot be captured per Android OS security policy. On aggressive OEM skins (HyperOS, ColorOS, OriginOS, One UI), disabling battery restrictions may be needed for long background sessions. See [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md).
 
-Все официальные релизы **Zenkai** подписаны одним релизным сертификатом. Отпечаток **SHA-256**:
+---
+
+## Built-in Languages
+
+All **20 languages** are bundled directly inside the APK (`app/src/main/res/values*`), switchable in-app under **Settings → Appearance → Language**, and work 100% offline:
+
+| # | Language | Native Name | Locale Code | Direction |
+| :-: | :--- | :--- | :---: | :---: |
+| 1 | English | English | `en` | LTR |
+| 2 | Chinese (Simplified) | 中文 (简体) | `zh-CN` | LTR |
+| 3 | Hindi | हिन्दी | `hi` | LTR |
+| 4 | Spanish | Español | `es` | LTR |
+| 5 | Arabic | العربية | `ar` | **RTL** |
+| 6 | French | Français | `fr` | LTR |
+| 7 | Bengali | বাংলা | `bn` | LTR |
+| 8 | Portuguese (Brazil) | Português (Brasil) | `pt-BR` | LTR |
+| 9 | Indonesian | Bahasa Indonesia | `id` | LTR |
+| 10 | Urdu | اردو | `ur` | **RTL** |
+| 11 | Russian | Русский | `ru` | LTR |
+| 12 | German | Deutsch | `de` | LTR |
+| 13 | Japanese | 日本語 | `ja` | LTR |
+| 14 | Punjabi | ਪੰਜਾਬੀ | `pa-IN` | LTR |
+| 15 | Marathi | मराठी | `mr` | LTR |
+| 16 | Italian | Italiano | `it` | LTR |
+| 17 | Turkish | Türkçe | `tr` | LTR |
+| 18 | Korean | 한국어 | `ko` | LTR |
+| 19 | Vietnamese | Tiếng Việt | `vi` | LTR |
+| 20 | Thai | ไทย | `th` | LTR |
+
+See [`docs/LOCALIZATION.md`](docs/LOCALIZATION.md) for localization verification rules.
+
+---
+
+## Installation & Verification
+
+1. Download **`Zenkai-<version>.apk`** from the [latest stable GitHub Release](https://github.com/treeplaceofficial/Zenkai/releases/latest).
+2. Install the APK on your device. Recordings are saved to `Movies/Zenkai`, screenshots to `Pictures/Zenkai`, and extracted audio to `Music/Zenkai`.
+3. Update in-app via **Support → Updates** or manually over an existing installation.
+
+### APK Signature Verification (V2 + V3)
+
+All official **Zenkai** releases are signed with the same release certificate (**SHA-256**):
 
 ```text
 09:51:6D:4E:1C:62:02:CA:D6:1C:0C:EC:E4:79:A6:69:40:17:B6:8E:14:22:46:B1:03:55:61:85:B2:63:1F:40
 ```
 
 ```bash
-apksigner verify --print-certs Zenkai-<версия>.apk
+apksigner verify --print-certs Zenkai-<version>.apk
 ```
 
 ---
 
-## Разрешения Android
+## Android Permissions
 
-| Разрешение | Назначение |
+| Permission | Purpose |
 | :--- | :--- |
-| `FOREGROUND_SERVICE*` | Стабильная работа записи экрана, микрофона, камеры и плавающей кнопки |
-| `POST_NOTIFICATIONS` / `POST_PROMOTED_NOTIFICATIONS` | Уведомление управления записью и системный Live Update (Android 16+) |
-| `RECORD_AUDIO` | Запись микрофона и системного звука (`AudioPlaybackCapture`) |
-| `CAMERA` | Только при явном включении окна камеры поверх экрана |
-| `SYSTEM_ALERT_WINDOW` | Плавающий островок Zenkai, рисование и камера поверх приложений |
-| `READ_MEDIA_VIDEO` / `READ_MEDIA_IMAGES` (и `READ/WRITE_EXTERNAL_STORAGE` на старых ОС) | Отображение и сохранение видео и скриншотов в библиотеке |
-| `INTERNET` | **Только** проверка статуса обновлений при открытии вкладки «Поддержка» (с кэшем 12 ч) и скачивание проверенных APK с официального GitHub Releases |
-| `REQUEST_INSTALL_PACKAGES` | Запрашивается **только** в момент установки скачанного и проверенного обновления |
+| `FOREGROUND_SERVICE*` | Reliable screen, microphone, camera, and floating-button foreground execution |
+| `POST_NOTIFICATIONS` / `POST_PROMOTED_NOTIFICATIONS` | Recording controls notification and Android 16+ Live Updates |
+| `RECORD_AUDIO` | Microphone and internal audio capture (`AudioPlaybackCapture`) |
+| `CAMERA` | Only when the facecam overlay is explicitly enabled |
+| `SYSTEM_ALERT_WINDOW` | Zenkai Dynamic Island, screen drawing, and facecam overlays |
+| `READ_MEDIA_VIDEO` / `READ_MEDIA_IMAGES` (and legacy storage on API ≤ 32) | Listing and saving recordings and screenshots in the library |
+| `INTERNET` | **Strictly** for checking release status on the Support tab (12h cache) and downloading verified APKs from official GitHub Releases |
+| `REQUEST_INSTALL_PACKAGES` | Requested **only** when installing a downloaded and verified update |
 
-Разрешение `ACCESS_NETWORK_STATE`, приходящее из сторонних библиотек, удаляется (`tools:node="remove"`) и блокируется в CI.
+`ACCESS_NETWORK_STATE` from transitive libraries is stripped (`tools:node="remove"`) and blocked in CI.
 
 ---
 
-## Сборка из исходного кода
+## Building from Source
 
-Требуются **JDK 17+** и **Android SDK 37** (`compileSdk 37`, `build-tools 37.0.0`).
+Requires **JDK 17+** and **Android SDK 37** (`compileSdk 37`, `build-tools 37.0.0`).
 
 ```bash
-./gradlew testDebugUnitTest            # модульные тесты
-./gradlew lintDebug                    # проверка lint
-./gradlew assembleDebug                # отладочный APK (com.zenkai.recorder.debug)
-./gradlew assembleRelease              # релизный APK (com.zenkai.recorder)
-bash scripts/check_secrets.sh          # проверка отсутствия секретов и запрещённых разрешений
-python3 scripts/verify_repo.py         # проверка структуры, 20 локализаций, манифеста и лицензий
+./gradlew testDebugUnitTest            # unit tests
+./gradlew lintDebug                    # Android lint
+./gradlew assembleDebug                # debug APK (com.zenkai.recorder.debug)
+./gradlew assembleRelease              # release APK (com.zenkai.recorder)
+bash scripts/check_secrets.sh          # secret & forbidden-permission scan
+python3 scripts/verify_repo.py         # repo, 20-locale, manifest & license gate
 bash scripts/verify_apk.sh --mode debug app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Автоматизация GitHub Actions (все Actions зафиксированы по commit SHA):
-- [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — проверки PR и `main`: структура репозитория, 20 локализаций, лицензии, секреты, unit-тесты, lint, сборка debug/release и верификация APK.
-- [`.github/workflows/release.yml`](.github/workflows/release.yml) — сборка подписанного `Zenkai-<версия>.apk` и `.sha256` по стабильным (`vX.Y.Z`) и предварительным (`vX.Y.Z-rc.N`) тегам в виде Draft Release с проверкой подписи V2/V3 и SHA-256 сертификата.
-- [`.github/workflows/codeql.yml`](.github/workflows/codeql.yml) — статический анализ безопасности Kotlin/Android (CodeQL).
-- [`.github/workflows/dependency-review.yml`](.github/workflows/dependency-review.yml) — проверка новых и обновляемых зависимостей на уязвимости и совместимость лицензий.
+GitHub Actions workflows (all SHA-pinned):
+- [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — repo, l10n, license, secret, unit-test, lint, build & APK checks.
+- [`.github/workflows/release.yml`](.github/workflows/release.yml) — signed `Zenkai-<version>.apk` + `.sha256` draft release with V2/V3 cert verification.
+- [`.github/workflows/codeql.yml`](.github/workflows/codeql.yml) — Kotlin/Android CodeQL security analysis.
+- [`.github/workflows/dependency-review.yml`](.github/workflows/dependency-review.yml) — dependency vulnerability and license review.
 
 ---
 
-## Документация и обратная связь
+## Documentation & Feedback
 
-- **Архитектура:** [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
-- **Совместимость Android и ограничения:** [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)
-- **Локализация (20 языков и RTL):** [`docs/LOCALIZATION.md`](docs/LOCALIZATION.md)
-- **Тестирование:** [`docs/TESTING.md`](docs/TESTING.md)
-- **Выпуск версий:** [`docs/RELEASING.md`](docs/RELEASING.md)
-- **Безопасность:** [`SECURITY.md`](SECURITY.md)
-- **Поддержка и обсуждения:** [`SUPPORT.md`](SUPPORT.md) · [GitHub Discussions](https://github.com/treeplaceofficial/Zenkai/discussions)
-- **Сообщить об ошибке / предложить идею:** [Bug Report](https://github.com/treeplaceofficial/Zenkai/issues/new?template=bug_report.yml) · [Feature Request](https://github.com/treeplaceofficial/Zenkai/issues/new?template=feature_request.yml)
-- **Участие и кодекс поведения:** [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
+- **Architecture:** [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+- **Android Compatibility:** [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)
+- **Localization (20 languages & RTL):** [`docs/LOCALIZATION.md`](docs/LOCALIZATION.md)
+- **Testing:** [`docs/TESTING.md`](docs/TESTING.md)
+- **Releasing:** [`docs/RELEASING.md`](docs/RELEASING.md)
+- **Security:** [`SECURITY.md`](SECURITY.md)
+- **Support & Discussions:** [`SUPPORT.md`](SUPPORT.md) · [GitHub Discussions](https://github.com/treeplaceofficial/Zenkai/discussions)
+- **Issues:** [Bug Report](https://github.com/treeplaceofficial/Zenkai/issues/new?template=bug_report.yml) · [Feature Request](https://github.com/treeplaceofficial/Zenkai/issues/new?template=feature_request.yml)
+- **Contributing & Conduct:** [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
 
 ---
 
-## Авторы и контрибьюторы
+## Authors & Contributors
 
-Мы открыто указываем всех, кто участвовал в создании и развитии Zenkai:
+We transparently credit everyone who contributed to building Zenkai:
 
-| Участник | Роль и вклад |
+| Contributor | Role & Contribution |
 | :--- | :--- |
-| **Raitorinkus** ([`@treeplaceofficial`](https://github.com/treeplaceofficial)) | Автор проекта, владелец репозитория, продуктовое направление, архитектура требований, тестирование на реальных устройствах и управление релизами |
-| **Antigravity** *(Google DeepMind)* | ИИ-инженерный контрибьютор: аудит надёжности (P0/P1), `RecoveryJournal`, `SampleQueue`, `Mux`/`CaptureService`, локализация на 20 языков, оптимизация плавности Compose UI, CI/CD и безопасность GitHub |
-| **Claude** *(Anthropic)* | ИИ-инженерный контрибьютор: ранний прототип, разработка базовых компонентов и итерации кодовой базы |
+| **Raitorinkus** ([`@treeplaceofficial`](https://github.com/treeplaceofficial)) | Project author, repository owner, product direction, requirements, real-device testing, and release management |
+| **Antigravity** *(Google DeepMind)* | AI engineering contributor: reliability audits (P0/P1), `RecoveryJournal`, `SampleQueue`, `Mux`/`CaptureService`, 20-language localization, MD3 + Glass UI & 120 Hz optimization, CI/CD, and security |
+| **Claude** *(Anthropic)* | AI engineering contributor: early prototype, foundational components, and codebase iterations |
 
 ---
 
-## Лицензия и авторство
+## License
 
 Copyright © 2026 **Raitorinkus**.
 
-Распространяется под лицензией **GNU General Public License v3.0 or later ([`LICENSE`](LICENSE))** с дополнительным условием сохранения авторства и ссылки на оригинальный репозиторий по разделу 7(b) GPLv3 ([`NOTICE`](NOTICE)).
+Licensed under **GNU General Public License v3.0 or later ([`LICENSE`](LICENSE))** with an additional Section 7(b) attribution notice requiring preservation of author credit and original repository link ([`NOTICE`](NOTICE)).

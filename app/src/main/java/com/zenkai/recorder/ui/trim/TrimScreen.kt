@@ -13,9 +13,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -106,17 +109,18 @@ fun TrimScreen(onTrim: (Item, Boolean) -> Unit, onBack: (() -> Unit)? = null) {
             },
         )
 
-        LazyVerticalGrid(GridCells.Adaptive(380.dp), Modifier.weight(1f), contentPadding = PaddingValues(bottom = if (joining) 16.dp else 32.dp)) {
+        val navBottom = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        LazyVerticalGrid(GridCells.Adaptive(380.dp), Modifier.weight(1f), contentPadding = PaddingValues(bottom = if (joining) 16.dp else navBottom + 32.dp)) {
             item(key = "top", span = { GridItemSpan(maxLineSpan) }) {
                 Column {
                     Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
                         if (!joining) {
                             val btnShape = RoundedCornerShape(com.zenkai.recorder.ui.theme.ZenkaiTokens.CardRadius)
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Button(onClick = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) }, modifier = Modifier.fillMaxWidth().height(50.dp), shape = btnShape) {
+                                Button(onClick = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) }, modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp), shape = btnShape) {
                                     Icon(Icons.Outlined.ContentCut, null); Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.add_video))
                                 }
-                                FilledTonalButton(onClick = { joining = true; order.clear() }, enabled = videos.size >= 2, modifier = Modifier.fillMaxWidth().height(50.dp), shape = btnShape) {
+                                FilledTonalButton(onClick = { joining = true; order.clear() }, enabled = videos.size >= 2, modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp), shape = btnShape) {
                                     Icon(Icons.AutoMirrored.Outlined.CallMerge, null); Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.join_long))
                                 }
                             }
@@ -167,9 +171,10 @@ fun TrimScreen(onTrim: (Item, Boolean) -> Unit, onBack: (() -> Unit)? = null) {
             }
         }
     }
-    if (progress != null) AlertDialog(
+    if (progress != null) com.zenkai.recorder.ui.ZenkaiGlassDialog(
         onDismissRequest = {},
         title = { Text(stringResource(R.string.joining)) },
+        scrollable = false,
         text = { LinearProgressIndicator(progress = { prog }, modifier = Modifier.fillMaxWidth()) },
         confirmButton = {},
     )

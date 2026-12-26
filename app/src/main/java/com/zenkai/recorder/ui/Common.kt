@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -303,45 +304,43 @@ fun ChoiceRow(icon: ImageVector?, title: String, options: List<String>, selected
  */
 @Composable
 fun ChoiceDialog(title: String, options: List<String>, selected: Int, disabled: Set<Int> = emptySet(), headers: Map<Int, String> = emptyMap(), onDismiss: () -> Unit, onSelect: (Int) -> Unit) {
-    AlertDialog(
+    ZenkaiGlassDialog(
         onDismissRequest = onDismiss,
         title = { Text(title, style = MaterialTheme.typography.titleLarge) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                options.forEachIndexed { i, o ->
-                    headers[i]?.let { h ->
+            options.forEachIndexed { i, o ->
+                headers[i]?.let { h ->
+                    Text(
+                        h, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(start = 4.dp, top = if (i == 0) 0.dp else 12.dp, bottom = 4.dp),
+                    )
+                }
+                val on = i !in disabled
+                val cut = o.indexOf(" — ")
+                val name = if (cut > 0) o.substring(0, cut) else o
+                val detail = if (cut > 0) o.substring(cut + 3) else null
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                        .background(if (i == selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent)
+                        .selectable(i == selected, enabled = on, role = Role.RadioButton) { onSelect(i) }
+                        .padding(vertical = 7.dp, horizontal = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RadioButton(selected = i == selected, onClick = null, enabled = on, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
+                        modifier = if (detail == null) Modifier.weight(1f) else Modifier,
+                    )
+                    if (detail != null) {
+                        Spacer(Modifier.width(10.dp))
                         Text(
-                            h, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(start = 4.dp, top = if (i == 0) 0.dp else 12.dp, bottom = 4.dp),
+                            detail, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                            color = if (on) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.outline,
+                            modifier = Modifier.weight(1f),
                         )
-                    }
-                    val on = i !in disabled
-                    val cut = o.indexOf(" — ")
-                    val name = if (cut > 0) o.substring(0, cut) else o
-                    val detail = if (cut > 0) o.substring(cut + 3) else null
-                    Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
-                            .background(if (i == selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent)
-                            .selectable(i == selected, enabled = on, role = Role.RadioButton) { onSelect(i) }
-                            .padding(vertical = 7.dp, horizontal = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        RadioButton(selected = i == selected, onClick = null, enabled = on, modifier = Modifier.size(20.dp))
-                        Spacer(Modifier.width(12.dp))
-                        Text(
-                            name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
-                            modifier = if (detail == null) Modifier.weight(1f) else Modifier,
-                        )
-                        if (detail != null) {
-                            Spacer(Modifier.width(10.dp))
-                            Text(
-                                detail, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                                textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                                color = if (on) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.outline,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
                     }
                 }
             }
@@ -353,15 +352,13 @@ fun ChoiceDialog(title: String, options: List<String>, selected: Int, disabled: 
 @Composable
 fun TextDialog(title: String, value: String, number: Boolean = false, hint: String? = null, onDismiss: () -> Unit, onDone: (String) -> Unit) {
     var v by remember { mutableStateOf(value) }
-    AlertDialog(
+    ZenkaiGlassDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column {
-                OutlinedTextField(v, { v = it }, singleLine = !number || true, modifier = Modifier.fillMaxWidth(),
-                    keyboardOptions = if (number) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions.Default)
-                if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
-            }
+            OutlinedTextField(v, { v = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = if (number) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions.Default)
+            if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
         },
         confirmButton = { TextButton(onClick = { onDone(v) }) { Text(stringResource(R.string.save)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
@@ -392,7 +389,7 @@ val Swatches = listOf(
 
 @Composable
 fun ColorDialog(title: String, value: Int, onDismiss: () -> Unit, onPick: (Int) -> Unit) {
-    AlertDialog(
+    ZenkaiGlassDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
@@ -437,7 +434,7 @@ fun Hint(text: String, action: String?, onAction: (() -> Unit)?, modifier: Modif
 @Composable
 fun TopBar(title: String, nav: (@Composable () -> Unit)? = null, actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {}) {
     Row(
-        Modifier.fillMaxWidth().statusBarsPadding().height(68.dp).padding(horizontal = 4.dp),
+        Modifier.fillMaxWidth().statusBarsPadding().heightIn(min = 68.dp).padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (nav != null) nav() else Spacer(Modifier.width(20.dp))

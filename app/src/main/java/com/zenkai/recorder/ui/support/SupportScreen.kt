@@ -247,75 +247,71 @@ fun SupportScreen() {
 
     if (updates) UpdateDialog { updates = false }
 
-    if (permsDialog) AlertDialog(
+    if (permsDialog) com.zenkai.recorder.ui.ZenkaiGlassDialog(
         onDismissRequest = { permsDialog = false },
         title = { Text(stringResource(R.string.hub_perms)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                val yes = stringResource(R.string.granted)
-                val no = stringResource(R.string.not_granted)
-                if (Build.VERSION.SDK_INT >= 33) {
-                    val ok = has(Manifest.permission.POST_NOTIFICATIONS)
-                    ItemRow(Icons.Outlined.Notifications, stringResource(R.string.p_notif), stringResource(R.string.p_notif_desc), onClick = { perms.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS)) }, value = if (ok) yes else no, bad = !ok, good = ok)
-                }
-                val micOk = has(Manifest.permission.RECORD_AUDIO)
-                ItemRow(Icons.Outlined.Mic, stringResource(R.string.p_mic), stringResource(R.string.p_mic_desc), onClick = { perms.launch(arrayOf(Manifest.permission.RECORD_AUDIO)) }, value = if (micOk) yes else no, warn = !micOk, good = micOk)
-                val camOk = has(Manifest.permission.CAMERA)
-                ItemRow(Icons.Outlined.PhotoCamera, stringResource(R.string.p_cam), stringResource(R.string.p_cam_desc), onClick = { perms.launch(arrayOf(Manifest.permission.CAMERA)) }, value = if (camOk) yes else no, good = camOk)
-                val ovOk = Overlay.can(ctx)
-                ItemRow(Icons.Outlined.Layers, stringResource(R.string.p_overlay), stringResource(R.string.p_overlay_desc), onClick = { openOverlaySettings(ctx) }, value = if (ovOk) yes else no, warn = !ovOk, good = ovOk)
+            val yes = stringResource(R.string.granted)
+            val no = stringResource(R.string.not_granted)
+            if (Build.VERSION.SDK_INT >= 33) {
+                val ok = has(Manifest.permission.POST_NOTIFICATIONS)
+                ItemRow(Icons.Outlined.Notifications, stringResource(R.string.p_notif), stringResource(R.string.p_notif_desc), onClick = { perms.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS)) }, value = if (ok) yes else no, bad = !ok, good = ok)
             }
+            val micOk = has(Manifest.permission.RECORD_AUDIO)
+            ItemRow(Icons.Outlined.Mic, stringResource(R.string.p_mic), stringResource(R.string.p_mic_desc), onClick = { perms.launch(arrayOf(Manifest.permission.RECORD_AUDIO)) }, value = if (micOk) yes else no, warn = !micOk, good = micOk)
+            val camOk = has(Manifest.permission.CAMERA)
+            ItemRow(Icons.Outlined.PhotoCamera, stringResource(R.string.p_cam), stringResource(R.string.p_cam_desc), onClick = { perms.launch(arrayOf(Manifest.permission.CAMERA)) }, value = if (camOk) yes else no, good = camOk)
+            val ovOk = Overlay.can(ctx)
+            ItemRow(Icons.Outlined.Layers, stringResource(R.string.p_overlay), stringResource(R.string.p_overlay_desc), onClick = { openOverlaySettings(ctx) }, value = if (ovOk) yes else no, warn = !ovOk, good = ovOk)
         },
         confirmButton = { TextButton(onClick = { permsDialog = false }) { Text(stringResource(R.string.close)) } },
     )
 
-    if (bgDialog) AlertDialog(
+    if (bgDialog) com.zenkai.recorder.ui.ZenkaiGlassDialog(
         onDismissRequest = { bgDialog = false },
         title = { Text(stringResource(R.string.s_back)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                if (Build.VERSION.SDK_INT >= 28) {
-                    ItemRow(Icons.Outlined.RestartAlt, stringResource(R.string.st_bg), null, onClick = { Phone.openApp(ctx) }, value = stringResource(if (bgStates.first) R.string.st_bg_no else R.string.st_bg_ok), bad = bgStates.first, good = !bgStates.first)
+            if (Build.VERSION.SDK_INT >= 28) {
+                ItemRow(Icons.Outlined.RestartAlt, stringResource(R.string.st_bg), null, onClick = { Phone.openApp(ctx) }, value = stringResource(if (bgStates.first) R.string.st_bg_no else R.string.st_bg_ok), bad = bgStates.first, good = !bgStates.first)
+            }
+            ItemRow(Icons.Outlined.BatterySaver, stringResource(R.string.st_doze), null, value = stringResource(if (bgStates.second) R.string.st_doze_ok else R.string.st_doze_no), good = bgStates.second, warn = !bgStates.second, onClick = {
+                if (!openIntent(ctx, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))) Phone.openApp(ctx)
+            })
+            ItemRow(Icons.Outlined.BatterySaver, stringResource(R.string.st_save), null, value = stringResource(if (bgStates.third) R.string.st_save_on else R.string.st_save_off), bad = bgStates.third, good = !bgStates.third, onClick = {
+                if (!openIntent(ctx, Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS))) Phone.openApp(ctx)
+            })
+            for (r in Phone.found.entry.rows) {
+                val status = remember(resumed, r.kind) { Phone.oemStatus(ctx, r.kind) }
+                val statusLabel = when (status) {
+                    true -> stringResource(R.string.bg_state_on)
+                    false -> stringResource(R.string.bg_state_off)
+                    null -> if (r.kind == Firmware.Kind.RECENTS) stringResource(R.string.bg_state_tip) else stringResource(R.string.check_manually)
                 }
-                ItemRow(Icons.Outlined.BatterySaver, stringResource(R.string.st_doze), null, value = stringResource(if (bgStates.second) R.string.st_doze_ok else R.string.st_doze_no), good = bgStates.second, warn = !bgStates.second, onClick = {
-                    if (!openIntent(ctx, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))) Phone.openApp(ctx)
-                })
-                ItemRow(Icons.Outlined.BatterySaver, stringResource(R.string.st_save), null, value = stringResource(if (bgStates.third) R.string.st_save_on else R.string.st_save_off), bad = bgStates.third, good = !bgStates.third, onClick = {
-                    if (!openIntent(ctx, Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS))) Phone.openApp(ctx)
-                })
-                for (r in Phone.found.entry.rows) {
-                    val status = remember(resumed, r.kind) { Phone.oemStatus(ctx, r.kind) }
-                    val statusLabel = when (status) {
-                        true -> stringResource(R.string.bg_state_on)
-                        false -> stringResource(R.string.bg_state_off)
-                        null -> if (r.kind == Firmware.Kind.RECENTS) stringResource(R.string.bg_state_tip) else stringResource(R.string.check_manually)
-                    }
-                    val subText = when (status) {
-                        true -> null
-                        false -> Phone.pathHint(ctx, r)
-                        null -> Phone.where(ctx, r)
-                    }
-                    ItemRow(
-                        icon = when (r.kind) {
-                            Firmware.Kind.BATTERY -> Icons.Outlined.BatterySaver
-                            Firmware.Kind.RECENTS -> Icons.Outlined.PushPin
-                            Firmware.Kind.POPUP -> Icons.Outlined.Layers
-                            else -> Icons.Outlined.RestartAlt
-                        },
-                        title = Phone.title(ctx, r.kind),
-                        sub = subText,
-                        value = statusLabel,
-                        good = status == true,
-                        warn = status == false,
-                        onClick = if (r.kind == Firmware.Kind.RECENTS) null else ({ Phone.open(ctx, r) }),
-                    )
+                val subText = when (status) {
+                    true -> null
+                    false -> Phone.pathHint(ctx, r)
+                    null -> Phone.where(ctx, r)
                 }
+                ItemRow(
+                    icon = when (r.kind) {
+                        Firmware.Kind.BATTERY -> Icons.Outlined.BatterySaver
+                        Firmware.Kind.RECENTS -> Icons.Outlined.PushPin
+                        Firmware.Kind.POPUP -> Icons.Outlined.Layers
+                        else -> Icons.Outlined.RestartAlt
+                    },
+                    title = Phone.title(ctx, r.kind),
+                    sub = subText,
+                    value = statusLabel,
+                    good = status == true,
+                    warn = status == false,
+                    onClick = if (r.kind == Firmware.Kind.RECENTS) null else ({ Phone.open(ctx, r) }),
+                )
             }
         },
         confirmButton = { TextButton(onClick = { bgDialog = false }) { Text(stringResource(R.string.close)) } },
     )
 
-    if (changes) AlertDialog(
+    if (changes) com.zenkai.recorder.ui.ZenkaiGlassDialog(
         onDismissRequest = { changes = false },
         title = { Text(stringResource(R.string.features)) },
         text = {
@@ -331,17 +327,17 @@ fun SupportScreen() {
                     } else append(line)
                 }
             }
-            Text(shown, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.verticalScroll(rememberScrollState()))
+            Text(shown, style = MaterialTheme.typography.bodyMedium)
         },
         confirmButton = { TextButton(onClick = { changes = false }) { Text(stringResource(R.string.close)) } },
     )
-    if (privacy) AlertDialog(
+    if (privacy) com.zenkai.recorder.ui.ZenkaiGlassDialog(
         onDismissRequest = { privacy = false },
         title = { Text(stringResource(R.string.privacy)) },
         text = { Text(stringResource(R.string.privacy_text), style = MaterialTheme.typography.bodyMedium) },
         confirmButton = { TextButton(onClick = { privacy = false }) { Text(stringResource(R.string.close)) } },
     )
-    if (reset) AlertDialog(
+    if (reset) com.zenkai.recorder.ui.ZenkaiGlassDialog(
         onDismissRequest = { reset = false },
         title = { Text(stringResource(R.string.reset)) },
         text = { Text(stringResource(R.string.reset_text)) },
@@ -351,15 +347,13 @@ fun SupportScreen() {
     )
     if (firmwares) Firmwares { firmwares = false }
     report?.let { text ->
-        AlertDialog(
+        com.zenkai.recorder.ui.ZenkaiGlassDialog(
             onDismissRequest = { report = null },
             title = { Text(stringResource(R.string.full_report)) },
             text = {
-                Column {
-                    Text(stringResource(R.string.full_report_look), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.height(8.dp))
-                    Text(text, style = MaterialTheme.typography.bodySmall, modifier = Modifier.height(360.dp).verticalScroll(rememberScrollState()))
-                }
+                Text(stringResource(R.string.full_report_look), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(8.dp))
+                Text(text, style = MaterialTheme.typography.bodySmall)
             },
             confirmButton = {
                 TextButton(onClick = {
@@ -377,10 +371,10 @@ fun SupportScreen() {
     }
     if (diag) DiagnosticsScreen { diag = false }
     error?.let { text ->
-        AlertDialog(
+        com.zenkai.recorder.ui.ZenkaiGlassDialog(
             onDismissRequest = { error = null },
             title = { Text(stringResource(R.string.last_error)) },
-            text = { Text(text.take(1500), style = MaterialTheme.typography.bodySmall, modifier = Modifier.height(320.dp).verticalScroll(rememberScrollState())) },
+            text = { Text(text.take(1500), style = MaterialTheme.typography.bodySmall) },
             confirmButton = {
                 TextButton(onClick = {
                     openIntent(ctx, Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
@@ -403,20 +397,18 @@ private fun FirmwareRow(r: Firmware.Row, open: (() -> Unit)?) {
 @Composable
 private fun Firmwares(close: () -> Unit) {
     val ctx = LocalContext.current
-    AlertDialog(
+    com.zenkai.recorder.ui.ZenkaiGlassDialog(
         onDismissRequest = close,
         title = { Text(stringResource(R.string.fw_list)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text(Phone.line + " (" + Phone.sure(ctx) + ")", style = MaterialTheme.typography.bodySmall)
-                Trials()
-                for (e in Firmware.TABLE) {
-                    Header(if (e.id == "other") stringResource(R.string.fw_other) else if (e.id == "stock") stringResource(R.string.fw_stock) else e.names.joinToString(" / "))
-                    Text(stringResource(R.string.fw_island, Phone.island(ctx, e)) + (e.game?.let { "\n" + stringResource(R.string.fw_game, it) } ?: "") + "\n" + stringResource(if (e.hard) R.string.fw_hard else R.string.fw_soft),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    for (r in e.rows) FirmwareRow(r, null)
-                    for (why in listOf(10, 3, 9, 4)) Phone.tip(ctx, why, e)?.let { Text("— $it", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 3.dp)) }
-                }
+            Text(Phone.line + " (" + Phone.sure(ctx) + ")", style = MaterialTheme.typography.bodySmall)
+            Trials()
+            for (e in Firmware.TABLE) {
+                Header(if (e.id == "other") stringResource(R.string.fw_other) else if (e.id == "stock") stringResource(R.string.fw_stock) else e.names.joinToString(" / "))
+                Text(stringResource(R.string.fw_island, Phone.island(ctx, e)) + (e.game?.let { "\n" + stringResource(R.string.fw_game, it) } ?: "") + "\n" + stringResource(if (e.hard) R.string.fw_hard else R.string.fw_soft),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                for (r in e.rows) FirmwareRow(r, null)
+                for (why in listOf(10, 3, 9, 4)) Phone.tip(ctx, why, e)?.let { Text("— $it", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 3.dp)) }
             }
         },
         confirmButton = { TextButton(onClick = close) { Text(stringResource(R.string.close)) } },

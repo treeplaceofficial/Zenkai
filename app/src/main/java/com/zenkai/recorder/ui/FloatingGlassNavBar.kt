@@ -182,18 +182,22 @@ fun FloatingGlassNavBar(
         view.performHapticFeedback(code)
     }
 
-    val bottomScrim = Brush.verticalGradient(
-        0f to Color.Transparent,
-        0.45f to cs.surface.copy(alpha = if (isLight) 0.78f else 0.82f),
-        1f to cs.surface,
+    // Gradient reaches 100% opaque background before the bottom edge of the dock so list text
+    // never bleeds through the gap below the dock or behind 3-button system navigation bars.
+    val bottomBackdrop = Brush.verticalGradient(
+        0.00f to Color.Transparent,
+        0.34f to cs.background.copy(alpha = if (isLight) 0.86f else 0.90f),
+        0.52f to cs.background,
+        1.00f to cs.background,
     )
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(bottomScrim)
+            .background(bottomBackdrop)
             .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp)
+            .padding(top = 8.dp, bottom = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         Box(
