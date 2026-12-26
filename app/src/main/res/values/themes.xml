@@ -13,5 +13,9 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:backgroundDimEnabled">false</item>
     </style>
+    <style name="ZenkaiDialogWindowAnimation">
+        <item name="android:windowEnterAnimation">@anim/dialog_enter</item>
+        <item name="android:windowExitAnimation">@anim/dialog_exit</item>
+    </style>
     <color name="bg">#FFF6F6F8</color>
 </resources>

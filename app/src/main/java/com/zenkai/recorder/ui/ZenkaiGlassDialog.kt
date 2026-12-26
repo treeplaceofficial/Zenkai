@@ -1,5 +1,8 @@
 package com.zenkai.recorder.ui
 
+import android.os.Build
+import android.view.Gravity
+import android.view.WindowManager
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,9 +41,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import com.zenkai.recorder.R
 
 /** Shared MD3 + Glass tokens for floating surfaces (dialogs, sheets, menus). */
 object ZenkaiGlassSurface {
@@ -49,17 +56,15 @@ object ZenkaiGlassSurface {
 
     fun isLight(cs: ColorScheme): Boolean = cs.surface.luminance() > 0.5f
 
-    /** Higher opacity than the dock so dense modal text stays crisp across Light / Dark / AMOLED. */
-    fun modalBaseColor(cs: ColorScheme): Color {
-        val light = isLight(cs)
-        return cs.surfaceContainerHigh.copy(alpha = if (light) 0.94f else 0.92f)
-    }
+    /** Strictly 100% opaque modal surface (alpha = 1.0f) so underlying screen text never bleeds through. */
+    fun modalBaseColor(cs: ColorScheme): Color = cs.surfaceContainerHigh
 
+    /** Delicate top specular gloss layered over the opaque surface for MD3 + Glass depth. */
     fun modalTopGloss(cs: ColorScheme): Brush {
         val light = isLight(cs)
         return Brush.verticalGradient(
             colors = listOf(
-                cs.onSurface.copy(alpha = if (light) 0.05f else 0.07f),
+                cs.onSurface.copy(alpha = if (light) 0.04f else 0.05f),
                 Color.Transparent,
             ),
         )
@@ -77,11 +82,12 @@ object ZenkaiGlassSurface {
 }
 
 /**
- * Unified MD3 + Glass modal dialog with:
+ * Unified 100% opaque MD3 + Glass modal dialog with:
+ * - Zero vertical slide: overrides OEM dialog window animation with center-only [R.style.ZenkaiDialogWindowAnimation] + [Gravity.CENTER]
+ * - Opaque [ZenkaiGlassSurface.modalBaseColor] (alpha = 1.0f), dimAmount = 0.65f, and native API 31+ backdrop blur behind window
  * - Compact geometry (22dp horizontal margins, 20dp padding, max 72% screen height within system bars)
- * - Automatic vertical scroll with top/bottom fade edges & subtle divider so lines never get sliced in half
+ * - Automatic vertical scroll with matching opaque fade edges & subtle divider
  * - Adaptive [FlowRow] action buttons for long translations across all 20 built-in languages
- * - Explicit [LocalContentColor] guarantee across Light, Dark, AMOLED, and Dynamic Color themes
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -96,7 +102,6 @@ fun ZenkaiGlassDialog(
     val cs = MaterialTheme.colorScheme
     val light = ZenkaiGlassSurface.isLight(cs)
     val baseColor = ZenkaiGlassSurface.modalBaseColor(cs)
-    val fadeOpaque = cs.surfaceContainerHigh
     val maxHeight = (LocalConfiguration.current.screenHeightDp * 0.72f).dp
 
     Dialog(
@@ -106,6 +111,22 @@ fun ZenkaiGlassDialog(
             decorFitsSystemWindows = false,
         ),
     ) {
+        val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
+        SideEffect {
+            dialogWindow?.apply {
+                setGravity(Gravity.CENTER)
+                setWindowAnimations(R.style.ZenkaiDialogWindowAnimation)
+                setDimAmount(0.65f)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    val wm = context.getSystemService(WindowManager::class.java)
+                    if (wm != null && wm.isCrossWindowBlurEnabled) {
+                        addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+                        attributes = attributes.apply { blurBehindRadius = 24 }
+                    }
+                }
+            }
+        }
+
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -162,7 +183,7 @@ fun ZenkaiGlassDialog(
                                             .height(18.dp)
                                             .background(
                                                 Brush.verticalGradient(
-                                                    listOf(fadeOpaque, Color.Transparent),
+                                                    listOf(baseColor, Color.Transparent),
                                                 ),
                                             ),
                                     )
@@ -175,7 +196,7 @@ fun ZenkaiGlassDialog(
                                             .height(20.dp)
                                             .background(
                                                 Brush.verticalGradient(
-                                                    listOf(Color.Transparent, fadeOpaque),
+                                                    listOf(Color.Transparent, baseColor),
                                                 ),
                                             ),
                                     )
@@ -219,7 +240,7 @@ private fun DialogActionsRow(content: @Composable FlowRowScope.() -> Unit) {
     )
 }
 
-/** Unified MD3 + Glass dropdown menu matching the floating dock and modal surfaces. */
+/** Unified 100% opaque MD3 + Glass dropdown menu matching floating modal surfaces. */
 @Composable
 fun ZenkaiGlassDropdownMenu(
     expanded: Boolean,
