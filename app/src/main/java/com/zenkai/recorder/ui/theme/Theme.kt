@@ -128,7 +128,12 @@ fun ZenkaiTheme(p: Prefs, content: @Composable () -> Unit) {
         else -> Light
     }
     if (dark && p.black) scheme = scheme.black()
-    MaterialTheme(colorScheme = scheme, typography = Type, content = content)
+    MaterialTheme(colorScheme = scheme, typography = Type) {
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.material3.LocalContentColor provides scheme.onSurface,
+            content = content,
+        )
+    }
 }
 
 /** Active recording indicator red. */
