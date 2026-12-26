@@ -307,7 +307,12 @@ private fun Root(fromOutside: Item?, consumed: () -> Unit) {
             }
         }
     }
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+    androidx.compose.material3.Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
+        Box(Modifier.fillMaxSize()) {
         if (wide) {
             Row(Modifier.fillMaxSize()) {
                 NavigationRail(
@@ -358,6 +363,7 @@ private fun Root(fromOutside: Item?, consumed: () -> Unit) {
             label = "viewer",
         ) { o ->
             if (o != null) Viewer(o.item, trim = o.trim, outside = o.outside, onClose = { open = null })
+        }
         }
     }
 }

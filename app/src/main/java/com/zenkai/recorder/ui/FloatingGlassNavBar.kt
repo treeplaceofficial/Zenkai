@@ -182,9 +182,16 @@ fun FloatingGlassNavBar(
         view.performHapticFeedback(code)
     }
 
+    val bottomScrim = Brush.verticalGradient(
+        0f to Color.Transparent,
+        0.45f to cs.surface.copy(alpha = if (isLight) 0.78f else 0.82f),
+        1f to cs.surface,
+    )
+
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .background(bottomScrim)
             .navigationBarsPadding()
             .padding(horizontal = 16.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
