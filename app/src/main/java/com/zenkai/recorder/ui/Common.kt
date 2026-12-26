@@ -51,6 +51,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -111,12 +112,27 @@ fun fmtDur(ms: Long): String = com.zenkai.recorder.rec.Rec.clock(ms)
 @Composable
 fun Thumb(item: Item, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
-    val bmp by produceState<Bitmap?>(Thumbs.cached(item), item.uri) {
+    val cached = remember(item.uri) { Thumbs.cached(item) }
+    val bmp by produceState<Bitmap?>(cached, item.uri) {
         if (value == null) value = withContext(Dispatchers.IO) { Thumbs.load(ctx, item) }
     }
+    val img = remember(bmp) { bmp?.asImageBitmap() }
+    val alpha by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (img != null) 1f else 0f,
+        animationSpec = if (cached != null) androidx.compose.animation.core.snap() else tween(160),
+        label = "thumbAlpha",
+    )
     Box(modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
-        AnimatedVisibility(bmp != null, enter = fadeIn(tween(220)), exit = fadeOut()) {
-            bmp?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+        if (img != null) {
+            Image(
+                bitmap = img,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                filterQuality = androidx.compose.ui.graphics.FilterQuality.Medium,
+                modifier = Modifier.fillMaxSize().let { m ->
+                    if (cached != null) m else m.graphicsLayer { this.alpha = alpha }
+                },
+            )
         }
     }
 }
@@ -138,17 +154,19 @@ fun Header(text: String) {
     )
 }
 
+private val GroupOuterShape = RoundedCornerShape(com.zenkai.recorder.ui.theme.ZenkaiTokens.CardRadius)
+private val GroupInnerShape = RoundedCornerShape(com.zenkai.recorder.ui.theme.ZenkaiTokens.CardRadius - 1.dp)
+
 /** Rows that belong together: one rounded block, a thin gap between its rows. */
 @Composable
 fun Group(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(com.zenkai.recorder.ui.theme.ZenkaiTokens.CardRadius)
     androidx.compose.runtime.CompositionLocalProvider(LocalRow provides MaterialTheme.colorScheme.surfaceContainer) {
         Column(
             Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
-                .clip(shape)
+                .clip(GroupOuterShape)
                 .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
                 .padding(com.zenkai.recorder.ui.theme.ZenkaiTokens.Hairline)
-                .clip(RoundedCornerShape(com.zenkai.recorder.ui.theme.ZenkaiTokens.CardRadius - 1.dp)),
+                .clip(GroupInnerShape),
             verticalArrangement = Arrangement.spacedBy(1.dp),
             content = content,
         )

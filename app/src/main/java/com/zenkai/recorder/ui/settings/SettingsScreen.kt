@@ -16,9 +16,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -34,6 +37,8 @@ import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.foundation.clickable
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import androidx.compose.material.icons.outlined.FitScreen
 import androidx.compose.material.icons.outlined.Key
@@ -53,12 +58,12 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.BrandingWatermark
+import androidx.compose.material.icons.automirrored.outlined.CallSplit
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.AspectRatio
 import androidx.compose.material.icons.outlined.AudioFile
 import androidx.compose.material.icons.outlined.RadioButtonChecked
-import androidx.compose.material.icons.outlined.BrandingWatermark
-import androidx.compose.material.icons.outlined.CallSplit
 import androidx.compose.material.icons.outlined.CameraFront
 import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material.icons.outlined.CropSquare
@@ -208,12 +213,24 @@ fun SettingsScreen() {
         Chrome.fab.value = page == MAIN
         onDispose { Chrome.fab.value = true }
     }
-    val busy = Rec.state.collectAsState().value.busy
+    val busy by remember { Rec.state.map { it.busy }.distinctUntilChanged() }.collectAsState(initial = false)
     Column(Modifier.fillMaxSize()) {
         TopBar(stringResource(title), nav = if (page == MAIN) null else ({
             IconButton(onClick = { page = MAIN }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back)) }
         }))
-        AnimatedContent(page, transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) }, label = "page") { pg ->
+        AnimatedContent(
+            targetState = page,
+            transitionSpec = {
+                val forward = targetState != MAIN
+                val enterOffset: (Int) -> Int = { full -> if (forward) full / 7 else -full / 7 }
+                val exitOffset: (Int) -> Int = { full -> if (forward) -full / 10 else full / 10 }
+                (slideInHorizontally(tween(220, easing = FastOutSlowInEasing), enterOffset) +
+                    fadeIn(tween(180, easing = FastOutSlowInEasing))) togetherWith
+                    (slideOutHorizontally(tween(180, easing = FastOutSlowInEasing), exitOffset) +
+                        fadeOut(tween(120, easing = FastOutSlowInEasing)))
+            },
+            label = "page",
+        ) { pg ->
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 96.dp)) {
                 if (busy) Note(stringResource(R.string.settings_busy))
                 when (pg) {
@@ -254,7 +271,7 @@ private fun Main(go: (Int) -> Unit) {
     Header(stringResource(R.string.m_frame))
     Group {
         MenuRow(Icons.Outlined.Videocam, stringResource(R.string.h_camera), if (p.cam && over) stringResource(R.string.shown) else off) { go(CAMERA) }
-        MenuRow(Icons.Outlined.BrandingWatermark, stringResource(R.string.logo), if (p.logoOn && Watermark.logoFile(ctx).exists()) stringResource(R.string.shown) else off) { go(LOGO) }
+        MenuRow(Icons.AutoMirrored.Outlined.BrandingWatermark, stringResource(R.string.logo), if (p.logoOn && Watermark.logoFile(ctx).exists()) stringResource(R.string.shown) else off) { go(LOGO) }
         MenuRow(Icons.Outlined.Title, stringResource(R.string.banner), if (p.textOn && p.text.isNotBlank()) p.text else off) { go(BANNER) }
     }
     Header(stringResource(R.string.m_app))
@@ -475,7 +492,7 @@ private fun Sound() {
             save { it.copy(audio = i + 1) }
             if (ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) perms.launch(arrayOf(Manifest.permission.RECORD_AUDIO))
         }
-        if (p.audio == Prefs.AUDIO_BOTH) SwitchRow(Icons.Outlined.CallSplit, stringResource(R.string.split), stringResource(R.string.split_sub), p.split) { v -> save { it.copy(split = v) } }
+        if (p.audio == Prefs.AUDIO_BOTH) SwitchRow(Icons.AutoMirrored.Outlined.CallSplit, stringResource(R.string.split), stringResource(R.string.split_sub), p.split) { v -> save { it.copy(split = v) } }
     }
     if (p.needsMic || p.needsInner) {
         Header(stringResource(R.string.a_level))
@@ -805,7 +822,7 @@ private fun Logo() {
     }
     Preview(p)
     Group {
-        SwitchRow(Icons.Outlined.BrandingWatermark, stringResource(R.string.logo_show), stringResource(if (has) R.string.wm_only_video else R.string.logo_need), p.logoOn && has) { v ->
+        SwitchRow(Icons.AutoMirrored.Outlined.BrandingWatermark, stringResource(R.string.logo_show), stringResource(if (has) R.string.wm_only_video else R.string.logo_need), p.logoOn && has) { v ->
             if (v && !has) { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)); return@SwitchRow }
             save { it.copy(logoOn = v) }
         }

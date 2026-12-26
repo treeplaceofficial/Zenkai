@@ -59,12 +59,17 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxSize
@@ -215,7 +220,7 @@ private fun Root(fromOutside: Item?, consumed: () -> Unit) {
     var open by remember { mutableStateOf<Open?>(null) }
     LaunchedEffect(fromOutside) { if (fromOutside != null) { open = Open(fromOutside); consumed() } }
     BackHandler(open == null && tab != 0) { tab = 0 }
-    val s by Rec.state.collectAsState()
+    val busy by remember { Rec.state.map { it.busy }.distinctUntilChanged() }.collectAsState(initial = false)
     val p = prefs()
     // Permissions are asked when they are needed: notifications and the microphone at the first recording.
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -267,17 +272,23 @@ private fun Root(fromOutside: Item?, consumed: () -> Unit) {
     val wide = LocalConfiguration.current.screenWidthDp >= 600
     var trimOpen by rememberSaveable { mutableStateOf(false) }
     BackHandler(open == null && trimOpen) { trimOpen = false }
-    val items = listOf(
-        Triple(R.string.videos, Icons.Rounded.Videocam, Icons.Outlined.Videocam),
-        Triple(R.string.screenshots, Icons.Rounded.Image, Icons.Outlined.Image),
-        Triple(R.string.tab_settings, Icons.Rounded.Settings, Icons.Outlined.Settings),
-        Triple(R.string.support, Icons.Rounded.Support, Icons.Outlined.Support),
-    )
-    val showFab = (tab == 0 && !trimOpen && Chrome.fab.value) || s.busy
+    val items = remember {
+        listOf(
+            Triple(R.string.videos, Icons.Rounded.Videocam, Icons.Outlined.Videocam),
+            Triple(R.string.screenshots, Icons.Rounded.Image, Icons.Outlined.Image),
+            Triple(R.string.tab_settings, Icons.Rounded.Settings, Icons.Outlined.Settings),
+            Triple(R.string.support, Icons.Rounded.Support, Icons.Outlined.Support),
+        )
+    }
+    val showFab = (tab == 0 && !trimOpen && Chrome.fab.value) || busy
     val content: @Composable (Modifier) -> Unit = { m ->
         AnimatedContent(
             targetState = if (trimOpen) -1 else tab,
-            transitionSpec = { fadeIn(tween(180, delayMillis = 20)) togetherWith fadeOut(tween(110)) },
+            transitionSpec = {
+                (fadeIn(tween(180, easing = FastOutSlowInEasing)) +
+                    scaleIn(tween(200, easing = FastOutSlowInEasing), initialScale = 0.985f)) togetherWith
+                    fadeOut(tween(110, easing = FastOutSlowInEasing))
+            },
             label = "tabs",
             modifier = m,
         ) { t ->
@@ -307,7 +318,7 @@ private fun Root(fromOutside: Item?, consumed: () -> Unit) {
             Row(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
                 NavigationRail(
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    header = { if (showFab) Box(Modifier.padding(top = 8.dp, bottom = 12.dp)) { RecordFab(s, onRecord = record) } },
+                    header = { if (showFab) Box(Modifier.padding(top = 8.dp, bottom = 12.dp)) { RecordFab(onRecord = record) } },
                     modifier = Modifier.fillMaxHeight().systemBarsPadding(),
                 ) {
                     items.forEachIndexed { i, (label, on, off) ->
@@ -355,11 +366,16 @@ private fun Root(fromOutside: Item?, consumed: () -> Unit) {
                     }
                 }
             },
-            floatingActionButton = { if (showFab) RecordFab(s, onRecord = record) },
+            floatingActionButton = { if (showFab) RecordFab(onRecord = record) },
         ) { pad -> content(Modifier.padding(pad)) }
         AnimatedContent(
             targetState = open,
-            transitionSpec = { (fadeIn(tween(200)) + scaleIn(tween(240), initialScale = 0.96f)) togetherWith (fadeOut(tween(160)) + scaleOut(tween(200), targetScale = 0.98f)) },
+            transitionSpec = {
+                (fadeIn(tween(180, easing = FastOutSlowInEasing)) +
+                    scaleIn(spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow), initialScale = 0.95f)) togetherWith
+                    (fadeOut(tween(140, easing = FastOutSlowInEasing)) +
+                        scaleOut(tween(160, easing = FastOutSlowInEasing), targetScale = 0.97f))
+            },
             label = "viewer",
         ) { o ->
             if (o != null) Viewer(o.item, trim = o.trim, outside = o.outside, onClose = { open = null })
@@ -369,10 +385,15 @@ private fun Root(fromOutside: Item?, consumed: () -> Unit) {
 
 /** The blue record button of the original; red with a square while recording. */
 @Composable
-private fun RecordFab(s: RecState, onRecord: () -> Unit) {
+private fun RecordFab(onRecord: () -> Unit) {
     val ctx = LocalContext.current
+    val s by Rec.state.collectAsState()
     val live = s.recording || s.phase == Phase.COUNTDOWN || s.phase == Phase.STARTING
-    val color by animateColorAsState(if (live) RecRed else Blue, label = "fab")
+    val color by animateColorAsState(
+        targetValue = if (live) RecRed else Blue,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "fab",
+    )
     val desc = stringResource(if (live) R.string.stop else R.string.record)
     FloatingActionButton(
         onClick = {
@@ -386,11 +407,26 @@ private fun RecordFab(s: RecState, onRecord: () -> Unit) {
         contentColor = Color.White,
         modifier = Modifier.size(60.dp).semantics { contentDescription = desc },
     ) {
-        when {
-            s.phase == Phase.COUNTDOWN -> Text(s.countdown.toString(), style = MaterialTheme.typography.titleLarge)
-            s.finalizing || s.phase == Phase.STARTING || s.phase == Phase.RECOVERING || s.phase == Phase.SHOOTING -> CircularProgressIndicator(Modifier.size(24.dp), color = Color.White, strokeWidth = 2.5.dp)
-            live -> Icon(Icons.Rounded.Stop, null, Modifier.size(30.dp))
-            else -> Icon(Icons.Rounded.Videocam, null, Modifier.size(28.dp))
+        val stateKey = when {
+            s.phase == Phase.COUNTDOWN -> s.countdown
+            s.finalizing || s.phase == Phase.STARTING || s.phase == Phase.RECOVERING || s.phase == Phase.SHOOTING -> -1
+            live -> -2
+            else -> -3
+        }
+        AnimatedContent(
+            targetState = stateKey,
+            transitionSpec = {
+                (fadeIn(tween(140)) + scaleIn(tween(160), initialScale = 0.85f)) togetherWith
+                    (fadeOut(tween(100)) + scaleOut(tween(120), targetScale = 0.85f))
+            },
+            label = "fabIcon",
+        ) { key ->
+            when {
+                key >= 0 -> Text(key.toString(), style = MaterialTheme.typography.titleLarge)
+                key == -1 -> CircularProgressIndicator(Modifier.size(24.dp), color = Color.White, strokeWidth = 2.5.dp)
+                key == -2 -> Icon(Icons.Rounded.Stop, null, Modifier.size(30.dp))
+                else -> Icon(Icons.Rounded.Videocam, null, Modifier.size(28.dp))
+            }
         }
     }
 }

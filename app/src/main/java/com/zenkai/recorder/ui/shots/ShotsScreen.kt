@@ -59,6 +59,8 @@ import com.zenkai.recorder.ui.library.DeleteDialog
 import com.zenkai.recorder.ui.library.rememberDeleter
 import com.zenkai.recorder.ui.videos.Empty
 
+private val ShotTileShape = RoundedCornerShape(12.dp)
+
 /** Screenshots in a grid of three, as in the original. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -66,7 +68,6 @@ fun ShotsScreen(onOpen: (Item) -> Unit) {
     val ctx = LocalContext.current
     val shots by Lib.shots.collectAsState()
     val loaded by Lib.loaded.collectAsState()
-    val s by Rec.state.collectAsState()
     val picked = remember { mutableStateListOf<Uri>() }
     LaunchedEffect(shots) { picked.retainAll(shots.map { it.uri }.toSet()) }
     val choosing = picked.isNotEmpty()
@@ -83,6 +84,7 @@ fun ShotsScreen(onOpen: (Item) -> Unit) {
             }
         } else TopBar(stringResource(R.string.screenshots)) {
             IconButton(onClick = {
+                val s = Rec.state.value
                 if (s.recording) CaptureService.send(ctx, CaptureService.ACTION_SHOT) else if (!s.busy) ProjectionActivity.start(ctx, CaptureService.MODE_SHOT)
             }) { Icon(Icons.Outlined.AddAPhoto, stringResource(R.string.screenshot)) }
         }
@@ -93,20 +95,23 @@ fun ShotsScreen(onOpen: (Item) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(6.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
-            if (!loaded) item(span = { GridItemSpan(maxLineSpan) }) {
+            if (!loaded) item(key = "loading", contentType = "loading", span = { GridItemSpan(maxLineSpan) }) {
                 Column(Modifier.fillMaxWidth().padding(top = 72.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     androidx.compose.material3.CircularProgressIndicator(Modifier.size(32.dp), strokeWidth = 3.dp)
                 }
             }
-            else if (shots.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
+            else if (shots.isEmpty()) item(key = "empty", contentType = "empty", span = { GridItemSpan(maxLineSpan) }) {
                 Empty(Icons.Outlined.PhotoLibrary, stringResource(R.string.empty_shots), stringResource(R.string.empty_shots_hint))
             }
-            items(shots, key = { it.uri.toString() }) { item ->
+            items(shots, key = { it.uri.toString() }, contentType = { "shot" }) { item ->
                 val on = item.uri in picked
-                val tileShape = RoundedCornerShape(12.dp)
                 Box(
-                    Modifier.fillMaxWidth().aspectRatio(0.6f).clip(tileShape)
-                        .border(if (on) 2.dp else 1.dp, if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), tileShape)
+                    Modifier.animateItem(
+                        fadeInSpec = androidx.compose.animation.core.tween(160),
+                        placementSpec = androidx.compose.animation.core.spring(stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow),
+                        fadeOutSpec = androidx.compose.animation.core.tween(120),
+                    ).fillMaxWidth().aspectRatio(0.6f).clip(ShotTileShape)
+                        .border(if (on) 2.dp else 1.dp, if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), ShotTileShape)
                         .combinedClickable(
                             onClick = { if (choosing) { if (on) picked.remove(item.uri) else picked.add(item.uri) } else onOpen(item) },
                             onLongClick = { if (on) picked.remove(item.uri) else picked.add(item.uri) },

@@ -82,9 +82,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -129,6 +129,11 @@ import com.zenkai.recorder.ui.prefs
 import com.zenkai.recorder.ui.save
 import com.zenkai.recorder.ui.theme.RecRed
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+
+private val VideoThumbShape = RoundedCornerShape(14.dp)
+private val VideoDurShape = RoundedCornerShape(6.dp)
 
 /** Read permission for recordings made before a reinstall. */
 fun readPerms(): Array<String> = if (Build.VERSION.SDK_INT >= 33) arrayOf(Manifest.permission.READ_MEDIA_VIDEO, Manifest.permission.READ_MEDIA_IMAGES)
@@ -140,7 +145,8 @@ else arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
 fun VideosScreen(onOpen: (Item, Boolean) -> Unit, onSettings: () -> Unit, onTrimTool: () -> Unit = {}) {
     val ctx = LocalContext.current
     val p = prefs()
-    val s by Rec.state.collectAsState()
+    val busy by remember { Rec.state.map { it.busy }.distinctUntilChanged() }.collectAsState(initial = false)
+    val showLive by remember { Rec.state.map { it.busy && it.phase != Phase.SHOOTING }.distinctUntilChanged() }.collectAsState(initial = false)
     val videos by Lib.videos.collectAsState()
     val loaded by Lib.loaded.collectAsState()
     var resumed by remember { mutableIntStateOf(0) }
@@ -216,39 +222,30 @@ fun VideosScreen(onOpen: (Item, Boolean) -> Unit, onSettings: () -> Unit, onTrim
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
                 )
             }
-            AnimatedVisibility(s.busy && s.phase != Phase.SHOOTING, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
-                Live(s)
+            AnimatedVisibility(showLive, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+                Live()
             }
         }
 
         LazyVerticalGrid(GridCells.Adaptive(380.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
-            if (!s.busy) {
-                item(key = "preflight", span = { GridItemSpan(maxLineSpan) }) {
+            if (!busy) {
+                item(key = "preflight", contentType = "preflight", span = { GridItemSpan(maxLineSpan) }) {
                     Strip(p, resumed, onSettings)
                 }
             }
-            item(key = "state", span = { GridItemSpan(maxLineSpan) }) {
-                Column(Modifier.padding(horizontal = 16.dp).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if ((p.bubbleShow > 0 || p.cam || p.quickBubble) && !canOverlay) Hint(stringResource(R.string.hint_overlay), stringResource(R.string.allow), { openOverlaySettings(ctx) })
-                    if (s.audioNote != 0 && s.phase == Phase.IDLE) Hint(stringResource(when (s.audioNote) {
-                        AudioCapture.NOTE_NO_INNER -> R.string.note_no_inner
-                        AudioCapture.NOTE_NO_MIC -> R.string.note_no_mic
-                        else -> R.string.note_no_audio_perm
-                    }), stringResource(R.string.close), { Rec.set(null) { st -> st.copy(audioNote = 0) } })
-                    s.error?.let { if (s.phase == Phase.IDLE) Hint(it, stringResource(R.string.close), { Rec.set(null) { st -> st.copy(error = null) } }) }
-                    if (!canRead && Build.VERSION.SDK_INT >= 29 && loaded && videos.isEmpty()) Hint(stringResource(R.string.hint_read), stringResource(R.string.allow), { askRead.launch(readPerms()) })
-                }
+            item(key = "state", contentType = "state", span = { GridItemSpan(maxLineSpan) }) {
+                StateHints(p, canOverlay, canRead, loaded, videos.isEmpty(), onAllowRead = { askRead.launch(readPerms()) })
             }
-            if (!loaded) item(key = "loading", span = { GridItemSpan(maxLineSpan) }) {
+            if (!loaded) item(key = "loading", contentType = "loading", span = { GridItemSpan(maxLineSpan) }) {
                 Column(Modifier.fillMaxWidth().padding(top = 72.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     androidx.compose.material3.CircularProgressIndicator(Modifier.size(32.dp), strokeWidth = 3.dp)
                     Spacer(Modifier.height(12.dp))
                     Text(stringResource(R.string.loading_videos), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            else if (videos.isEmpty()) item(key = "empty", span = { GridItemSpan(maxLineSpan) }) { Empty(Icons.Outlined.VideoLibrary, stringResource(R.string.empty_videos), stringResource(R.string.empty_videos_hint)) }
-            else if (shown.isEmpty()) item(key = "none", span = { GridItemSpan(maxLineSpan) }) { Empty(Icons.Outlined.SearchOff, stringResource(R.string.nothing_found), stringResource(if (onlyFav) R.string.nothing_found_fav else R.string.nothing_found_hint)) }
-            items(shown, key = { it.uri.toString() }) { v ->
+            else if (videos.isEmpty()) item(key = "empty", contentType = "empty", span = { GridItemSpan(maxLineSpan) }) { Empty(Icons.Outlined.VideoLibrary, stringResource(R.string.empty_videos), stringResource(R.string.empty_videos_hint)) }
+            else if (shown.isEmpty()) item(key = "none", contentType = "empty", span = { GridItemSpan(maxLineSpan) }) { Empty(Icons.Outlined.SearchOff, stringResource(R.string.nothing_found), stringResource(if (onlyFav) R.string.nothing_found_fav else R.string.nothing_found_hint)) }
+            items(shown, key = { it.uri.toString() }, contentType = { "video" }) { v ->
                 val on = v.uri in picked
                 VideoRow(
                     v, on, choosing,
@@ -259,7 +256,11 @@ fun VideosScreen(onOpen: (Item, Boolean) -> Unit, onSettings: () -> Unit, onTrim
                     onRename = { renaming = v },
                     onInfo = { info = v },
                     onDelete = { asking = listOf(v) },
-                    modifier = Modifier.animateItem(),
+                    modifier = Modifier.animateItem(
+                        fadeInSpec = tween(160),
+                        placementSpec = androidx.compose.animation.core.spring(stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow),
+                        fadeOutSpec = tween(120),
+                    ),
                     fav = v.name in p.favs,
                     onFav = { save { it.copy(favs = if (v.name in it.favs) it.favs - v.name else it.favs + v.name) } },
                     note = if (v.name in p.recovered) stringResource(R.string.recovered_note) else null,
@@ -270,6 +271,27 @@ fun VideosScreen(onOpen: (Item, Boolean) -> Unit, onSettings: () -> Unit, onTrim
     asking?.let { list -> DeleteDialog(list.size, { asking = null }) { delete(list) } }
     renaming?.let { RenameDialog(it) { renaming = null } }
     info?.let { InfoDialog(it) { info = null } }
+}
+
+@Composable
+private fun StateHints(p: Prefs, canOverlay: Boolean, canRead: Boolean, loaded: Boolean, videosEmpty: Boolean, onAllowRead: () -> Unit) {
+    val ctx = LocalContext.current
+    val idleNote by remember {
+        Rec.state.map { st ->
+            if (st.phase == Phase.IDLE) st.audioNote to st.error else 0 to null
+        }.distinctUntilChanged()
+    }.collectAsState(initial = 0 to null)
+    val (audioNote, error) = idleNote
+    Column(Modifier.padding(horizontal = 16.dp).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if ((p.bubbleShow > 0 || p.cam || p.quickBubble) && !canOverlay) Hint(stringResource(R.string.hint_overlay), stringResource(R.string.allow), { openOverlaySettings(ctx) })
+        if (audioNote != 0) Hint(stringResource(when (audioNote) {
+            AudioCapture.NOTE_NO_INNER -> R.string.note_no_inner
+            AudioCapture.NOTE_NO_MIC -> R.string.note_no_mic
+            else -> R.string.note_no_audio_perm
+        }), stringResource(R.string.close), { Rec.set(null) { st -> st.copy(audioNote = 0) } })
+        error?.let { Hint(it, stringResource(R.string.close), { Rec.set(null) { st -> st.copy(error = null) } }) }
+        if (!canRead && Build.VERSION.SDK_INT >= 29 && loaded && videosEmpty) Hint(stringResource(R.string.hint_read), stringResource(R.string.allow), onAllowRead)
+    }
 }
 
 @Composable
@@ -337,8 +359,9 @@ private fun Strip(p: Prefs, resumed: Int, onSettings: () -> Unit) {
 
 /** The running recording: time, what really goes into the file, and its buttons. */
 @Composable
-private fun Live(s: RecState) {
+private fun Live() {
     val ctx = LocalContext.current
+    val s by Rec.state.collectAsState()
     var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
     LaunchedEffect(s.phase) { while (true) { now = SystemClock.elapsedRealtime(); delay(500) } }
     val blink = rememberInfiniteTransition(label = "blink")
@@ -358,7 +381,7 @@ private fun Live(s: RecState) {
     ) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(10.dp).alpha(if (s.phase == Phase.RECORDING) a else 1f).clip(CircleShape).background(dotColor))
+                Box(Modifier.size(10.dp).graphicsLayer { alpha = if (s.phase == Phase.RECORDING) a else 1f }.clip(CircleShape).background(dotColor))
                 Spacer(Modifier.width(10.dp))
                 val big = when (s.phase) {
                     Phase.RECORDING, Phase.PAUSED -> Rec.clock(s.elapsed(now))
@@ -441,6 +464,15 @@ fun VideoRow(
 ) {
     val ctx = LocalContext.current
     var menu by remember { mutableStateOf(false) }
+    val title = remember(v.name) { v.name.substringBeforeLast('.') }
+    val durText = remember(v.duration) { if (v.duration > 0) fmtDur(v.duration) else null }
+    val metaText = remember(v.size, v.width, v.height) {
+        val dims = if (v.width > 0 && v.height > 0) " · ${v.width}×${v.height}" else ""
+        fmtSize(ctx, v.size) + dims
+    }
+    val dateText = remember(v.date, note) {
+        fmtDate(ctx, v.date) + (note?.let { " · $it" } ?: "")
+    }
     Row(
         modifier.fillMaxWidth()
             .background(if (on) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f) else Color.Transparent)
@@ -448,11 +480,11 @@ fun VideoRow(
             .padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(112.dp).height(68.dp).clip(RoundedCornerShape(14.dp))) {
+        Box(Modifier.width(112.dp).height(68.dp).clip(VideoThumbShape)) {
             Thumb(v, Modifier.fillMaxSize())
-            if (v.duration > 0) Text(
-                fmtDur(v.duration), color = Color.White, style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp).background(Color(0x99000000), RoundedCornerShape(6.dp)).padding(horizontal = 5.dp, vertical = 1.dp),
+            if (durText != null) Text(
+                durText, color = Color.White, style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp).background(Color(0x99000000), VideoDurShape).padding(horizontal = 5.dp, vertical = 1.dp),
             )
             if (on) Box(Modifier.fillMaxSize().background(Color(0x66000000)), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.CheckCircle, null, tint = Color.White, modifier = Modifier.size(30.dp))
@@ -466,11 +498,10 @@ fun VideoRow(
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (fav) Icon(Icons.Rounded.Star, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp).padding(end = 2.dp))
-                Text(v.name.substringBeforeLast('.'), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            val dims = if (v.width > 0 && v.height > 0) " · ${v.width}×${v.height}" else ""
-            Text(fmtSize(ctx, v.size) + dims, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-            Text(fmtDate(ctx, v.date) + (note?.let { " · $it" } ?: ""), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            Text(metaText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            Text(dateText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         }
         if (!choosing && (onShare != null || onDelete != null)) Box {
             IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.more), tint = MaterialTheme.colorScheme.onSurfaceVariant) }

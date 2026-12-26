@@ -4,7 +4,16 @@
 
 <p align="center">
   Автономный рекордер экрана для Android с приоритетом надёжности файлов.<br>
-  Без рекламы, аналитики, телеметрии и аккаунтов · 20 языков · Открытый исходный код (GPL-3.0-or-later).
+  Без рекламы, аналитики, телеметрии и аккаунтов · 20 языков · Открытый исходный код.
+</p>
+
+<p align="center">
+  <a href="https://github.com/treeplaceofficial/Zenkai/releases/latest"><img src="https://img.shields.io/github/v/release/treeplaceofficial/Zenkai?label=Release&color=E53935&style=flat-square" alt="Latest Release"></a>
+  <a href="https://github.com/treeplaceofficial/Zenkai/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/treeplaceofficial/Zenkai/ci.yml?branch=main&label=CI&style=flat-square" alt="CI Status"></a>
+  <a href="https://github.com/treeplaceofficial/Zenkai/actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/treeplaceofficial/Zenkai/codeql.yml?branch=main&label=CodeQL&style=flat-square" alt="CodeQL Status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0--or--later-blue?style=flat-square" alt="License GPL-3.0-or-later"></a>
+  <img src="https://img.shields.io/badge/Android-8.0%E2%80%9317%20(API%2026%E2%80%9337)-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0-17">
+  <img src="https://img.shields.io/badge/Languages-20%20built--in-6C63FF?style=flat-square" alt="20 Built-in Languages">
 </p>
 
 <p align="center">
@@ -20,9 +29,9 @@
 
 ## О проекте
 
-**Zenkai** (`com.zenkai.recorder`) — локальное Android-приложение для записи экрана с контролем параметров кодирования и защитой от потери записей при сбоях.
+**Zenkai** (`com.zenkai.recorder`) — локальное Android-приложение для записи экрана с контролем параметров кодирования, плавным интерфейсом на Jetpack Compose и защитой от потери записей при сбоях.
 
-- **Автор проекта:** Raitorinkus
+- **Автор и владелец проекта:** Raitorinkus
 - **Официальный репозиторий:** https://github.com/treeplaceofficial/Zenkai
 - **Лицензия:** [GNU GPL-3.0-or-later](LICENSE) с дополнительным условием атрибуции по разделу 7(b) (подробнее в [`NOTICE`](NOTICE))
 
@@ -161,6 +170,18 @@ bash scripts/verify_apk.sh --mode debug app/build/outputs/apk/debug/app-debug.ap
 - **Поддержка и обсуждения:** [`SUPPORT.md`](SUPPORT.md) · [GitHub Discussions](https://github.com/treeplaceofficial/Zenkai/discussions)
 - **Сообщить об ошибке / предложить идею:** [Bug Report](https://github.com/treeplaceofficial/Zenkai/issues/new?template=bug_report.yml) · [Feature Request](https://github.com/treeplaceofficial/Zenkai/issues/new?template=feature_request.yml)
 - **Участие и кодекс поведения:** [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
+
+---
+
+## Авторы и контрибьюторы
+
+Мы открыто указываем всех, кто участвовал в создании и развитии Zenkai:
+
+| Участник | Роль и вклад |
+| :--- | :--- |
+| **Raitorinkus** ([`@treeplaceofficial`](https://github.com/treeplaceofficial)) | Автор проекта, владелец репозитория, продуктовое направление, архитектура требований, тестирование на реальных устройствах и управление релизами |
+| **Antigravity** *(Google DeepMind)* | ИИ-инженерный контрибьютор: аудит надёжности (P0/P1), `RecoveryJournal`, `SampleQueue`, `Mux`/`CaptureService`, локализация на 20 языков, оптимизация плавности Compose UI, CI/CD и безопасность GitHub |
+| **Claude** *(Anthropic)* | ИИ-инженерный контрибьютор: ранний прототип, разработка базовых компонентов и итерации кодовой базы |
 
 ---
 
