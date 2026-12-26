@@ -42,3 +42,15 @@ updates:
         dependency-type: "development"
         patterns:
           - "*"
+    ignore:
+      # Deferred to a coordinated AGP 9 + Gradle 9 + compileSdk 37 toolchain migration
+      - dependency-name: "com.android.application"
+        versions: [">= 9.0.0"]
+      - dependency-name: "gradle-wrapper"
+        versions: [">= 9.0.0"]
+      - dependency-name: "org.jetbrains.kotlin*"
+        versions: [">= 2.5.0"]
+      - dependency-name: "androidx.compose:compose-bom"
+        versions: [">= 2026.0.0"]
+      - dependency-name: "androidx.core:core-ktx"
+        versions: [">= 1.20.0"]
