@@ -151,7 +151,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 Lib.refresh(this@MainActivity)
-                // A rate saved on a faster screen (or before 1.1.4) now counts as what this screen gives: said once.
+                // A rate saved on a faster display is clamped to what the current screen supports: notify once.
                 launch {
                     val p = App.app.settings.now()
                     val hz = com.zenkai.recorder.rec.engine.Quality.displayHz(this@MainActivity, p)

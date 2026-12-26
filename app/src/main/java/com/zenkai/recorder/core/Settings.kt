@@ -43,7 +43,7 @@ data class Prefs(
     val tipXiaomi: Boolean = false,   // the HyperOS background tip was shown         // constant frame rate: a still screen still gets every frame
     // control
     val countdown: Int = 3,
-    val bubble: Boolean = false,      // before 1.1.6: the magic button shows while recording; now bubbleShow
+    val bubble: Boolean = false,      // legacy switch for floating button visibility; superseded by bubbleShow
     val quickBubble: Boolean = false,
     val shakeStop: Boolean = false,
     val screenOff: Int = 0,           // 0 nothing, 1 pause, 2 stop
@@ -350,7 +350,7 @@ class Settings(private val context: Context, scope: CoroutineScope) {
             rungAt = p[K.rungAt] ?: d.rungAt,
             rungSig = p[K.rungSig] ?: d.rungSig,
             hzSeen = p[K.hzSeen] ?: d.hzSeen,
-            // Before 1.1.6 this was a switch: what was chosen stays chosen.
+            // Legacy boolean switch migration: preserve previous selection.
             bubbleShow = p[K.bubbleShow] ?: if ((p[K.version] ?: 0) in 1..3) (if (p[K.bubble] == true) 2 else 0) else d.bubbleShow,
             heatSave = p[K.heatSave] ?: d.heatSave, micDevice = p[K.micDevice] ?: d.micDevice,
             bubbleXL = p[K.bubbleXL] ?: d.bubbleXL, bubbleYL = p[K.bubbleYL] ?: d.bubbleYL,
@@ -422,7 +422,7 @@ class Settings(private val context: Context, scope: CoroutineScope) {
             p.version >= 6 -> p
             p.version == 5 -> p.copy(version = 6, bubbleShow = if (p.bubbleShow == 1) 2 else p.bubbleShow)
             p.version == 0 && light -> p.copy(version = 6, profile = 0, resolution = 720, fps = 30, bitrate = 0, bubbleShow = 2)
-            // The switch for the heat came to this line in 1.5.0: it starts as 1.4.1 worked, not from what 1.2 wrote for everybody.
+            // Enable thermal protection by default when upgrading older preferences schema.
             else -> p.copy(version = 6, heatSave = true, bubbleShow = if (p.bubbleShow == 1) 2 else p.bubbleShow)
         }
 
