@@ -834,4 +834,6 @@
     <string name="upd_hub_offline">v%1$s · لا يوجد اتصال بالإنترنت</string>
     <string name="upd_hub_tap_install">الحالي v%1$s · اضغط للتثبيت</string>
     <string name="upd_hub_offline_sub">يعمل التطبيق بالكامل دون اتصال</string>
+    <string name="no_room_start">لا توجد مساحة كافية لبدء التسجيل</string>
+    <string name="kept_fragmented">المساحة قليلة: حُفظ الفيديو بصيغة MP4 مجزأة، وقد لا تستطيع بعض المحررات الترجيع فيه</string>
 </resources>

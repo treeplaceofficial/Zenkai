@@ -829,4 +829,6 @@
     <string name="upd_hub_offline">v%1$s · 无网络连接</string>
     <string name="upd_hub_tap_install">当前 v%1$s · 点击安装</string>
     <string name="upd_hub_offline_sub">应用可完全离线运行</string>
+    <string name="no_room_start">可用空间不足，无法开始录制</string>
+    <string name="kept_fragmented">空间不足：视频已保存为分段 MP4，部分编辑器可能无法拖动进度</string>
 </resources>

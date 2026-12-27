@@ -35,5 +35,8 @@ object Thumbs {
         return b
     }
 
+    /** The system is short of memory: the pictures can be read again. */
+    fun clear() { cache.evictAll() }
+
     fun forget(item: Item) { cache.remove(item.uri.toString()) }
 }

@@ -830,4 +830,6 @@
     <string name="upd_hub_offline">v%1$s · İnternet bağlantısı yok</string>
     <string name="upd_hub_tap_install">Mevcut v%1$s · yüklemek için dokunun</string>
     <string name="upd_hub_offline_sub">Uygulama tamamen çevrimdışı çalışır</string>
+    <string name="no_room_start">Kayda başlamak için yeterli boş alan yok</string>
+    <string name="kept_fragmented">Alan az: video parçalı MP4 olarak kaydedildi, bazı düzenleyiciler ileri saramayabilir</string>
 </resources>

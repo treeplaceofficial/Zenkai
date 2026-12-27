@@ -830,4 +830,6 @@
     <string name="upd_hub_offline">v%1$s · ইন্টারনেট সংযোগ নেই</string>
     <string name="upd_hub_tap_install">বর্তমান v%1$s · ইনস্টল করতে ট্যাপ করুন</string>
     <string name="upd_hub_offline_sub">অ্যাপটি সম্পূর্ণ অফলাইনে কাজ করে</string>
+    <string name="no_room_start">রেকর্ডিং শুরু করার মতো খালি জায়গা নেই</string>
+    <string name="kept_fragmented">জায়গা কম: ভিডিওটি ফ্র্যাগমেন্টেড MP4 হিসেবে সংরক্ষিত, কিছু এডিটরে সিক করতে সমস্যা হতে পারে</string>
 </resources>

@@ -234,10 +234,12 @@ object Storage {
      * can never lose both copies. Returns the file to keep: the new one, or [src] itself when there
      * is nothing to do, too little room, or the copy failed.
      */
-    fun classic(ctx: Context, p: Prefs, src: Out, progress: (Float) -> Unit = {}): Out {
+    fun classic(ctx: Context, p: Prefs, src: Out, onNoRoom: () -> Unit = {}, progress: (Float) -> Unit = {}): Out {
         if (!src.mime.startsWith("video") || !Remux.fragmented(src.pfd.fileDescriptor)) return src
         val size = src.statSize()
-        if (size <= 0 || free().let { it in 1 until size + 300L * 1024 * 1024 }) return src
+        if (size <= 0) return src
+        val room = room(src.pfd.fileDescriptor)
+        if (room != null && room < size + 300L * 1024 * 1024) { onNoRoom(); return src }
         val stem = src.name.substringBeforeLast('.')
         val tmp = runCatching { newOut(ctx, p, VIDEO, ".mp4", Environment.DIRECTORY_MOVIES, "${stem}_zk.mp4") }.getOrNull() ?: return src
         val ok = Remux.copy(src.pfd.fileDescriptor, tmp.pfd.fileDescriptor, progress) && tmp.playable()
@@ -264,7 +266,7 @@ object Storage {
         val src = ctx.contentResolver.openFileDescriptor(uri, "r") ?: return null
         src.use {
             if (!Remux.fragmented(it.fileDescriptor)) return null
-            if (free().let { f -> f in 1 until it.statSize + 300L * 1024 * 1024 }) return null
+            if (room(it.fileDescriptor)?.let { f -> f < it.statSize + 300L * 1024 * 1024 } == true) return null
             val values = ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, name.substringBeforeLast('.') + "_zk.mp4")
                 put(MediaStore.MediaColumns.MIME_TYPE, VIDEO)
@@ -333,6 +335,19 @@ object Storage {
             if (renamed != null) { Reports.move(ctx, dstDoc.uri, renamed); return renamed }
             return dstDoc.uri
         }
+    }
+
+    /**
+     * Free bytes on the volume that holds the open file: the memory card when the chosen folder is on one.
+     * A full volume gives 0. When the file cannot tell (a cloud folder), the phone's own memory stands in;
+     * null when nothing is known.
+     */
+    fun room(fd: java.io.FileDescriptor): Long? {
+        runCatching {
+            val s = android.system.Os.fstatvfs(fd)
+            if (s.f_blocks > 0) return s.f_bavail * s.f_frsize
+        }
+        return free().takeIf { it > 0 }
     }
 
     /** Free bytes where recordings go, for the estimate of how long one can record. */

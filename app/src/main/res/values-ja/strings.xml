@@ -829,4 +829,6 @@
     <string name="upd_hub_offline">v%1$s · インターネット未接続</string>
     <string name="upd_hub_tap_install">現在 v%1$s · タップしてインストール</string>
     <string name="upd_hub_offline_sub">アプリは完全にオフラインで動作します</string>
+    <string name="no_room_start">空き容量が足りないため録画を開始できません</string>
+    <string name="kept_fragmented">空き容量不足：分割形式のMP4で保存しました。一部の編集アプリではシークできない場合があります</string>
 </resources>

@@ -830,4 +830,6 @@
     <string name="upd_hub_offline">v%1$s · ਇੰਟਰਨੈੱਟ ਕਨੈਕਸ਼ਨ ਨਹੀਂ</string>
     <string name="upd_hub_tap_install">ਮੌਜੂਦਾ v%1$s · ਇੰਸਟਾਲ ਕਰਨ ਲਈ ਟੈਪ ਕਰੋ</string>
     <string name="upd_hub_offline_sub">ਐਪ ਪੂਰੀ ਤਰ੍ਹਾਂ ਆਫ਼ਲਾਈਨ ਕੰਮ ਕਰਦੀ ਹੈ</string>
+    <string name="no_room_start">ਰਿਕਾਰਡਿੰਗ ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਲੋੜੀਂਦੀ ਥਾਂ ਨਹੀਂ ਹੈ</string>
+    <string name="kept_fragmented">ਥਾਂ ਘੱਟ ਹੈ: ਵੀਡੀਓ ਫ੍ਰੈਗਮੈਂਟਡ MP4 ਵਜੋਂ ਸੰਭਾਲੀ ਗਈ, ਕੁਝ ਐਡੀਟਰਾਂ ਵਿੱਚ ਅੱਗੇ-ਪਿੱਛੇ ਕਰਨਾ ਔਖਾ ਹੋ ਸਕਦਾ ਹੈ</string>
 </resources>

@@ -99,6 +99,8 @@ class CaptureService : LifecycleService() {
         const val NID_DONE = 8
         private const val NID_FROZEN = 9
         private const val FIRST_FRAME_MS = 3000L
+        /** Less free space than this and a recording is not started, or is closed. */
+        private const val MIN_ROOM = 300L * 1024 * 1024
 
         fun send(ctx: Context, action: String) {
             runCatching { ctx.startService(Intent(ctx, CaptureService::class.java).setAction(action)) }
@@ -299,6 +301,10 @@ class CaptureService : LifecycleService() {
                 if (stopAsked) stopRecording()
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
+            } catch (e: NoRoom) {
+                val msg = getString(R.string.no_room_start)
+                toast(msg)
+                fail(msg)
             } catch (e: Exception) {
                 Log.e(TAG, "begin", e)
                 Crash.note(this@CaptureService, "begin recording", e)
@@ -449,6 +455,11 @@ class CaptureService : LifecycleService() {
         val pl = plan!!
         val o = withContext(Dispatchers.IO) { Storage.newVideo(this@CaptureService, p) }
         if (o.fellBack) { log.event("folder"); toast(getString(R.string.folder_gone)) }
+        // Say it before the first frame, not a second into the recording.
+        if (Storage.room(o.pfd.fileDescriptor)?.let { it < MIN_ROOM } == true) {
+            withContext(Dispatchers.IO) { o.discard() }
+            throw NoRoom()
+        }
         // Register in RecoveryJournal BEFORE preparing/starting encoders so a crash never leaves an untracked file.
         withContext(Dispatchers.IO) { trackOutput(o) }
         out = o
@@ -483,6 +494,7 @@ class CaptureService : LifecycleService() {
     }
 
     private class NoCompositor(e: Throwable) : Exception(e)
+    private class NoRoom : Exception("not enough free space")
 
     private suspend fun putAway(e: Engine, o: Storage.Out) = withContext(Dispatchers.IO) {
         runCatching { vd?.surface = null }
@@ -753,10 +765,11 @@ class CaptureService : LifecycleService() {
                 if (p.sizeLimitMb > 0 && e.fileBytes > p.sizeLimitMb * 1_000_000L && !renewing) rotate(e)
                 if (!overloadSaid && (comp?.missed ?: 0) > 0) { overloadSaid = true; log.event("overload") }
             }
-            val free = Storage.free().let { if (it <= 0) Long.MAX_VALUE else it }
+            val current = (e as? RecorderEngine)?.current ?: out
+            val free = current?.let { Storage.room(it.pfd.fileDescriptor) } ?: Long.MAX_VALUE
             // Keep room for the end of the file: at 160 Mbit/s that is 20 MB a second.
             val perSec = ((e as? CodecEngine)?.bitrate ?: 16_000_000) / 8L
-            if (free < maxOf(300L * 1024 * 1024, perSec * 30)) { toast(getString(R.string.low_space)); stopRecording("space"); break }
+            if (free < maxOf(MIN_ROOM, perSec * 30)) { toast(getString(R.string.low_space)); stopRecording("space"); break }
             val status = if (Build.VERSION.SDK_INT >= 29) runCatching { pm.currentThermalStatus }.getOrDefault(0) else 0
             // The forecast may be asked for only now and then; Android gives nothing when asked too often.
             if (Build.VERSION.SDK_INT >= 30 && ticks % 10 == 1) room = runCatching { pm.getThermalHeadroom(10) }.getOrDefault(Float.NaN)
@@ -862,7 +875,7 @@ class CaptureService : LifecycleService() {
                     com.zenkai.recorder.rec.engine.Mp4Duration.patch(o.pfd.fileDescriptor, dur)
                 }
             }
-            val finalOut = Storage.classic(this, p, o, progress)
+            val finalOut = Storage.classic(this, p, o, onNoRoom = { toast(getString(R.string.kept_fragmented)) }, progress = progress)
             val committed = runCatching { finalOut.commit() }.getOrNull()
             if (committed != null) {
                 com.zenkai.recorder.media.RecoveryJournal.complete(this, origUri)

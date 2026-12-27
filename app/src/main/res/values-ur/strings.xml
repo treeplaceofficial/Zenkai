@@ -830,4 +830,6 @@
     <string name="upd_hub_offline">v%1$s · انٹرنیٹ کنکشن نہیں ہے</string>
     <string name="upd_hub_tap_install">موجودہ v%1$s · انسٹال کرنے کے لیے ٹیپ کریں</string>
     <string name="upd_hub_offline_sub">ایپ مکمل طور پر آف لائن کام کرتی ہے</string>
+    <string name="no_room_start">ریکارڈنگ شروع کرنے کے لیے کافی جگہ نہیں</string>
+    <string name="kept_fragmented">جگہ کم ہے: ویڈیو فریگمنٹڈ MP4 میں محفوظ ہوئی، کچھ ایڈیٹرز اسے آگے پیچھے نہ کر سکیں</string>
 </resources>

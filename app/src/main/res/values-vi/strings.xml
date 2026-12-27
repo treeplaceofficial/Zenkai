@@ -830,4 +830,6 @@
     <string name="upd_hub_offline">v%1$s · Không có kết nối mạng</string>
     <string name="upd_hub_tap_install">Hiện tại v%1$s · chạm để cài đặt</string>
     <string name="upd_hub_offline_sub">Ứng dụng hoạt động hoàn toàn ngoại tuyến</string>
+    <string name="no_room_start">Không đủ dung lượng trống để bắt đầu ghi</string>
+    <string name="kept_fragmented">Sắp hết dung lượng: video được lưu dạng MP4 phân mảnh, một số trình chỉnh sửa có thể không tua được</string>
 </resources>

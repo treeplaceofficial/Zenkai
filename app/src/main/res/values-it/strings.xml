@@ -830,4 +830,6 @@
     <string name="upd_hub_offline">v%1$s · Nessuna connessione internet</string>
     <string name="upd_hub_tap_install">Attuale v%1$s · tocca per installare</string>
     <string name="upd_hub_offline_sub">L\'app funziona completamente offline</string>
+    <string name="no_room_start">Spazio libero insufficiente per registrare</string>
+    <string name="kept_fragmented">Poco spazio: video salvato come MP4 frammentato, alcuni editor potrebbero non riuscire a scorrerlo</string>
 </resources>

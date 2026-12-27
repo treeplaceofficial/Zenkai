@@ -832,4 +832,6 @@
     <string name="upd_hub_offline">v%1$s · Нет подключения к сети</string>
     <string name="upd_hub_tap_install">Текущая v%1$s · нажмите для установки</string>
     <string name="upd_hub_offline_sub">Приложение работает полностью автономно</string>
+    <string name="no_room_start">Мало свободного места: запись не начата</string>
+    <string name="kept_fragmented">Мало места: видео сохранено как фрагментированный MP4, часть редакторов может плохо перематывать его</string>
 </resources>

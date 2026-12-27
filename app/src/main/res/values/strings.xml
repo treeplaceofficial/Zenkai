@@ -831,4 +831,6 @@
     <string name="upd_hub_offline">v%1$s · No internet connection</string>
     <string name="upd_hub_tap_install">Current v%1$s · tap to install</string>
     <string name="upd_hub_offline_sub">App works completely offline</string>
+    <string name="no_room_start">Not enough free space to start recording</string>
+    <string name="kept_fragmented">Little free space: the video was saved as fragmented MP4, some editors may not rewind it</string>
 </resources>

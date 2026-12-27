@@ -830,4 +830,6 @@
     <string name="upd_hub_offline">v%1$s · ไม่มีการเชื่อมต่ออินเทอร์เน็ต</string>
     <string name="upd_hub_tap_install">ปัจจุบัน v%1$s · แตะเพื่อติดตั้ง</string>
     <string name="upd_hub_offline_sub">แอปทำงานแบบออฟไลน์ได้ทั้งหมด</string>
+    <string name="no_room_start">พื้นที่ว่างไม่พอสำหรับเริ่มบันทึก</string>
+    <string name="kept_fragmented">พื้นที่เหลือน้อย: บันทึกวิดีโอเป็น MP4 แบบแบ่งส่วน โปรแกรมตัดต่อบางตัวอาจเลื่อนดูไม่ได้</string>
 </resources>

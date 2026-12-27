@@ -830,4 +830,6 @@
     <string name="upd_hub_offline">v%1$s · Tidak ada koneksi internet</string>
     <string name="upd_hub_tap_install">Saat ini v%1$s · ketuk untuk memasang</string>
     <string name="upd_hub_offline_sub">Aplikasi bekerja sepenuhnya offline</string>
+    <string name="no_room_start">Ruang kosong tidak cukup untuk merekam</string>
+    <string name="kept_fragmented">Ruang menipis: video disimpan sebagai MP4 terfragmentasi, sebagian editor mungkin tidak bisa menggesernya</string>
 </resources>
