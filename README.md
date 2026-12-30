@@ -178,7 +178,7 @@ GitHub Actions workflows (all SHA-pinned):
 
 - **Architecture:** [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 - **Android Compatibility:** [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)
-- **Localization (20 languages & RTL):** [`docs/LOCALIZATION.md`](docs/LOCALIZATION.md)
+- **Localization (25 languages & RTL):** [`docs/LOCALIZATION.md`](docs/LOCALIZATION.md)
 - **Testing:** [`docs/TESTING.md`](docs/TESTING.md)
 - **Releasing:** [`docs/RELEASING.md`](docs/RELEASING.md)
 - **Security:** [`SECURITY.md`](SECURITY.md)

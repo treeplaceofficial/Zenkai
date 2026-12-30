@@ -92,20 +92,64 @@ object UpdateManager {
     }
 
     private const val DOWNLOAD_NOTIF_ID = 4249
+    private const val AVAILABLE_NOTIF_ID = 4250
+    private const val KEY_NOTIFIED_TAG = "last_notified_tag"
     private const val MIN_FREE_SPACE_MARGIN_BYTES = 32L * 1024 * 1024 // 32 MiB
 
     @Volatile
     var source: UpdateSource = GitHubUpdateSource
 
-    /** Hydrates local cache only (strictly zero network requests without explicit user tap). */
+    /**
+     * Silent automatic release check (the ONLY self-initiated network call in the app, strictly
+     * against allowlisted GitHub Releases HTTPS URLs). Respects [CACHE_TTL_MS] and NEVER
+     * downloads or installs an APK without explicit user confirmation.
+     */
+    fun checkAutoIfNeeded(ctx: Context) {
+        val appCtx = ctx.applicationContext
+        hydrateCacheIfNeeded(appCtx)
+        if (shouldAutoCheck(_state.value, lastCheckedAtMs, System.currentTimeMillis())) {
+            check(appCtx, silent = true)
+        }
+    }
+
+    /** Hydrates cache and runs a TTL-gated silent check when opening the Support tab. */
     fun checkOnSupportOpen(ctx: Context) {
-        hydrateCacheIfNeeded(ctx)
+        checkAutoIfNeeded(ctx)
     }
 
     /** Cleans up any leftover `.part` downloads from a previous interrupted session. */
     fun cleanStalePartials(ctx: Context) {
         runCatching {
             updateDir(ctx).listFiles()?.filter { it.name.endsWith(".part") }?.forEach { it.delete() }
+        }
+    }
+
+    private fun maybeNotifyUpdateAvailable(ctx: Context, release: ReleaseInfo) {
+        runCatching {
+            if (Build.VERSION.SDK_INT >= 33 &&
+                ctx.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+            ) return
+            val sp = ctx.applicationContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            if (sp.getString(KEY_NOTIFIED_TAG, null) == release.tagName) return
+            val nm = ctx.getSystemService(android.app.NotificationManager::class.java) ?: return
+            val openIntent = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)
+                ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                ?: return
+            val pi = android.app.PendingIntent.getActivity(
+                ctx,
+                AVAILABLE_NOTIF_ID,
+                openIntent,
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE,
+            )
+            val n = androidx.core.app.NotificationCompat.Builder(ctx, App.CH_TOOL)
+                .setSmallIcon(R.drawable.ic_stat_rec)
+                .setContentTitle(ctx.getString(R.string.upd_available, release.tagName))
+                .setContentText(ctx.getString(R.string.upd_download_btn))
+                .setAutoCancel(true)
+                .setContentIntent(pi)
+                .build()
+            nm.notify(AVAILABLE_NOTIF_ID, n)
+            sp.edit().putString(KEY_NOTIFIED_TAG, release.tagName).apply()
         }
     }
 
@@ -155,12 +199,13 @@ object UpdateManager {
         }
     }
 
-    /** Explicitly user-initiated check against official GitHub Releases. */
-    fun check(ctx: Context) {
+    /** Checks official GitHub Releases. When [silent] is true, network errors do not disrupt existing UI state. */
+    fun check(ctx: Context, silent: Boolean = false) {
         if (!busy.compareAndSet(false, true)) return
         val appCtx = ctx.applicationContext
+        val previousState = _state.value
         cancelFlag.set(false)
-        _state.value = UpdateState.Checking
+        if (!silent) _state.value = UpdateState.Checking
         activeJob = App.app.scope.launch(Dispatchers.IO) {
             try {
                 cleanStalePartials(appCtx)
@@ -180,6 +225,7 @@ object UpdateManager {
                         UpdateSecurity.VersionComparison.UPGRADE -> {
                             clearPersistedUpToDate(appCtx)
                             _state.value = UpdateState.UpdateAvailable(rel, versionConfirmed = true)
+                            maybeNotifyUpdateAvailable(appCtx, rel)
                         }
                         UpdateSecurity.VersionComparison.SAME, UpdateSecurity.VersionComparison.DOWNGRADE -> {
                             val now = System.currentTimeMillis()
@@ -192,6 +238,7 @@ object UpdateManager {
                     if (cmp > 0) {
                         clearPersistedUpToDate(appCtx)
                         _state.value = UpdateState.UpdateAvailable(rel, versionConfirmed = false)
+                        maybeNotifyUpdateAvailable(appCtx, rel)
                     } else {
                         val now = System.currentTimeMillis()
                         _state.value = UpdateState.UpToDate(rel, checkedAtMs = now)
@@ -199,16 +246,20 @@ object UpdateManager {
                     }
                 }
             } catch (e: UpdateClient.HttpError) {
-                val res = when (e.code) {
-                    403, 429 -> R.string.upd_err_rate_limit
-                    404 -> R.string.upd_err_not_found
-                    else -> R.string.upd_err_server
+                if (silent) {
+                    _state.value = previousState
+                } else {
+                    val res = when (e.code) {
+                        403, 429 -> R.string.upd_err_rate_limit
+                        404 -> R.string.upd_err_not_found
+                        else -> R.string.upd_err_server
+                    }
+                    _state.value = UpdateState.Error(res)
                 }
-                _state.value = UpdateState.Error(res)
             } catch (_: UpdateClient.UntrustedUrl) {
-                _state.value = UpdateState.Error(R.string.upd_err_untrusted)
+                _state.value = if (silent) previousState else UpdateState.Error(R.string.upd_err_untrusted)
             } catch (_: Throwable) {
-                _state.value = UpdateState.Error(R.string.upd_err_network)
+                _state.value = if (silent) previousState else UpdateState.Error(R.string.upd_err_network)
             } finally {
                 lastCheckedAtMs = System.currentTimeMillis()
                 busy.set(false)
@@ -216,7 +267,46 @@ object UpdateManager {
         }
     }
 
-    /** Manually downloads and cryptographically verifies the selected release APK with cancellable notification. */
+    /**
+     * Pure production ECDSA P-256 signed manifest verification cross-checked against [release]
+     * and the cryptographically verified [apk]. Blocks installation on any missing or mismatched field.
+     */
+    internal fun verifyManifestPayload(
+        manifestJson: String,
+        release: ReleaseInfo,
+        apk: VerifiedApk,
+        trustedKeys: Map<String, String> = UpdateManifest.TRUSTED_PUBLIC_KEYS,
+    ): UpdateManifest.Payload {
+        val payload = try {
+            UpdateManifest.parse(manifestJson)
+        } catch (_: Throwable) {
+            throw ApkVerifier.VerificationException(ApkVerifier.Reason.SIGNATURE_MISMATCH)
+        }
+        if (!UpdateManifest.verifySignature(payload, trustedKeys)) {
+            throw ApkVerifier.VerificationException(ApkVerifier.Reason.SIGNATURE_MISMATCH)
+        }
+        if (payload.applicationId != apk.packageName) {
+            throw ApkVerifier.VerificationException(ApkVerifier.Reason.WRONG_PACKAGE)
+        }
+        if (payload.versionCode != apk.versionCode) {
+            throw ApkVerifier.VerificationException(ApkVerifier.Reason.SIGNATURE_MISMATCH)
+        }
+        if (payload.apkName != release.assetName) {
+            throw ApkVerifier.VerificationException(ApkVerifier.Reason.SIGNATURE_MISMATCH)
+        }
+        if (payload.apkSize != apk.file.length()) {
+            throw ApkVerifier.VerificationException(ApkVerifier.Reason.DIGEST_MISMATCH)
+        }
+        if (!payload.apkSha256.equals(apk.computedSha256, ignoreCase = true)) {
+            throw ApkVerifier.VerificationException(ApkVerifier.Reason.DIGEST_MISMATCH)
+        }
+        if (!payload.apkCertSha256.equals(UpdateSecurity.OFFICIAL_RELEASE_CERT_SHA256, ignoreCase = true)) {
+            throw ApkVerifier.VerificationException(ApkVerifier.Reason.SIGNATURE_MISMATCH)
+        }
+        return payload
+    }
+
+    /** Manually downloads and cryptographically verifies the selected release APK + ECDSA manifest. */
     fun download(ctx: Context, release: ReleaseInfo) {
         if (!busy.compareAndSet(false, true)) return
         val appCtx = ctx.applicationContext
@@ -225,6 +315,8 @@ object UpdateManager {
         activeJob = App.app.scope.launch(Dispatchers.IO) {
             val target = apkFile(appCtx)
             try {
+                val manifestUrl = release.manifestUrl
+                    ?: throw ApkVerifier.VerificationException(ApkVerifier.Reason.SIGNATURE_MISMATCH)
                 val free = appCtx.cacheDir.usableSpace
                 val need = (release.assetSize.coerceAtLeast(0L)) + MIN_FREE_SPACE_MARGIN_BYTES
                 if (free > 0L && free < need) {
@@ -232,6 +324,8 @@ object UpdateManager {
                 }
                 showDownloadNotification(appCtx, release.tagName, 0L, release.assetSize)
                 val ua = "Zenkai/${BuildConfig.VERSION_NAME} (Android ${Build.VERSION.RELEASE})"
+                val manifestJson = source.fetchSignedManifest(manifestUrl, ua)
+                if (cancelFlag.get()) throw UpdateClient.Cancelled()
                 source.downloadApk(
                     release = release,
                     destFile = target,
@@ -244,6 +338,7 @@ object UpdateManager {
                 )
                 _state.value = UpdateState.Verifying(release)
                 val verified = ApkVerifier.verify(appCtx, target, release)
+                verifyManifestPayload(manifestJson, release, verified)
                 _state.value = UpdateState.ReadyToInstall(release, verified)
             } catch (_: UpdateClient.Cancelled) {
                 target.delete()
@@ -280,14 +375,20 @@ object UpdateManager {
         }
     }
 
-    /** Idempotently cancels an active download, dismisses the notification, and removes temporary `.part` files. */
+    /**
+     * Immediately cancels an active download by disconnecting the underlying HTTP socket so
+     * blocking `input.read()` exits at once; `.part` cleanup happens after I/O unwinds.
+     */
     fun cancel(ctx: Context) {
         val appCtx = ctx.applicationContext
         cancelFlag.set(true)
+        UpdateClient.abortActiveDownload()
         activeJob?.cancel()
         dismissDownloadNotification(appCtx)
-        cleanStalePartials(appCtx)
-        runCatching { apkFile(appCtx).delete() }
+        if (!busy.get()) {
+            cleanStalePartials(appCtx)
+            runCatching { apkFile(appCtx).delete() }
+        }
     }
 
     /** Returns true when Android allows this app to launch the system package installer. */

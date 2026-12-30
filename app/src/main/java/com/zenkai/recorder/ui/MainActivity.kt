@@ -293,6 +293,15 @@ private fun Root(
     val phone = Phone
     val record: () -> Unit = { if (phone.found.entry.hard && !p.tipXiaomi) { xiaomiTip = true } else go() }
 
+    LaunchedEffect(Unit) {
+        com.zenkai.recorder.update.UpdateManager.checkAutoIfNeeded(ctx)
+    }
+
+    val updateState by com.zenkai.recorder.update.UpdateManager.state.collectAsState()
+    val hasUpdateBadge = updateState is com.zenkai.recorder.update.UpdateState.UpdateAvailable ||
+        updateState is com.zenkai.recorder.update.UpdateState.ReadyToInstall
+    val badgedTabs = remember(hasUpdateBadge) { if (hasUpdateBadge) setOf(3) else emptySet() }
+
     val tabs = remember {
         listOf(
             NavTab(R.string.videos, Icons.Rounded.Videocam, Icons.Outlined.Videocam),
@@ -390,7 +399,19 @@ private fun Root(
                                                             scope.launch { pagerState.scrollToPage(i) }
                                                         }
                                                     },
-                                                    icon = { Icon(if (selected) navTab.selectedIcon else navTab.unselectedIcon, stringResource(navTab.labelRes), Modifier.size(ZenkaiDesignGrid.IconSize)) },
+                                                    icon = {
+                                                        Box {
+                                                            Icon(if (selected) navTab.selectedIcon else navTab.unselectedIcon, stringResource(navTab.labelRes), Modifier.size(ZenkaiDesignGrid.IconSize))
+                                                            if (i in badgedTabs) {
+                                                                Box(
+                                                                    Modifier
+                                                                        .align(Alignment.TopEnd)
+                                                                        .size(7.dp)
+                                                                        .background(MaterialTheme.colorScheme.error, CircleShape),
+                                                                )
+                                                            }
+                                                        }
+                                                    },
                                                     label = { Text(stringResource(navTab.labelRes), maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelSmall) },
                                                     alwaysShowLabel = true,
                                                     colors = NavigationRailItemDefaults.colors(
@@ -497,6 +518,7 @@ private fun Root(
                                                     }
                                                 },
                                                 modifier = Modifier.align(Alignment.BottomCenter),
+                                                badgedTabs = badgedTabs,
                                             )
                                         }
                                     }

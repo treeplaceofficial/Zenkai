@@ -165,4 +165,80 @@ class UiLayoutScreenshotTest {
         rule.onNodeWithText("10-бит HDR (HLG)").assertIsDisplayed()
         rule.runOnIdle { saveSnapshot("dialog_hdr_landscape_ru", capturedView) }
     }
+
+    @Test
+    @Config(qualifiers = "ru-w320dp-h568dp-port-hdpi")
+    fun compactPhone_320dp_floatingDockFitsWithoutClipping() {
+        renderFloatingDockAndVerify("dock_compact_320dp_ru", rtl = false)
+    }
+
+    @Test
+    @Config(qualifiers = "ru-w1024dp-h768dp-land-xhdpi")
+    fun tablet_1024dp_dialogCardStaysBounded() {
+        var capturedView: android.view.View? = null
+        rule.setContent {
+            capturedView = LocalView.current
+            ZenkaiTheme(Prefs(theme = 2, dynamic = false, black = false)) {
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    Box(Modifier.fillMaxSize().testTag("root"), contentAlignment = Alignment.Center) {
+                        ZenkaiGlassDialogCard(
+                            title = { Text(stringResource(R.string.hdr_10bit)) },
+                            scrollable = true,
+                            maxWidth = 560.dp,
+                            confirmButton = { Text(stringResource(R.string.close)) },
+                            dismissButton = null,
+                            text = { Text(stringResource(R.string.hdr_10bit_sub)) },
+                        )
+                    }
+                }
+            }
+        }
+        rule.waitForIdle()
+        rule.onNodeWithText("10-бит HDR (HLG)").assertIsDisplayed()
+        rule.runOnIdle { saveSnapshot("dialog_tablet_1024dp_ru", capturedView) }
+    }
+
+    @Test
+    @Config(qualifiers = "ru-w360dp-h640dp-port-xhdpi")
+    fun largeFontScale_150pct_floatingDockFitsWithoutOverflow() {
+        var capturedView: android.view.View? = null
+        val tabs = listOf(
+            NavTab(R.string.videos, Icons.Rounded.Videocam, Icons.Outlined.Videocam),
+            NavTab(R.string.screenshots, Icons.Rounded.Image, Icons.Outlined.Image),
+            NavTab(R.string.tab_settings, Icons.Rounded.Settings, Icons.Outlined.Settings),
+            NavTab(R.string.support, Icons.Rounded.Support, Icons.Outlined.Support),
+        )
+        rule.setContent {
+            capturedView = LocalView.current
+            val baseDensity = androidx.compose.ui.platform.LocalDensity.current
+            CompositionLocalProvider(
+                androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(
+                    density = baseDensity.density,
+                    fontScale = 1.5f,
+                ),
+            ) {
+                ZenkaiTheme(Prefs(theme = 2, dynamic = false, black = false)) {
+                    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                        Box(Modifier.fillMaxSize().testTag("root")) {
+                            FloatingGlassNavBar(
+                                tabs = tabs,
+                                selectedTab = 3,
+                                pageProgress = 3f,
+                                onTapTab = {},
+                                onScrubProgress = {},
+                                onScrubEnd = {},
+                                modifier = Modifier.align(Alignment.BottomCenter).testTag("dock"),
+                                badgedTabs = setOf(3),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        rule.waitForIdle()
+        val rootBounds = rule.onNodeWithTag("root").getUnclippedBoundsInRoot()
+        val dockBounds = rule.onNodeWithTag("dock").getUnclippedBoundsInRoot()
+        assertTrue("Dock must not clip past bottom at 1.5x fontScale", dockBounds.bottom <= rootBounds.bottom)
+        rule.runOnIdle { saveSnapshot("dock_fontscale_150_ru", capturedView) }
+    }
 }

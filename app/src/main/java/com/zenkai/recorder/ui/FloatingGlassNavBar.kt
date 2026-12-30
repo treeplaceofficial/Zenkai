@@ -95,6 +95,7 @@ fun FloatingGlassNavBar(
     onScrubProgress: (Float) -> Unit,
     onScrubEnd: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    badgedTabs: Set<Int> = emptySet(),
 ) {
     if (tabs.isEmpty()) return
 
@@ -310,17 +311,28 @@ fun FloatingGlassNavBar(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        Icon(
-                            imageVector = if (active) tab.selectedIcon else tab.unselectedIcon,
-                            contentDescription = label,
-                            tint = contentColor,
-                            modifier = Modifier
-                                .size(22.dp)
-                                .graphicsLayer {
-                                    scaleX = iconScale
-                                    scaleY = iconScale
-                                },
-                        )
+                        Box {
+                            Icon(
+                                imageVector = if (active) tab.selectedIcon else tab.unselectedIcon,
+                                contentDescription = label,
+                                tint = contentColor,
+                                modifier = Modifier
+                                    .size(22.dp)
+                                    .graphicsLayer {
+                                        scaleX = iconScale
+                                        scaleY = iconScale
+                                    },
+                            )
+                            if (index in badgedTabs) {
+                                Box(
+                                    Modifier
+                                        .align(Alignment.TopEnd)
+                                        .size(7.dp)
+                                        .clip(androidx.compose.foundation.shape.CircleShape)
+                                        .background(cs.error),
+                                )
+                            }
+                        }
                         Spacer(Modifier.height(2.dp))
                         Text(
                             text = label,

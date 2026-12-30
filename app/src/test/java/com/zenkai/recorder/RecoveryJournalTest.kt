@@ -9,6 +9,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.io.SyncFailedException
 
 class RecoveryJournalTest {
     @get:Rule
@@ -47,16 +48,65 @@ class RecoveryJournalTest {
             ),
         )
         val encoded = RecoveryJournal.format(entries)
-        val decoded = RecoveryJournal.parse(encoded)
-        assertEquals(entries, decoded)
+        val res = RecoveryJournal.parseDetailed(encoded)
+        assertTrue(res.isFullyValid)
+        assertEquals(0, res.corruptedLines)
+        assertEquals(entries, res.entries)
     }
 
     @Test
-    fun truncatedLineDoesNotLoseValidEntries() {
+    fun truncatedLineFlagsCorruptionWhileSalvagingValidEntries() {
         val good = RecoveryJournal.Entry("s1", "content://video/1", "a.mp4", Item.Where.STORE, "", 500L)
         val raw = RecoveryJournal.format(listOf(good)) + "s2|content://video/2|b.mp4|STORE"
-        val parsed = RecoveryJournal.parse(raw)
-        assertEquals(listOf(good), parsed)
+        val detailed = RecoveryJournal.parseDetailed(raw)
+        assertFalse(detailed.isFullyValid)
+        assertEquals(1, detailed.corruptedLines)
+        assertEquals(listOf(good), detailed.entries)
+    }
+
+    @Test
+    fun corruptedFirstMiddleOrLastLineWithIntactHeaderFallsBackToBackupAndNeverDestroysBak() {
+        val file = File(tmp.root, "recovery_journal.txt")
+        val bak = File(tmp.root, "recovery_journal.txt.bak")
+        val store = RecoveryJournal.Store(file)
+
+        val e1 = RecoveryJournal.Entry("s1", "content://video/1", "v1.mp4", Item.Where.STORE, "", 100L)
+        val e2 = RecoveryJournal.Entry("s1", "content://video/2", "v2.mp4", Item.Where.STORE, "", 200L)
+        val e3 = RecoveryJournal.Entry("s1", "content://video/3", "v3.mp4", Item.Where.STORE, "", 300L)
+        store.upsert(e1)
+        store.upsert(e2)
+        store.upsert(e3) // .bak now holds [e1, e2]
+
+        val validLines = RecoveryJournal.format(listOf(e1, e2, e3)).trimEnd().lines()
+        val header = validLines[0]
+
+        // 1. Corrupt FIRST data line (header intact)
+        file.writeText(listOf(header, "CORRUPT_FIRST_LINE", validLines[2], validLines[3]).joinToString("\n"), Charsets.UTF_8)
+        assertEquals(listOf(e1, e2), store.list())
+
+        // 2. Corrupt MIDDLE data line (header intact)
+        file.writeText(listOf(header, validLines[1], "s1|broken|middle", validLines[3]).joinToString("\n"), Charsets.UTF_8)
+        assertEquals(listOf(e1, e2), store.list())
+
+        // 3. Corrupt LAST data line (header intact)
+        file.writeText(listOf(header, validLines[1], validLines[2], "s1|content://video/3|truncated").joinToString("\n"), Charsets.UTF_8)
+        assertEquals(listOf(e1, e2), store.list())
+
+        // 4. Subsequent upsert MUST NOT overwrite .bak with the corrupted primary; .bak remains valid.
+        val bakBefore = bak.readText(Charsets.UTF_8)
+        val e4 = RecoveryJournal.Entry("s2", "content://video/4", "v4.mp4", Item.Where.STORE, "", 400L)
+        store.upsert(e4)
+        assertEquals(bakBefore, bak.readText(Charsets.UTF_8))
+        assertEquals(listOf(e1, e2, e4), store.list())
+    }
+
+    @Test
+    fun fdSyncFailureIsTrackedAndNotSilentlySwallowed() {
+        val file = File(tmp.root, "recovery_journal.txt")
+        val failingStore = RecoveryJournal.Store(file) { throw SyncFailedException("simulated disk sync error") }
+        val e1 = RecoveryJournal.Entry("s1", "content://video/1", "v1.mp4", Item.Where.STORE, "", 100L)
+        failingStore.upsert(e1)
+        assertFalse("Expected lastSyncDurable to be false on SyncFailedException", failingStore.lastSyncDurable)
     }
 
     @Test
@@ -71,20 +121,17 @@ class RecoveryJournalTest {
         store.upsert(e2)
         store.upsert(e3)
 
-        // Only entries strictly before 300L are pending recovery.
+        assertTrue(store.lastSyncDurable)
         assertEquals(listOf(e1, e2), store.pendingBefore(300L))
 
-        // Transition e1 to FINALIZING -> still pending recovery if process dies mid-finalization.
         assertTrue(store.markState(e1.uri, RecoveryJournal.State.FINALIZING))
         assertEquals(RecoveryJournal.State.FINALIZING, store.list().first { it.uri == e1.uri }.state)
         assertEquals(2, store.pendingBefore(300L).size)
 
-        // Quarantine e2 -> preserved on disk, excluded from repeated automatic recovery retries.
         assertTrue(store.markState(e2.uri, RecoveryJournal.State.QUARANTINED))
         assertEquals(listOf(e1.copy(state = RecoveryJournal.State.FINALIZING)), store.pendingBefore(300L))
         assertEquals(RecoveryJournal.State.QUARANTINED, store.list().first { it.uri == e2.uri }.state)
 
-        // Complete e1 -> removed from journal, e2 stays quarantined, e3 stays active.
         assertTrue(store.remove(e1.uri))
         assertFalse(store.remove(e1.uri))
         assertEquals(2, store.list().size)
@@ -97,13 +144,11 @@ class RecoveryJournalTest {
         val e1 = RecoveryJournal.Entry("s1", "content://video/1", "v1.mp4", Item.Where.STORE, "", 100L)
         val e2 = RecoveryJournal.Entry("s1", "content://video/2", "v2.mp4", Item.Where.STORE, "", 200L)
         store.upsert(e1)
-        store.upsert(e2) // creates .bak containing e1
+        store.upsert(e2)
 
-        // Simulate power-loss truncation of primary file -> .bak must still recover last known-good state.
         file.writeText("", Charsets.UTF_8)
         assertEquals(listOf(e1), store.list())
 
-        // Simulate corrupt garbage in primary file -> .bak still recovers.
         file.writeText("CORRUPT_GARBAGE_NO_DELIMITERS", Charsets.UTF_8)
         assertEquals(listOf(e1), store.list())
     }
@@ -116,7 +161,6 @@ class RecoveryJournalTest {
         store.upsert(e1)
         assertEquals(listOf(e1), store.list())
 
-        // Removing the final entry must leave the journal genuinely empty (never resurrecting e1 from .bak).
         assertTrue(store.remove(e1.uri))
         assertEquals(emptyList<RecoveryJournal.Entry>(), store.list())
         assertEquals(emptyList<RecoveryJournal.Entry>(), store.pendingBefore(999L))

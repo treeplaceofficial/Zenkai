@@ -71,6 +71,8 @@ class CodecEngine(
     /** The encoder in use now. */
     val current get() = video.pick
     val bitrate get() = video.bitrate
+    /** True when the active muxer sink is actually fMP4 (crash-safe) rather than classic MP4. */
+    val isFragmentedActive: Boolean get() = ::mux.isInitialized && mux.m.isFragmentedActive
 
     /** Recorded time (µs from the start, pauses left out) of a moment of the system clock; -1 inside a pause. */
     fun recorded(rawUs: Long): Long { val t = clock.map(rawUs); return if (t < baseUs) -1 else t - baseUs }

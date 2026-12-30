@@ -289,6 +289,8 @@ class Mux(private val fd: FileDescriptor, tracks: Int, private val fragmented: B
 
     private val stateLock = Any()
     private var muxer: Sink = if (fragmented) runCatching<Sink> { FragmentedSink(fd) }.getOrElse { ClassicSink(fd) } else ClassicSink(fd)
+    /** True only when FragmentedSink (fMP4 crash recovery) is actually active after fallback checks. */
+    val isFragmentedActive: Boolean get() = muxer is FragmentedSink
     private var expected = tracks
     private val ids = IntArray(3) { -1 }
     private val formats = arrayOfNulls<MediaFormat>(3)

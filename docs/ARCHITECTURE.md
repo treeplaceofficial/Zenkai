@@ -8,7 +8,7 @@
 
 | Слой | Пакет | Ключевые классы | Ответственность |
 | :--- | :--- | :--- | :--- |
-| **Core & Localization** | `core/` | `Settings`, `LocaleHelper`, `Phone`, `Firmware`, `Crash` | DataStore-настройки, встроенная локализация (20 языков + RTL), детектор прошивок и реальных статусов фоновой работы (`PowerManager`, MIUI/HyperOS `AppOpsManager`) |
+| **Core & Localization** | `core/` | `Settings`, `LocaleHelper`, `Phone`, `Firmware`, `Crash` | DataStore-настройки, встроенная локализация (25 языков + RTL), детектор прошивок и реальных статусов фоновой работы (`PowerManager`, MIUI/HyperOS `AppOpsManager`) |
 | **UI / App** | `ui/` | `MainActivity`, `VideosScreen`, `ShotsScreen`, `SettingsScreen`, `TrimScreen`, `SupportScreen`, `UpdateDialog`, `Viewer`, `Actions`, `AppIcon` | 4-вкладочная навигация (**Видео**, **Скриншоты**, **Настройки**, **Поддержка**) + вложенная **Обрезка/Склейка**, тёмная/светлая/AMOLED дизайн-система |
 | **Recording Domain** | `rec/` | `CaptureService`, `Rec`, `ProjectionActivity`, `Journal`, `Reports`, `Ready` | Жизненный цикл записи (State Machine), обработка остановки `MediaProjection`, контроль места и нагрева, системные Live Updates |
 | **Capture & Video Encoding** | `rec/engine/` | `CodecEngine`, `Compositor`, `Ladder`, `Quality`, `DeviceTest`, `Heat` | `VirtualDisplay`, выбор аппаратного энкодера через `VideoCapabilities`, адаптивная лестница при отказе |
