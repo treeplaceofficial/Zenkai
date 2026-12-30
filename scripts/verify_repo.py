@@ -50,6 +50,7 @@ APPROVED_DEP_LICENSES = {
     "com.android.application": "Apache-2.0",
     "junit:junit": "EPL-1.0 (test-only)",
     "org.json:json": "Public Domain / JSON (test-only)",
+    "org.robolectric:robolectric": "Apache-2.0 / MIT (test-only)",
 }
 
 FORBIDDEN_PERMS = {

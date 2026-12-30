@@ -33,6 +33,7 @@ class Compositor(
     private val crop: Boolean,
     private val marks: List<Mark>,
     private val pace: CodecEngine.Pacing? = null,
+    private val hdr: Boolean = false,
 ) {
     /** A picture drawn over the video at [x],[y] (pixels from the top left of the video). */
     class Mark(val bitmap: Bitmap, val x: Int, val y: Int, val alpha: Float)
@@ -71,15 +72,28 @@ class Compositor(
         dpy = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)
         val v = IntArray(2)
         check(EGL14.eglInitialize(dpy, v, 0, v, 1)) { "eglInitialize" }
-        val attrs = intArrayOf(
-            EGL14.EGL_RED_SIZE, 8, EGL14.EGL_GREEN_SIZE, 8, EGL14.EGL_BLUE_SIZE, 8, EGL14.EGL_ALPHA_SIZE, 8,
-            EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES2_BIT,
-            EGL_RECORDABLE_ANDROID, 1,
-            EGL14.EGL_NONE,
-        )
         val cfgs = arrayOfNulls<EGLConfig>(1)
         val n = IntArray(1)
-        check(EGL14.eglChooseConfig(dpy, attrs, 0, cfgs, 0, 1, n, 0) && n[0] > 0) { "eglChooseConfig" }
+        val want10Bit = hdr && android.os.Build.VERSION.SDK_INT >= 33
+        val got10Bit = want10Bit && EGL14.eglChooseConfig(
+            dpy,
+            intArrayOf(
+                EGL14.EGL_RED_SIZE, 10, EGL14.EGL_GREEN_SIZE, 10, EGL14.EGL_BLUE_SIZE, 10, EGL14.EGL_ALPHA_SIZE, 2,
+                EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES2_BIT,
+                EGL_RECORDABLE_ANDROID, 1,
+                EGL14.EGL_NONE,
+            ),
+            0, cfgs, 0, 1, n, 0,
+        ) && n[0] > 0 && cfgs[0] != null
+        if (!got10Bit) {
+            val attrs = intArrayOf(
+                EGL14.EGL_RED_SIZE, 8, EGL14.EGL_GREEN_SIZE, 8, EGL14.EGL_BLUE_SIZE, 8, EGL14.EGL_ALPHA_SIZE, 8,
+                EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES2_BIT,
+                EGL_RECORDABLE_ANDROID, 1,
+                EGL14.EGL_NONE,
+            )
+            check(EGL14.eglChooseConfig(dpy, attrs, 0, cfgs, 0, 1, n, 0) && n[0] > 0) { "eglChooseConfig" }
+        }
         val cfg = cfgs[0]!!
         ctx = EGL14.eglCreateContext(dpy, cfg, EGL14.EGL_NO_CONTEXT, intArrayOf(EGL14.EGL_CONTEXT_CLIENT_VERSION, 2, EGL14.EGL_NONE), 0)
         check(ctx != EGL14.EGL_NO_CONTEXT) { "eglCreateContext" }

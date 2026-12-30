@@ -377,7 +377,17 @@ class CaptureService : LifecycleService() {
     private fun rungsFor(pl: Quality.Plan): List<Pick> {
         val name = runCatching { Encoders.caps(pl.mime, pl.outW, pl.outH)?.name }.getOrNull()
         val fps = Quality.fps(p, pl.screenHz, pl, name)
-        return Encoders.ladder(pl.mime, pl.outW, pl.outH, fps, if (p.bitrate > 0) p.bitrate * 1000 else p.bitrate, p.bitrateMode, p.keySec, pl.screenHz)
+        return Encoders.ladder(
+            pl.mime,
+            pl.outW,
+            pl.outH,
+            fps,
+            if (p.bitrate > 0) p.bitrate * 1000 else p.bitrate,
+            p.bitrateMode,
+            p.keySec,
+            pl.screenHz,
+            hdr = p.hdr && Build.VERSION.SDK_INT >= 33,
+        )
     }
 
     private suspend fun begin() {
@@ -519,7 +529,7 @@ class CaptureService : LifecycleService() {
     }
 
     private fun compositor(surface: android.view.Surface, pick: Pick, w: Int, h: Int, crop: Boolean, pace: CodecEngine.Pacing?) =
-        Compositor(surface, pick.w, pick.h, w, h, crop, Watermark.marks(this, p, pick.w, pick.h), pace).also { it.start() }
+        Compositor(surface, pick.w, pick.h, w, h, crop, Watermark.marks(this, p, pick.w, pick.h), pace, hdr = pick.hdr).also { it.start() }
 
     /** Puts OpenGL between the screen and a running encoder: it ignores its limit, or the camera has come on. */
     private fun insertCompositor(because: String) {

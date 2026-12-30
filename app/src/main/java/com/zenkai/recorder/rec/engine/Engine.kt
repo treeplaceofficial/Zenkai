@@ -33,9 +33,11 @@ data class Pick(
     val codec: String, val mime: String, val w: Int, val h: Int, val fps: Int, val bitrate: Int,
     /** MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_*; only modes the encoder takes. */
     val mode: Int = MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_VBR,
-    /** H.264 High or HEVC Main when the encoder offers it; 0 = the encoder's own choice. */
+    /** H.264 High, HEVC Main/Main10, or AV1 Main8/Main10 when the encoder offers it; 0 = encoder default. */
     val profile: Int = 0,
     val keySec: Int = 1,
+    /** 10-bit HDR (HLG, BT.2020) encoding active on Android 13+. */
+    val hdr: Boolean = false,
 )
 
 /** What the best encoder of one type can do at one size: for honest choices in the settings. */
@@ -51,6 +53,10 @@ object Encoders {
     fun has(mime: String): Boolean = MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.any { i ->
         i.isEncoder && i.supportedTypes.any { it.equals(mime, true) }
     }
+
+    /** True when Android 13+ hardware HEVC Main10 or AV1 Main10 10-bit HLG encoding is available. */
+    fun hasHdr10(): Boolean =
+        Build.VERSION.SDK_INT >= 33 && coders().any { it.hardware && it.hdrProfile != 0 }
 
     /** This phone's encoders, as they describe themselves. */
     private fun coders(): List<Ladder.Coder> {
@@ -68,6 +74,13 @@ object Encoders {
                     AV1 -> if (Build.VERSION.SDK_INT >= 29) MediaCodecInfo.CodecProfileLevel.AV1ProfileMain8 else 0
                     else -> MediaCodecInfo.CodecProfileLevel.AVCProfileHigh
                 }
+                val hdr10Candidate = if (Build.VERSION.SDK_INT >= 33) {
+                    when (mime) {
+                        MediaFormat.MIMETYPE_VIDEO_HEVC -> MediaCodecInfo.CodecProfileLevel.HEVCProfileMain10
+                        AV1 -> MediaCodecInfo.CodecProfileLevel.AV1ProfileMain10
+                        else -> 0
+                    }
+                } else 0
                 object : Ladder.Coder {
                     override val name = info.name
                     override val mime = mime
@@ -76,6 +89,7 @@ object Encoders {
                     override val bitrates = vc.bitrateRange.lower..vc.bitrateRange.upper
                     override val modes = (0..2).filter { m -> runCatching { caps.encoderCapabilities?.isBitrateModeSupported(m) == true }.getOrDefault(false) }.toSet()
                     override val profile = if (caps.profileLevels.any { it.profile == better }) better else 0
+                    override val hdrProfile = if (hdr10Candidate != 0 && caps.profileLevels.any { it.profile == hdr10Candidate }) hdr10Candidate else 0
                     override fun size(w: Int, h: Int) = runCatching { vc.isSizeSupported(w, h) }.getOrDefault(false)
                     override fun topRate(w: Int, h: Int) = runCatching { vc.getSupportedFrameRatesFor(w, h).upper.toInt() }.getOrDefault(30)
                     override fun decodes(w: Int, h: Int) = players.isEmpty() || players.any { v -> runCatching { v.isSizeSupported(w, h) }.getOrDefault(true) }
@@ -88,11 +102,11 @@ object Encoders {
      * What to try to record with, best first (see [Ladder]). [fps] 0 means [maxFps]; [bitrate] 0 is the optimal amount
      * for the size, -1 the most the encoder takes. [mode] 0 VBR, 1 CBR, 2 CQ (each falls back to VBR when the encoder lacks it).
      */
-    fun ladder(mime: String, w: Int, h: Int, fps: Int, bitrate: Int, mode: Int = 0, keySec: Int = 1, maxFps: Int = 60): List<Pick> =
-        Ladder.rungs(Ladder.Want(mime, w, h, if (fps <= 0) maxFps else fps, bitrate, mode, keySec), coders())
+    fun ladder(mime: String, w: Int, h: Int, fps: Int, bitrate: Int, mode: Int = 0, keySec: Int = 1, maxFps: Int = 60, hdr: Boolean = false): List<Pick> =
+        Ladder.rungs(Ladder.Want(mime, w, h, if (fps <= 0) maxFps else fps, bitrate, mode, keySec, hdr = hdr), coders())
 
-    fun pick(mime: String, w: Int, h: Int, fps: Int, bitrate: Int, mode: Int = 0, keySec: Int = 1, maxFps: Int = 60): Pick? =
-        ladder(mime, w, h, fps, bitrate, mode, keySec, maxFps).firstOrNull()
+    fun pick(mime: String, w: Int, h: Int, fps: Int, bitrate: Int, mode: Int = 0, keySec: Int = 1, maxFps: Int = 60, hdr: Boolean = false): Pick? =
+        ladder(mime, w, h, fps, bitrate, mode, keySec, maxFps, hdr = hdr).firstOrNull()
 
     /** One line for each encoder of the phone, for the report. */
     fun describe(): List<String> = coders().map { c ->
@@ -160,8 +174,8 @@ object Encoders {
         }
     }
 
-    /** The same format without the profile: for encoders that refuse one they list. */
-    fun plainFormat(p: Pick): MediaFormat = videoFormat(p.copy(profile = 0))
+    /** The same format without the profile or HDR flag: for encoders that refuse one they list. */
+    fun plainFormat(p: Pick): MediaFormat = videoFormat(p.copy(profile = 0, hdr = false))
 
     fun videoFormat(p: Pick): MediaFormat = MediaFormat.createVideoFormat(p.mime, p.w, p.h).apply {
         setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
@@ -175,10 +189,16 @@ object Encoders {
         // Not sooner than 100 ms: a repeat close before a real frame would only add a doubled frame.
         setLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, 100_000L)
         if (Build.VERSION.SDK_INT >= 29) setFloat(MediaFormat.KEY_MAX_FPS_TO_ENCODER, p.fps.toFloat())
-        // The colours of ordinary video, said out loud: otherwise players guess, and the picture looks pale or too strong.
-        setInteger(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT709)
-        setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_LIMITED)
-        setInteger(MediaFormat.KEY_COLOR_TRANSFER, MediaFormat.COLOR_TRANSFER_SDR_VIDEO)
+        // Explicit color signaling: BT.2020 HLG for 10-bit HDR, BT.709 SDR otherwise.
+        if (p.hdr && Build.VERSION.SDK_INT >= 33) {
+            setInteger(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT2020)
+            setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_LIMITED)
+            setInteger(MediaFormat.KEY_COLOR_TRANSFER, MediaFormat.COLOR_TRANSFER_HLG)
+        } else {
+            setInteger(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT709)
+            setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_LIMITED)
+            setInteger(MediaFormat.KEY_COLOR_TRANSFER, MediaFormat.COLOR_TRANSFER_SDR_VIDEO)
+        }
         // Real time, at the full rate: the encoder must not save power by working slower.
         setInteger(MediaFormat.KEY_PRIORITY, 0)
         setInteger(MediaFormat.KEY_OPERATING_RATE, p.fps)

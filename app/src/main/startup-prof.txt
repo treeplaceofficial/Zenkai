@@ -1,0 +1,15 @@
+# Zenkai Startup Profile for R8 DEX layout optimization
+Lcom/zenkai/recorder/App;
+Lcom/zenkai/recorder/ui/MainActivity;
+Lcom/zenkai/recorder/ui/MainUiViewModel;
+Lcom/zenkai/recorder/core/Settings;
+Lcom/zenkai/recorder/core/Prefs;
+Lcom/zenkai/recorder/core/LocaleHelper;
+Lcom/zenkai/recorder/ui/FloatingGlassNavBarKt;
+Lcom/zenkai/recorder/ui/ZenkaiMotion;
+Lcom/zenkai/recorder/ui/ZenkaiGlassDialogKt;
+Lcom/zenkai/recorder/ui/CommonKt;
+Lcom/zenkai/recorder/ui/videos/VideosScreenKt;
+Lcom/zenkai/recorder/media/Storage;
+Lcom/zenkai/recorder/media/Thumbs;
+Lcom/zenkai/recorder/rec/Rec;

@@ -217,6 +217,10 @@ object Trimmer {
                 )
                 .build()
             val edited = EditedMediaItem.Builder(clippedItem).build()
+            val sequence = androidx.media3.transformer.EditedMediaItemSequence.Builder(edited).build()
+            val composition = Composition.Builder(sequence)
+                .setHdrMode(Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL)
+                .build()
 
             mainHandler.post {
                 try {
@@ -239,7 +243,7 @@ object Trimmer {
                         })
                         .build()
                     transformerRef.set(t)
-                    t.start(edited, tempFile.absolutePath)
+                    t.start(composition, tempFile.absolutePath)
                 } catch (e: Throwable) {
                     failureRef.set(e)
                     doneLatch.countDown()
