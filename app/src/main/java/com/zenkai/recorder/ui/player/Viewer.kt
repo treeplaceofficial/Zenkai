@@ -219,10 +219,12 @@ fun Viewer(
     trim: Boolean = false,
     outside: Boolean = false,
     playerHolder: ExoPlayerHolder? = null,
+    transitionProgress: Float = 1f,
     controlsAlpha: Float = 1f,
     isClosing: Boolean = false,
     closingSnapshot: Bitmap? = null,
     dismissState: ViewerDismissState? = null,
+    mediaClipModifier: Modifier = Modifier.fillMaxSize(),
     onRegisterFrameCapture: ((() -> Bitmap?)?) -> Unit = {},
     onInteractiveDismiss: () -> Unit = {},
     onClose: () -> Unit,
@@ -234,17 +236,23 @@ fun Viewer(
 
     RestoreOrientationOnDispose()
 
-    Surface(color = Color.Black, modifier = Modifier.fillMaxSize()) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(if (dismissState == null) Color.Black else Color.Transparent),
+    ) {
         if (item.video) {
             VideoPlayerContent(
                 item = item,
                 startTrim = trim,
                 outside = outside,
                 playerHolder = playerHolder,
+                transitionProgress = transitionProgress,
                 controlsAlpha = controlsAlpha,
                 isClosing = isClosing,
                 closingSnapshot = closingSnapshot,
                 dismissState = dismissState,
+                mediaClipModifier = mediaClipModifier,
                 onRegisterFrameCapture = onRegisterFrameCapture,
                 onInteractiveDismiss = onInteractiveDismiss,
                 onClose = onClose,
@@ -256,8 +264,10 @@ fun Viewer(
             PhotoViewerContent(
                 item = item,
                 outside = outside,
+                transitionProgress = transitionProgress,
                 controlsAlpha = controlsAlpha,
                 dismissState = dismissState,
+                mediaClipModifier = mediaClipModifier,
                 onInteractiveDismiss = onInteractiveDismiss,
                 onClose = onClose,
                 onInfo = { info = true },
@@ -382,10 +392,12 @@ private fun VideoPlayerContent(
     startTrim: Boolean,
     outside: Boolean,
     playerHolder: ExoPlayerHolder?,
+    transitionProgress: Float,
     controlsAlpha: Float,
     isClosing: Boolean,
     closingSnapshot: Bitmap?,
     dismissState: ViewerDismissState?,
+    mediaClipModifier: Modifier,
     onRegisterFrameCapture: ((() -> Bitmap?)?) -> Unit,
     onInteractiveDismiss: () -> Unit,
     onClose: () -> Unit,
@@ -603,7 +615,6 @@ private fun VideoPlayerContent(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black)
             .onSizeChanged { containerSize = it }
             // Tap, double-tap (±5s), and press-and-hold (temporary 2x) with 32dp edge dead-zone & lock priority.
             .pointerInput(locked, trimming, duration, speed, containerSize) {
@@ -749,43 +760,46 @@ private fun VideoPlayerContent(
                 )
             },
     ) {
-        // Zero-latency static frame: shows cached thumbnail until onRenderedFirstFrame,
-        // and switches to the captured TextureView frame (or cached thumb) during close animation.
-        val staticFrame = if (isClosing) (closingSnapshot ?: cachedThumb) else cachedThumb
-        if (staticFrame != null && (!firstFrameRendered || isClosing)) {
-            Image(
-                bitmap = staticFrame.asImageBitmap(),
-                contentDescription = item.name,
-                contentScale = if (cropMode) ContentScale.Crop else ContentScale.Fit,
-                modifier = Modifier.fillMaxSize(),
+        // Clipped media layer: morphs strictly from 16:9 card bounds + cornerRadius + Crop
+        // into the centered full-screen video rect + 0dp + Fit (and exact reverse on close).
+        Box(modifier = mediaClipModifier) {
+            val morphing = isClosing || transitionProgress < 0.995f
+            val staticFrame = if (isClosing) (closingSnapshot ?: cachedThumb) else cachedThumb
+            if (staticFrame != null && (!firstFrameRendered || morphing)) {
+                Image(
+                    bitmap = staticFrame.asImageBitmap(),
+                    contentDescription = item.name,
+                    contentScale = if (cropMode && !morphing) ContentScale.Crop else LerpCropToFitScale(transitionProgress),
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+
+            // TextureView-backed PlayerView supports smooth scaling, corner clipping, and alpha fades
+            // without SurfaceView punch-through artifacts over the list on close.
+            AndroidView(
+                factory = { c ->
+                    val pv = android.view.LayoutInflater.from(c)
+                        .inflate(R.layout.zenkai_texture_player_view, null, false) as PlayerView
+                    pv.apply {
+                        this.player = player
+                        useController = false
+                        setKeepContentOnPlayerReset(true)
+                        setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                        resizeMode = if (cropMode) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT
+                    }.also { playerViewRef = it }
+                },
+                update = { pv ->
+                    playerViewRef = pv
+                    if (pv.player !== player) pv.player = player
+                    pv.resizeMode = if (cropMode) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT
+                },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        alpha = if (firstFrameRendered && !morphing) 1f else 0f
+                    },
             )
         }
-
-        // TextureView-backed PlayerView supports smooth scaling, corner clipping, and alpha fades
-        // without SurfaceView punch-through artifacts over the list on close.
-        AndroidView(
-            factory = { c ->
-                val pv = android.view.LayoutInflater.from(c)
-                    .inflate(R.layout.zenkai_texture_player_view, null, false) as PlayerView
-                pv.apply {
-                    this.player = player
-                    useController = false
-                    setKeepContentOnPlayerReset(true)
-                    setBackgroundColor(android.graphics.Color.TRANSPARENT)
-                    resizeMode = if (cropMode) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT
-                }.also { playerViewRef = it }
-            },
-            update = { pv ->
-                playerViewRef = pv
-                if (pv.player !== player) pv.player = player
-                pv.resizeMode = if (cropMode) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT
-            },
-            modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    alpha = if (firstFrameRendered && !isClosing) 1f else 0f
-                },
-        )
 
         // Compact gesture feedback pill (2x, ±5s, seek time, brightness %, volume %).
         gestureBanner?.let { banner ->
@@ -809,7 +823,7 @@ private fun VideoPlayerContent(
         // Lock badge when player controls are locked.
         if (locked) {
             AnimatedVisibility(
-                visible = hudVisible && controlsAlpha > 0.05f,
+                visible = hudVisible,
                 enter = fadeIn(),
                 exit = fadeOut(),
                 modifier = Modifier
@@ -838,9 +852,9 @@ private fun VideoPlayerContent(
             return@Box
         }
 
-        // Top HUD bar (fades in on the final phase of opening and hides immediately during drag/close)
+        // Top HUD bar (smoothly driven by controlsAlpha: fades in from 60% open, fades out in 90ms on close)
         AnimatedVisibility(
-            visible = hudVisible && controlsAlpha > 0.05f,
+            visible = hudVisible,
             enter = fadeIn(),
             exit = fadeOut(),
             modifier = Modifier
@@ -861,7 +875,7 @@ private fun VideoPlayerContent(
 
         // Center transport HUD: -1f (paused) · -5s · Play/Pause (64dp) · +5s · +1f (paused)
         AnimatedVisibility(
-            visible = hudVisible && !trimming && controlsAlpha > 0.05f,
+            visible = hudVisible && !trimming,
             enter = fadeIn(),
             exit = fadeOut(),
             modifier = Modifier
@@ -923,7 +937,7 @@ private fun VideoPlayerContent(
 
         // Bottom HUD (timeline + single horizontally scrollable toolbar, or compact trim panel)
         AnimatedVisibility(
-            visible = (hudVisible || trimming) && controlsAlpha > 0.05f,
+            visible = hudVisible || trimming,
             enter = fadeIn(),
             exit = fadeOut(),
             modifier = Modifier
@@ -1394,8 +1408,10 @@ private fun TrimOverlayPanel(
 private fun PhotoViewerContent(
     item: Item,
     outside: Boolean,
+    transitionProgress: Float,
     controlsAlpha: Float,
     dismissState: ViewerDismissState?,
+    mediaClipModifier: Modifier,
     onInteractiveDismiss: () -> Unit,
     onClose: () -> Unit,
     onInfo: () -> Unit,
@@ -1446,7 +1462,6 @@ private fun PhotoViewerContent(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black)
             .onSizeChanged { containerSize = it }
             .pointerInput(dismissState, containerSize) {
                 detectDragGestures(
@@ -1496,31 +1511,32 @@ private fun PhotoViewerContent(
                     },
                 )
             },
-        contentAlignment = Alignment.Center,
     ) {
-        if (isGif && android.os.Build.VERSION.SDK_INT >= 28) {
-            GifPart(item)
-        } else {
-            val displayBmp = bmp ?: cachedThumb
-            displayBmp?.let {
-                Image(
-                    bitmap = it.asImageBitmap(),
-                    contentDescription = item.name,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer {
-                            scaleX = scale
-                            scaleY = scale
-                            translationX = ox
-                            translationY = oy
-                        },
-                )
+        Box(modifier = mediaClipModifier, contentAlignment = Alignment.Center) {
+            if (isGif && android.os.Build.VERSION.SDK_INT >= 28 && transitionProgress >= 0.995f) {
+                GifPart(item)
+            } else {
+                val displayBmp = bmp ?: cachedThumb
+                displayBmp?.let {
+                    Image(
+                        bitmap = it.asImageBitmap(),
+                        contentDescription = item.name,
+                        contentScale = if (transitionProgress < 0.995f) LerpCropToFitScale(transitionProgress) else ContentScale.Fit,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .graphicsLayer {
+                                scaleX = scale
+                                scaleY = scale
+                                translationX = ox
+                                translationY = oy
+                            },
+                    )
+                }
             }
         }
 
         AnimatedVisibility(
-            visible = hudVisible && controlsAlpha > 0.05f,
+            visible = hudVisible,
             enter = fadeIn(),
             exit = fadeOut(),
             modifier = Modifier

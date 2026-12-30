@@ -274,7 +274,7 @@ fun VideosScreen(
                         onDelete = { asking = listOf(v) },
                         modifier = Modifier.animateItem(
                             fadeInSpec = tween(160),
-                            placementSpec = androidx.compose.animation.core.spring(stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow),
+                            placementSpec = null,
                             fadeOutSpec = tween(120),
                         ),
                         fav = v.name in p.favs,
@@ -512,11 +512,13 @@ fun VideoRow(
             .padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        val hiddenForTransition = com.zenkai.recorder.ui.player.ViewerBoundsRegistry.activeUri == v.uri
         Box(
             Modifier
                 .width(112.dp)
                 .height(68.dp)
                 .registerViewerAnchor(v.uri, 14.dp)
+                .graphicsLayer { alpha = if (hiddenForTransition) 0f else 1f }
                 .clip(VideoThumbShape),
         ) {
             Thumb(v, Modifier.fillMaxSize())

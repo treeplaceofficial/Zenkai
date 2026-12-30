@@ -46,6 +46,7 @@ import androidx.compose.ui.Modifier
 import com.zenkai.recorder.ui.player.registerViewerAnchor
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -110,13 +111,16 @@ fun ShotsScreen(onOpen: (Item) -> Unit) {
             }
             items(shots, key = { it.uri.toString() }, contentType = { "shot" }) { item ->
                 val on = item.uri in picked
+                val hiddenForTransition = com.zenkai.recorder.ui.player.ViewerBoundsRegistry.activeUri == item.uri
                 Box(
                     Modifier.animateItem(
                         fadeInSpec = androidx.compose.animation.core.tween(160),
-                        placementSpec = androidx.compose.animation.core.spring(stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow),
+                        placementSpec = null,
                         fadeOutSpec = androidx.compose.animation.core.tween(120),
-                    ).fillMaxWidth().aspectRatio(0.6f).clip(ShotTileShape)
+                    ).fillMaxWidth().aspectRatio(0.6f)
                         .registerViewerAnchor(item.uri, 12.dp)
+                        .graphicsLayer { alpha = if (hiddenForTransition) 0f else 1f }
+                        .clip(ShotTileShape)
                         .border(if (on) 2.dp else 1.dp, if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), ShotTileShape)
                         .combinedClickable(
                             onClick = { if (choosing) { if (on) picked.remove(item.uri) else picked.add(item.uri) } else onOpen(item) },
