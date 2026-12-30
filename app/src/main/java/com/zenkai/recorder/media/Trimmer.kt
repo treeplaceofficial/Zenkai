@@ -189,7 +189,7 @@ object Trimmer {
         }
     }
 
-    @OptIn(UnstableApi::class)
+    @OptIn(UnstableApi::class, androidx.media3.common.util.ExperimentalApi::class)
     private fun cutTranscode(
         ctx: Context,
         p: Prefs,

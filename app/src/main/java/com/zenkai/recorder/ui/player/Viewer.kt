@@ -173,7 +173,7 @@ private fun formatSpeed(speed: Float): String = when (speed) {
 @Composable
 private fun SyncSystemBars(hudVisible: Boolean) {
     val view = LocalView.current
-    val activity = LocalContext.current as? Activity
+    val activity = androidx.activity.compose.LocalActivity.current
     LaunchedEffect(hudVisible, activity) {
         val window = activity?.window ?: return@LaunchedEffect
         val controller = WindowCompat.getInsetsController(window, view)
@@ -195,7 +195,7 @@ private fun SyncSystemBars(hudVisible: Boolean) {
 /** Restores user's configured UI rotation policy when leaving the media viewer. */
 @Composable
 private fun RestoreOrientationOnDispose() {
-    val activity = LocalContext.current as? Activity
+    val activity = androidx.activity.compose.LocalActivity.current
     DisposableEffect(activity) {
         onDispose {
             val act = activity ?: return@onDispose
@@ -364,7 +364,7 @@ private fun VideoPlayerContent(
     onDelete: () -> Unit,
 ) {
     val ctx = LocalContext.current
-    val activity = ctx as? Activity
+    val activity = androidx.activity.compose.LocalActivity.current
     val res = androidx.compose.ui.platform.LocalResources.current
     val scope = rememberCoroutineScope()
 

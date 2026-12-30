@@ -1109,12 +1109,11 @@ private fun TestRow(p: Prefs, plan: com.zenkai.recorder.ui.Plan) {
                 Text(stringResource(R.string.phone_block_audio), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                 val aud = snap?.audio
                 if (aud != null) {
+                    val innerLine = stringResource(if (aud.internalCaptureSupported) R.string.d_inner_yes else R.string.d_inner_no)
+                    val rawLine = stringResource(if (aud.rawMicSupported) R.string.d_raw_yes else R.string.d_raw_no)
+                    val micsLine = stringResource(R.string.d_mics, if (aud.inputNames.isEmpty()) "—" else aud.inputNames.joinToString())
                     Text(
-                        buildString {
-                            appendLine(ctx.getString(if (aud.internalCaptureSupported) R.string.d_inner_yes else R.string.d_inner_no))
-                            appendLine(ctx.getString(if (aud.rawMicSupported) R.string.d_raw_yes else R.string.d_raw_no))
-                            append(ctx.getString(R.string.d_mics, if (aud.inputNames.isEmpty()) "—" else aud.inputNames.joinToString()))
-                        },
+                        "$innerLine\n$rawLine\n$micsLine",
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(top = 2.dp, bottom = 10.dp),
                     )
@@ -1145,7 +1144,12 @@ private fun Island(p: Prefs) {
     androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { resumed++ }
     SwitchRow(Icons.Outlined.Notifications, stringResource(R.string.island), stringResource(R.string.island_sub, com.zenkai.recorder.core.Phone.island(ctx)) + if (Build.VERSION.SDK_INT >= 35) "\n" + stringResource(R.string.island_system) else "", p.island) { v -> save { it.copy(island = v) } }
     if (p.island) {
-        val shows = listOf(R.string.is_time, R.string.is_rec, R.string.is_fps, R.string.is_size).map { ctx.getString(it) }
+        val shows = listOf(
+            stringResource(R.string.is_time),
+            stringResource(R.string.is_rec),
+            stringResource(R.string.is_fps),
+            stringResource(R.string.is_size),
+        )
         ChoiceRow(Icons.Outlined.Title, stringResource(R.string.island_show), shows, p.islandShow.coerceIn(0, 3), hint = stringResource(R.string.h2_island_show)) { i -> save { it.copy(islandShow = i) } }
         val allowed = remember(resumed) {
             Build.VERSION.SDK_INT < 36 || runCatching { androidx.core.app.NotificationManagerCompat.from(ctx).canPostPromotedNotifications() }.getOrDefault(true)

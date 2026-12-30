@@ -862,12 +862,20 @@
     <string name="trim_mode_exact">دقيق (إعادة ترميز)</string>
     <string name="trim_exact_hint">قص دقيق بالإطارات مع إزالة فعلية للأجزاء المقصوصة.</string>
     <plurals name="delete_videos_ask">
+        <item quantity="zero">حذف %1$d فيديو؟ لا يمكن التراجع عن ذلك.</item>
         <item quantity="one">حذف %1$d فيديو؟ لا يمكن التراجع عن ذلك.</item>
-        <item quantity="other">حذف %1$d فيديوهات؟ لا يمكن التراجع عن ذلك.</item>
+        <item quantity="two">حذف %1$d فيديوهين؟ لا يمكن التراجع عن ذلك.</item>
+        <item quantity="few">حذف %1$d فيديوهات؟ لا يمكن التراجع عن ذلك.</item>
+        <item quantity="many">حذف %1$d فيديو؟ لا يمكن التراجع عن ذلك.</item>
+        <item quantity="other">حذف %1$d فيديو؟ لا يمكن التراجع عن ذلك.</item>
     </plurals>
     <plurals name="delete_shots_ask">
+        <item quantity="zero">حذف %1$d لقطة شاشة؟ لا يمكن التراجع عن ذلك.</item>
         <item quantity="one">حذف %1$d لقطة شاشة؟ لا يمكن التراجع عن ذلك.</item>
-        <item quantity="other">حذف %1$d لقطات شاشة؟ لا يمكن التراجع عن ذلك.</item>
+        <item quantity="two">حذف %1$d لقطتي شاشة؟ لا يمكن التراجع عن ذلك.</item>
+        <item quantity="few">حذف %1$d لقطات شاشة؟ لا يمكن التراجع عن ذلك.</item>
+        <item quantity="many">حذف %1$d لقطة شاشة؟ لا يمكن التراجع عن ذلك.</item>
+        <item quantity="other">حذف %1$d لقطة شاشة؟ لا يمكن التراجع عن ذلك.</item>
     </plurals>
     <string name="br_max_codec">الحد الأقصى لـ %1$s (%2$s ميجابت/ث)</string>
     <string name="br_over_codec">أعلى من حد %1$s (%2$s ميجابت/ث)</string>

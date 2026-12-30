@@ -374,8 +374,10 @@
     <string name="icon_amoled">Dark</string>
     <string name="icon_changed">The home screen icon changes when you leave the app</string>
     <plurals name="recovered">
-        <item quantity="one">%d recording that a sudden stop left unfinished is saved</item>
-        <item quantity="other">%d recordings that a sudden stop left unfinished are saved</item>
+        <item quantity="one">Zapisano %d niedokończone nagranie po nagłym zatrzymaniu</item>
+        <item quantity="few">Zapisano %d niedokończone nagrania po nagłym zatrzymaniu</item>
+        <item quantity="many">Zapisano %d niedokończonych nagrań po nagłym zatrzymaniu</item>
+        <item quantity="other">Zapisano %d niedokończonego nagrania po nagłym zatrzymaniu</item>
     </plurals>
     <string name="i_fps_full">%1$s on average · up to %2$d · frames: %3$s</string>
     <string name="i_video_bitrate">Video bitrate</string>
@@ -859,12 +861,16 @@
     <string name="trim_mode_exact">Exact (re-encode)</string>
     <string name="trim_exact_hint">Frame-accurate trim with physical removal of cut segments (re-encodes the selected range).</string>
     <plurals name="delete_videos_ask">
-        <item quantity="one">Delete %1$d video? This cannot be undone.</item>
-        <item quantity="other">Delete %1$d videos? This cannot be undone.</item>
+        <item quantity="one">Usunąć %1$d film? Tej operacji nie można cofnąć.</item>
+        <item quantity="few">Usunąć %1$d filmy? Tej operacji nie można cofnąć.</item>
+        <item quantity="many">Usunąć %1$d filmów? Tej operacji nie można cofnąć.</item>
+        <item quantity="other">Usunąć %1$d filmu? Tej operacji nie można cofnąć.</item>
     </plurals>
     <plurals name="delete_shots_ask">
-        <item quantity="one">Delete %1$d screenshot? This cannot be undone.</item>
-        <item quantity="other">Delete %1$d screenshots? This cannot be undone.</item>
+        <item quantity="one">Usunąć %1$d zrzut ekranu? Tej operacji nie można cofnąć.</item>
+        <item quantity="few">Usunąć %1$d zrzuty ekranu? Tej operacji nie można cofnąć.</item>
+        <item quantity="many">Usunąć %1$d zrzutów ekranu? Tej operacji nie można cofnąć.</item>
+        <item quantity="other">Usunąć %1$d zrzutu ekranu? Tej operacji nie można cofnąć.</item>
     </plurals>
     <string name="br_max_codec">Maximum for %1$s (%2$s Mbit/s)</string>
     <string name="br_over_codec">Above %1$s limit (%2$s Mbit/s)</string>
