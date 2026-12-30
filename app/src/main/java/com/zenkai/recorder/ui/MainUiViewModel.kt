@@ -100,7 +100,12 @@ class MainUiViewModel(
         activeViewer = request
     }
 
-    fun closeViewer() {
+    fun pauseViewer() {
+        playerHolder.pause()
+    }
+
+    fun closeViewer(expectedUri: Uri? = null) {
+        if (expectedUri != null && activeViewer?.item?.uri != expectedUri) return
         playerHolder.release()
         activeViewer = null
     }
