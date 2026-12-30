@@ -168,7 +168,7 @@ class MainActivity : ComponentActivity() {
                     navigationBarStyle = if (dark) SystemBarStyle.dark(t) else SystemBarStyle.light(t, t),
                 )
             }
-            ZenkaiTheme(p) { Root(opening.value) { opening.value = null } }
+            ZenkaiTheme(p) { Root(fromOutside = opening.value, consumed = { opening.value = null }) }
         }
         Crash.offer(this)
         lifecycleScope.launch {

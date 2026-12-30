@@ -45,7 +45,7 @@ object DeviceCapabilitiesRepository {
     data class AudioSnapshot(
         val internalCaptureSupported: Boolean,
         val rawMicSupported: Boolean,
-        val inputs: List<AudioCapture.Input>,
+        val inputNames: List<String>,
     )
 
     data class DeviceSnapshot(
@@ -82,7 +82,7 @@ object DeviceCapabilitiesRepository {
         val audio = AudioSnapshot(
             internalCaptureSupported = Build.VERSION.SDK_INT >= 29,
             rawMicSupported = AudioCapture.hasRaw(ctx),
-            inputs = AudioCapture.inputs(ctx),
+            inputNames = AudioCapture.inputs(ctx).map { (it.product.ifBlank { it.address }).ifBlank { "#${it.type}" } },
         )
         val measured = PhoneTest.of(p, effectiveMaxHz)
         return DeviceSnapshot(displaySnap, codecs, audio, measured)
@@ -197,10 +197,10 @@ object DeviceCapabilitiesRepository {
         } ?: return vc.supportedFrameRates.upper
         val declared = runCatching { vc.getSupportedFrameRatesFor(oriented.first, oriented.second).upper.toInt() }.getOrDefault(0)
         if (declared > 0) return declared
-        // Fallback probe via isSizeAndRateSupported for common rates.
+        // Fallback probe via areSizeAndRateSupported for common rates.
         val probe = listOf(targetHz, 120, 90, 60, 30).filter { it > 0 }.distinct().sortedDescending()
         for (fps in probe) {
-            if (runCatching { vc.isSizeAndRateSupported(oriented.first, oriented.second, fps.toDouble()) }.getOrDefault(false)) {
+            if (runCatching { vc.areSizeAndRateSupported(oriented.first, oriented.second, fps.toDouble()) }.getOrDefault(false)) {
                 return fps
             }
         }

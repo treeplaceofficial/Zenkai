@@ -1113,7 +1113,7 @@ private fun TestRow(p: Prefs, plan: com.zenkai.recorder.ui.Plan) {
                         buildString {
                             appendLine(ctx.getString(if (aud.internalCaptureSupported) R.string.d_inner_yes else R.string.d_inner_no))
                             appendLine(ctx.getString(if (aud.rawMicSupported) R.string.d_raw_yes else R.string.d_raw_no))
-                            append(ctx.getString(R.string.d_mics, if (aud.inputs.isEmpty()) "—" else aud.inputs.joinToString { (it.product.ifBlank { it.address }).ifBlank { "#" + it.type } }))
+                            append(ctx.getString(R.string.d_mics, if (aud.inputNames.isEmpty()) "—" else aud.inputNames.joinToString()))
                         },
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(top = 2.dp, bottom = 10.dp),
