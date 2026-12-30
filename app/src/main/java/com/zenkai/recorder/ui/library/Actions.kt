@@ -427,32 +427,61 @@ private fun facts(ctx: Context, item: Item): Facts {
 @Composable
 fun InfoDialog(item: Item, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
+    val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
     val f by produceState<Facts?>(null, item.uri) { value = withContext(Dispatchers.IO) { facts(ctx, item) } }
     com.zenkai.recorder.ui.ZenkaiGlassDialog(
         onDismissRequest = onDismiss,
-        maxWidth = com.zenkai.recorder.ui.theme.ZenkaiDesignGrid.TableDialogMaxWidth,
+        maxWidth = if (wide) 620.dp else com.zenkai.recorder.ui.theme.ZenkaiDesignGrid.TableDialogMaxWidth,
         title = { Text(stringResource(R.string.info)) },
         text = {
-            Box(
+            androidx.compose.animation.Crossfade(
+                targetState = f,
+                animationSpec = androidx.compose.animation.core.tween(180),
+                label = "infoFacts",
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = if (item.video) 260.dp else 180.dp)
                     .animateContentSize(
                         animationSpec = spring(
                             dampingRatio = Spring.DampingRatioNoBouncy,
                             stiffness = Spring.StiffnessMediumLow,
                         ),
                     ),
-                contentAlignment = if (f == null) androidx.compose.ui.Alignment.Center else androidx.compose.ui.Alignment.TopStart,
-            ) {
-                val loaded = f
+            ) { loaded ->
                 if (loaded == null) {
-                    Row(
-                        modifier = Modifier.padding(vertical = 12.dp),
-                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    Box(
+                        modifier = Modifier.fillMaxWidth().heightIn(min = if (wide) 120.dp else 200.dp),
+                        contentAlignment = androidx.compose.ui.Alignment.Center,
                     ) {
-                        androidx.compose.material3.CircularProgressIndicator(Modifier.padding(end = 12.dp).width(20.dp), strokeWidth = 2.dp)
-                        Text(stringResource(R.string.i_reading))
+                        Row(
+                            modifier = Modifier.padding(vertical = 12.dp),
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        ) {
+                            androidx.compose.material3.CircularProgressIndicator(Modifier.padding(end = 12.dp).width(20.dp), strokeWidth = 2.dp)
+                            Text(stringResource(R.string.i_reading))
+                        }
+                    }
+                } else if (wide && loaded.rows.size > 6) {
+                    // Two balanced columns in landscape so nearly all metadata fits without long scrolling.
+                    val mid = (loaded.rows.size + 1) / 2
+                    val left = loaded.rows.subList(0, mid)
+                    val right = loaded.rows.subList(mid, loaded.rows.size)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp)) {
+                        Column(Modifier.weight(1f)) {
+                            left.forEach { (k, v) ->
+                                Row(Modifier.padding(vertical = 4.dp)) {
+                                    Text(stringResource(k), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(104.dp))
+                                    Text(v, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                                }
+                            }
+                        }
+                        Column(Modifier.weight(1f)) {
+                            right.forEach { (k, v) ->
+                                Row(Modifier.padding(vertical = 4.dp)) {
+                                    Text(stringResource(k), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(104.dp))
+                                    Text(v, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                                }
+                            }
+                        }
                     }
                 } else {
                     Column(Modifier.fillMaxWidth()) {

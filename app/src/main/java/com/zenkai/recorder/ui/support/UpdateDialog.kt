@@ -207,6 +207,14 @@ fun UpdateDialog(onDismiss: () -> Unit) {
                 }
             }
 
+            // Scrollable middle section so header & bottom CTA button are never clipped in landscape.
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
             // Structured info card
             Surface(
                 shape = RoundedCornerShape(18.dp),
@@ -390,6 +398,7 @@ fun UpdateDialog(onDismiss: () -> Unit) {
                     Text(stringResource(s.messageRes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 }
             }
+            } // end scrollable middle section
 
             // Full-width pill CTA button
             val btnShape = ZenkaiDesignGrid.PillShape

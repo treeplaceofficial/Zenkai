@@ -71,10 +71,10 @@ data class NavTab(
 )
 
 /** Extra bottom content padding so lists scroll cleanly above the floating dock. */
-val FloatingDockBottomClearance = 104.dp
+val FloatingDockBottomClearance = 120.dp
 
 /** Extra bottom content padding for VideosScreen (floating dock + FAB above it). */
-val FloatingDockFabBottomClearance = 172.dp
+val FloatingDockFabBottomClearance = 180.dp
 
 private val DockShape = RoundedCornerShape(32.dp)
 private val PillShape = RoundedCornerShape(26.dp)
@@ -132,7 +132,7 @@ fun FloatingGlassNavBar(
         label = "pillScale",
     )
 
-    val dockFill = cs.surfaceContainerHigh.copy(alpha = if (isLight) 0.88f else 0.82f)
+    val dockFill = cs.surfaceContainerHigh.copy(alpha = if (isLight) 0.95f else 0.94f)
     val dockTopGloss = Brush.verticalGradient(
         colors = listOf(
             cs.onSurface.copy(alpha = if (isLight) 0.06f else 0.09f),

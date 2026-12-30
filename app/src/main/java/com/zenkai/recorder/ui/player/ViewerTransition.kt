@@ -228,8 +228,12 @@ fun GalleryViewerOverlay(
         }
     }
 
+    val overlayHost = com.zenkai.recorder.ui.LocalZenkaiOverlayHost.current
+    val modalOpen = overlayHost?.hasDialog == true || overlayHost?.hasFullScreen == true
+
     // Predictive Back gesture on Android 14+: smoothly scales down and previews the list behind.
-    PredictiveBackHandler(enabled = !dismissState.isClosing) { backEvents ->
+    // Disabled while any modal dialog (e.g. InfoDialog, RenameDialog, DeleteDialog) is active so Back closes only the dialog.
+    PredictiveBackHandler(enabled = !dismissState.isClosing && !modalOpen) { backEvents ->
         try {
             backEvents.collect { event ->
                 predictiveBackProgress = event.progress.coerceIn(0f, 1f)

@@ -217,11 +217,11 @@ fun VideosScreen(
                             IconButton(onClick = { sortMenu = true }) { Icon(Icons.AutoMirrored.Rounded.Sort, stringResource(R.string.sort)) }
                             com.zenkai.recorder.ui.ZenkaiGlassDropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
                                 listOf(R.string.sort_new, R.string.sort_old, R.string.sort_size, R.string.sort_long, R.string.sort_name).forEachIndexed { i, r ->
-                                    DropdownMenuItem(text = { Text(stringResource(r)) }, leadingIcon = { RadioButton(selected = p.libSort == i, onClick = null) },
+                                    DropdownMenuItem(text = { Text(stringResource(r), maxLines = 1, softWrap = false) }, leadingIcon = { RadioButton(selected = p.libSort == i, onClick = null) },
                                         onClick = { sortMenu = false; save { it.copy(libSort = i) } })
                                 }
                                 HorizontalDivider()
-                                DropdownMenuItem(text = { Text(stringResource(R.string.only_favs)) }, leadingIcon = { Checkbox(checked = onlyFav, onCheckedChange = null) },
+                                DropdownMenuItem(text = { Text(stringResource(R.string.only_favs), maxLines = 1, softWrap = false) }, leadingIcon = { Checkbox(checked = onlyFav, onCheckedChange = null) },
                                     onClick = { onlyFav = !onlyFav; sortMenu = false })
                             }
                         }
@@ -333,7 +333,8 @@ fun Empty(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, 
 @Composable
 private fun Strip(p: Prefs, resumed: Int, onSettings: () -> Unit) {
     val ctx = LocalContext.current
-    val plan = remember(p, resumed) { plan(ctx, p) }
+    val cfg = androidx.compose.ui.platform.LocalConfiguration.current
+    val plan = remember(p, resumed, cfg.orientation, cfg.screenWidthDp, cfg.screenHeightDp) { plan(ctx, p) }
     val free = remember(resumed, Lib.videos.collectAsState().value.size) { Storage.free() }
     val mb = String.format(java.util.Locale.US, "%.0f", plan.videoBps / 1e6).let { if (it == "0") "<1" else it }
     val left = if (plan.bytesPerSecond > 0) free / plan.bytesPerSecond else 0L

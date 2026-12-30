@@ -306,38 +306,50 @@ private fun ViewerTopBar(
         }
     }
 
+    val textShadow = androidx.compose.ui.graphics.Shadow(
+        color = Color.Black.copy(alpha = 0.70f),
+        offset = androidx.compose.ui.geometry.Offset(0f, 1.5f),
+        blurRadius = 5f,
+    )
+    val iconPillBg = Color.Black.copy(alpha = 0.30f)
+
     Row(
         modifier = modifier
             .fillMaxWidth()
             .background(
                 Brush.verticalGradient(
-                    listOf(Color.Black.copy(alpha = 0.76f), Color.Transparent),
+                    0.0f to Color.Black.copy(alpha = 0.86f),
+                    0.62f to Color.Black.copy(alpha = 0.52f),
+                    1.0f to Color.Transparent,
                 ),
             )
             .statusBarsPadding()
             .balancedCutoutHorizontalPadding()
-            .padding(horizontal = 6.dp, vertical = 6.dp),
+            .padding(horizontal = 8.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(
             onClick = { onInteraction(); onClose() },
-            modifier = Modifier.size(ZenkaiDesignGrid.MinTouchTarget),
+            modifier = Modifier
+                .size(ZenkaiDesignGrid.MinTouchTarget)
+                .clip(CircleShape)
+                .background(iconPillBg),
         ) {
             Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back), tint = Color.White, modifier = Modifier.size(ZenkaiDesignGrid.IconSize))
         }
-        Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
+        Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
             Text(
                 text = item.name,
                 color = Color.White,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleMedium.copy(shadow = textShadow),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             if (!badgeText.isNullOrBlank()) {
                 Text(
                     text = badgeText,
-                    color = Color.White.copy(alpha = 0.78f),
-                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                    color = Color.White.copy(alpha = 0.90f),
+                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum", shadow = textShadow),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -346,20 +358,31 @@ private fun ViewerTopBar(
         if (!outside) {
             IconButton(
                 onClick = { onInteraction(); Actions.share(ctx, item) },
-                modifier = Modifier.size(ZenkaiDesignGrid.MinTouchTarget),
+                modifier = Modifier
+                    .padding(end = 4.dp)
+                    .size(ZenkaiDesignGrid.MinTouchTarget)
+                    .clip(CircleShape)
+                    .background(iconPillBg),
             ) {
                 Icon(Icons.Rounded.Share, stringResource(R.string.share), tint = Color.White, modifier = Modifier.size(ZenkaiDesignGrid.IconSize))
             }
             IconButton(
                 onClick = { onInteraction(); onInfo() },
-                modifier = Modifier.size(ZenkaiDesignGrid.MinTouchTarget),
+                modifier = Modifier
+                    .padding(end = 4.dp)
+                    .size(ZenkaiDesignGrid.MinTouchTarget)
+                    .clip(CircleShape)
+                    .background(iconPillBg),
             ) {
                 Icon(Icons.Outlined.Info, stringResource(R.string.info), tint = Color.White, modifier = Modifier.size(ZenkaiDesignGrid.IconSize))
             }
             Box {
                 IconButton(
                     onClick = { onInteraction(); menuOpen = true },
-                    modifier = Modifier.size(ZenkaiDesignGrid.MinTouchTarget),
+                    modifier = Modifier
+                        .size(ZenkaiDesignGrid.MinTouchTarget)
+                        .clip(CircleShape)
+                        .background(iconPillBg),
                 ) {
                     Icon(Icons.Rounded.MoreVert, stringResource(R.string.more), tint = Color.White, modifier = Modifier.size(ZenkaiDesignGrid.IconSize))
                 }
@@ -471,8 +494,13 @@ private fun VideoPlayerContent(
     var busyProgress by remember { mutableFloatStateOf(0f) }
     val marks = remember(item.name) { com.zenkai.recorder.core.Marks.get(ctx, item.name) }
 
-    // Intercept Back only when locked/trimming (or standalone without GalleryViewerOverlay PredictiveBackHandler).
-    BackHandler(enabled = locked || trimming || dismissState == null) {
+    val overlayHost = com.zenkai.recorder.ui.LocalZenkaiOverlayHost.current
+    val modalOpen = overlayHost?.hasDialog == true || overlayHost?.hasFullScreen == true
+    val closingRef by androidx.compose.runtime.rememberUpdatedState(isClosing)
+
+    // Intercept Back only when locked/trimming (or standalone without GalleryViewerOverlay PredictiveBackHandler),
+    // and never while a modal dialog (InfoDialog/RenameDialog/DeleteDialog) is open.
+    BackHandler(enabled = (locked || trimming || dismissState == null) && !modalOpen) {
         when {
             locked -> locked = false
             trimming && !busy -> trimming = false
@@ -506,11 +534,13 @@ private fun VideoPlayerContent(
             }
 
             override fun onIsPlayingChanged(playing: Boolean) {
+                if (closingRef) return
                 isPlaying = playing || (player.playWhenReady && player.playbackState == Player.STATE_BUFFERING)
                 if (!isPlaying) hudVisible = true
             }
 
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                if (closingRef) return
                 if (!playWhenReady) {
                     isPlaying = false
                     hudVisible = true
@@ -524,6 +554,7 @@ private fun VideoPlayerContent(
             }
 
             override fun onPlaybackStateChanged(state: Int) {
+                if (closingRef) return
                 if (state == Player.STATE_ENDED) {
                     isPlaying = false
                     hudVisible = true
@@ -549,10 +580,10 @@ private fun VideoPlayerContent(
         onDispose { player.removeListener(listener) }
     }
 
-    // Position ticker (higher frequency while paused/playing for smooth timeline).
+    // Position ticker (frozen during close fade-out so timer format never jumps to ms).
     LaunchedEffect(player, scrubbing) {
         while (true) {
-            if (!scrubbing) {
+            if (!scrubbing && !closingRef) {
                 position = player.currentPosition.coerceAtLeast(0L)
                 if (player.duration > 0L) duration = player.duration
             }
@@ -760,8 +791,9 @@ private fun VideoPlayerContent(
                 )
             },
     ) {
-        // Clipped media layer: morphs strictly from 16:9 card bounds + cornerRadius + Crop
-        // into the centered full-screen video rect + 0dp + Fit (and exact reverse on close).
+        // Clipped media layer: clipRect morphs 16:9 card (14dp corners) <-> exact Fit video rect (0dp corners).
+        // ContentScale.Crop inside this morphing clipRect fills 100% of the rounded corners on every frame
+        // and mathematically equals ContentScale.Fit once clipRect reaches targetRect (p == 1f).
         Box(modifier = mediaClipModifier) {
             val morphing = isClosing || transitionProgress < 0.995f
             val staticFrame = if (isClosing) (closingSnapshot ?: cachedThumb) else cachedThumb
@@ -769,7 +801,7 @@ private fun VideoPlayerContent(
                 Image(
                     bitmap = staticFrame.asImageBitmap(),
                     contentDescription = item.name,
-                    contentScale = if (cropMode && !morphing) ContentScale.Crop else LerpCropToFitScale(transitionProgress),
+                    contentScale = if (morphing || cropMode) ContentScale.Crop else ContentScale.Fit,
                     modifier = Modifier.fillMaxSize(),
                 )
             }
@@ -1428,7 +1460,10 @@ private fun PhotoViewerContent(
 
     SyncSystemBars(hudVisible = hudVisible)
 
-    BackHandler(enabled = scale > 1.01f || dismissState == null) {
+    val overlayHost = com.zenkai.recorder.ui.LocalZenkaiOverlayHost.current
+    val modalOpen = overlayHost?.hasDialog == true || overlayHost?.hasFullScreen == true
+
+    BackHandler(enabled = (scale > 1.01f || dismissState == null) && !modalOpen) {
         if (scale > 1.01f) {
             scale = 1f; ox = 0f; oy = 0f
         } else {
@@ -1521,7 +1556,7 @@ private fun PhotoViewerContent(
                     Image(
                         bitmap = it.asImageBitmap(),
                         contentDescription = item.name,
-                        contentScale = if (transitionProgress < 0.995f) LerpCropToFitScale(transitionProgress) else ContentScale.Fit,
+                        contentScale = if (transitionProgress < 0.995f) ContentScale.Crop else ContentScale.Fit,
                         modifier = Modifier
                             .fillMaxSize()
                             .graphicsLayer {

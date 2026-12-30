@@ -23,6 +23,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -382,7 +383,7 @@ private fun Root(
                                                     selected = selected,
                                                     onClick = {
                                                         if (currentTab != i) {
-                                                            scope.launch { pagerState.animateScrollToPage(i, animationSpec = ZenkaiMotion.TabSpring) }
+                                                            scope.launch { pagerState.scrollToPage(i) }
                                                         }
                                                     },
                                                     icon = { Icon(if (selected) navTab.selectedIcon else navTab.unselectedIcon, stringResource(navTab.labelRes), Modifier.size(ZenkaiDesignGrid.IconSize)) },
@@ -400,12 +401,7 @@ private fun Root(
                                         }
                                     }
                                     Box(Modifier.weight(1f).fillMaxHeight()) {
-                                        HorizontalPager(
-                                            state = pagerState,
-                                            beyondViewportPageCount = 1,
-                                            userScrollEnabled = !vm.settingsSubOpen && currentRoute == Routes.MAIN_TABS && !viewerOpen,
-                                            modifier = if (wide) Modifier.fillMaxSize().navigationBarsPadding() else Modifier.fillMaxSize(),
-                                        ) { page ->
+                                        val renderTabPage: @Composable (Int) -> Unit = { page ->
                                             Box(
                                                 Modifier
                                                     .fillMaxSize()
@@ -422,7 +418,8 @@ private fun Root(
                                                             onOpen = { item, trim -> openViewerRoute(item, trim) },
                                                             onSettings = {
                                                                 scope.launch {
-                                                                    pagerState.animateScrollToPage(2, animationSpec = ZenkaiMotion.TabSpring)
+                                                                    if (wide) pagerState.scrollToPage(2)
+                                                                    else pagerState.animateScrollToPage(2, animationSpec = ZenkaiMotion.TabSpring)
                                                                 }
                                                             },
                                                             onTrimTool = { navController.navigate(Routes.TRIM) { launchSingleTop = true } },
@@ -431,9 +428,33 @@ private fun Root(
                                                         )
                                                         1 -> ShotsScreen(onOpen = { openViewerRoute(it) })
                                                         2 -> SettingsScreen(onSubPageChange = { vm.onSettingsSubChanged(it) })
-                                                        else -> SupportScreen()
+                                                        else -> SupportScreen(wide = wide)
                                                     }
                                                 }
+                                            }
+                                        }
+                                        if (wide) {
+                                            // Landscape: smooth FadeThrough (no horizontal slide clipping against NavigationRail).
+                                            androidx.compose.animation.AnimatedContent(
+                                                targetState = currentTab,
+                                                transitionSpec = {
+                                                    (fadeIn(tween(210, easing = ZenkaiMotion.EmphasizedDecelerate)) +
+                                                        scaleIn(tween(210, easing = ZenkaiMotion.EmphasizedDecelerate), initialScale = 0.985f)) togetherWith
+                                                        fadeOut(tween(140, easing = ZenkaiMotion.EmphasizedAccelerate))
+                                                },
+                                                label = "wideTabFadeThrough",
+                                                modifier = Modifier.fillMaxSize().navigationBarsPadding(),
+                                            ) { page ->
+                                                renderTabPage(page)
+                                            }
+                                        } else {
+                                            HorizontalPager(
+                                                state = pagerState,
+                                                beyondViewportPageCount = 1,
+                                                userScrollEnabled = !vm.settingsSubOpen && currentRoute == Routes.MAIN_TABS && !viewerOpen,
+                                                modifier = Modifier.fillMaxSize(),
+                                            ) { page ->
+                                                renderTabPage(page)
                                             }
                                         }
                                         if (!wide && showDock) {

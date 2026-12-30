@@ -104,7 +104,9 @@ private fun shareApp(ctx: Context) {
 }
 
 @Composable
-fun SupportScreen() {
+fun SupportScreen(
+    wide: Boolean = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600,
+) {
     val ctx = LocalContext.current
     var resumed by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { resumed++ }
@@ -144,7 +146,6 @@ fun SupportScreen() {
 
     Column(Modifier.fillMaxSize()) {
         TopBar(stringResource(R.string.support))
-        val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
         val navBottom = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = if (wide) 32.dp else navBottom + com.zenkai.recorder.ui.FloatingDockBottomClearance)) {
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {

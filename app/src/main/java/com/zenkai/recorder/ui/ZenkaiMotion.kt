@@ -84,31 +84,31 @@ object ZenkaiMotion {
             animationSpec = tween(DIALOG_EXIT_MS, easing = EmphasizedAccelerate),
         ) + fadeOut(tween(DIALOG_EXIT_MS, easing = EmphasizedAccelerate))
 
-    /** Opaque horizontal slide-in for nested screens; mirrors automatically in RTL. */
+    /** Smooth horizontal slide + fade-in for nested screens; mirrors automatically in RTL. */
     fun nestedEnter(isRtl: Boolean): EnterTransition =
         slideInHorizontally(pageSlideSpec(PAGE_ENTER_MS)) { fullWidth ->
-            if (isRtl) -fullWidth else fullWidth
-        }
+            if (isRtl) -fullWidth / 3 else fullWidth / 3
+        } + fadeIn(tween(PAGE_ENTER_MS, easing = EmphasizedDecelerate))
 
     /** Parallax shift of the underlying parent screen when pushing a nested screen. */
     fun parentParallaxExit(isRtl: Boolean): ExitTransition =
         slideOutHorizontally(pageSlideSpec(PAGE_ENTER_MS)) { fullWidth ->
             val shift = (fullWidth * PARALLAX_FACTOR).roundToInt()
             if (isRtl) shift else -shift
-        }
+        } + fadeOut(tween(PAGE_ENTER_MS, easing = EmphasizedDecelerate), targetAlpha = 0.88f)
 
     /** Underlying parent screen returns from parallax offset when popping a nested screen. */
     fun parentParallaxPopEnter(isRtl: Boolean): EnterTransition =
         slideInHorizontally(pageSlideSpec(PAGE_EXIT_MS)) { fullWidth ->
             val shift = (fullWidth * PARALLAX_FACTOR).roundToInt()
             if (isRtl) shift else -shift
-        }
+        } + fadeIn(tween(PAGE_EXIT_MS, easing = EmphasizedDecelerate), initialAlpha = 0.88f)
 
-    /** Top nested screen slides out toward the end edge when popping back. */
+    /** Top nested screen slides out + fades toward the end edge when popping back. */
     fun nestedPopExit(isRtl: Boolean): ExitTransition =
         slideOutHorizontally(pageSlideSpec(PAGE_EXIT_MS)) { fullWidth ->
-            if (isRtl) -fullWidth else fullWidth
-        }
+            if (isRtl) -fullWidth / 3 else fullWidth / 3
+        } + fadeOut(tween(PAGE_EXIT_MS, easing = EmphasizedAccelerate))
 }
 
 /**
