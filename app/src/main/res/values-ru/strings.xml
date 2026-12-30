@@ -893,6 +893,4 @@
     <string name="exit_freezer">Заморожено системой в фоне</string>
     <string name="exit_pkg_state">Изменилось состояние приложения</string>
     <string name="exit_pkg_updated">Приложение было обновлено</string>
-    <string name="hdr_10bit">10-бит HDR (HLG)</string>
-    <string name="hdr_10bit_sub">Запись в широком цвете BT.2020 (H.265/AV1 Main10, Android 13+)</string>
 </resources>

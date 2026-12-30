@@ -394,7 +394,7 @@
     <string name="res_up_header">Above the screen: the picture is enlarged</string>
     <string name="features">Wat Zenkai kan</string>
     <string name="features_sub">Everything in short</string>
-    <string name="features_text">Schermopname\n• Maximale telefoonkwaliteit: H.265, H.264, AV1 en 10-bit HDR (HLG) op Android 13+\n• Korte apparaattest voor echte encoderlimieten en vloeiend draaien zonder onderbreking\n• Resoluties van 240p tot 4K, beeldverhoudingen 9:16, 16:9, 1:1, 4:3, 21:9 en aangepast formaat\n• Crashbescherming (fMP4) en zachte thermische bitrate-regeling\n\nGeluid\n• App-geluid, microfoon of beide in één of twee sporen, AAC-LC/HE-AAC tot 48 kHz en 320 kbit/s\n\nTijdens opname\n• Tijd/FPS in het eiland, zwevend paneel, camera, tekenen, markeringen, logo en tekst\n\nNa opname\n• Verliesvrij en exact knippen, samenvoegen, GIF, volledige video-details en PNG/JPEG/WebP-screenshots\n\nVoor iedereen\n• Android 8–17, gratis zonder advertenties of trackers, met 25 ingebouwde talen</string>
+    <string name="features_text">Schermopname\n• Maximale telefoonkwaliteit: H.265, H.264 en AV1\n• Korte apparaattest voor echte encoderlimieten en vloeiend draaien zonder onderbreking\n• Resoluties van 240p tot 4K, beeldverhoudingen 9:16, 16:9, 1:1, 4:3, 21:9 en aangepast formaat\n• Crashbescherming (fMP4) en zachte thermische bitrate-regeling\n\nGeluid\n• App-geluid, microfoon of beide in één of twee sporen, AAC-LC/HE-AAC tot 48 kHz en 320 kbit/s\n\nTijdens opname\n• Tijd/FPS in het eiland, zwevend paneel, camera, tekenen, markeringen, logo en tekst\n\nNa opname\n• Verliesvrij en exact knippen, samenvoegen, GIF, volledige video-details en PNG/JPEG/WebP-screenshots\n\nVoor iedereen\n• Android 8–17, gratis zonder advertenties of trackers, met 25 ingebouwde talen</string>
     <string name="saving_title">Saving the video</string>
     <string name="inner_silent">Al 20 seconden geen app-geluid: er speelt niets of de app staat opname niet toe. Android geeft ook geen geluid van gekloonde apps of werkprofielen</string>
     <string name="inner_volume">App sound volume</string>
@@ -888,6 +888,4 @@
     <string name="exit_freezer">Frozen in background by the system</string>
     <string name="exit_pkg_state">App state changed</string>
     <string name="exit_pkg_updated">App was updated</string>
-    <string name="hdr_10bit">10-bits HDR (HLG)</string>
-    <string name="hdr_10bit_sub">Neem BT.2020-kleur op met H.265/AV1 Main10 op Android 13+</string>
 </resources>

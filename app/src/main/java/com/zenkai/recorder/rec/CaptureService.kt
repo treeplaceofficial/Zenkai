@@ -386,7 +386,6 @@ class CaptureService : LifecycleService() {
             p.bitrateMode,
             p.keySec,
             pl.screenHz,
-            hdr = p.hdr && Build.VERSION.SDK_INT >= 33,
         )
     }
 
@@ -529,7 +528,7 @@ class CaptureService : LifecycleService() {
     }
 
     private fun compositor(surface: android.view.Surface, pick: Pick, w: Int, h: Int, crop: Boolean, pace: CodecEngine.Pacing?) =
-        Compositor(surface, pick.w, pick.h, w, h, crop, Watermark.marks(this, p, pick.w, pick.h), pace, hdr = pick.hdr).also { it.start() }
+        Compositor(surface, pick.w, pick.h, w, h, crop, Watermark.marks(this, p, pick.w, pick.h), pace).also { it.start() }
 
     /** Puts OpenGL between the screen and a running encoder: it ignores its limit, or the camera has come on. */
     private fun insertCompositor(because: String) {

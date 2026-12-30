@@ -218,9 +218,7 @@ object Trimmer {
                 .build()
             val edited = EditedMediaItem.Builder(clippedItem).build()
             val sequence = androidx.media3.transformer.EditedMediaItemSequence.Builder(edited).build()
-            val composition = Composition.Builder(sequence)
-                .setHdrMode(Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL)
-                .build()
+            val composition = Composition.Builder(sequence).build()
 
             mainHandler.post {
                 try {

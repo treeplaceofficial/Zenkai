@@ -394,7 +394,7 @@
     <string name="res_up_header">Above the screen: the picture is enlarged</string>
     <string name="features">Zenkai мүмкіндіктері</string>
     <string name="features_sub">Everything in short</string>
-    <string name="features_text">Экранды жазу\n• Телефон шегіндегі сапа: H.265, H.264, AV1 және Android 13+ жүйесінде 10-bit HDR (HLG)\n• Қысқаша кодер сынағы және бұрылу кезінде үзілмейтін жазу\n• 240p–4K ажыратымдылық, 9:16, 16:9, 1:1, 4:3, 21:9 форматтары\n• Апаттық қорғаныс (fMP4) және қызу кезінде битрейтті жұмсақ төмендету\n\nДыбыс\n• Қолданба дыбысы, микрофон немесе екеуі де бір не екі жолақпен, AAC-LC/HE-AAC 48 кГц 320 кбит/с\n\nЖазу кезінде\n• Аралшадағы уақыт/FPS, қалқымалы панель, камера, сурет салу, белгілер, логотип және мәтін\n\nЖазудан кейін\n• Сапасын жоғалтпай және дәл қию, біріктіру, GIF, толық файл мәліметтері, PNG/JPEG/WebP скриншоттар\n\nБарлығына\n• Android 8–17, жарнамасыз және трекерсіз, 25 кіріктірілген тіл</string>
+    <string name="features_text">Экранды жазу\n• Телефон шегіндегі сапа: H.265, H.264 және AV1\n• Қысқаша кодер сынағы және бұрылу кезінде үзілмейтін жазу\n• 240p–4K ажыратымдылық, 9:16, 16:9, 1:1, 4:3, 21:9 форматтары\n• Апаттық қорғаныс (fMP4) және қызу кезінде битрейтті жұмсақ төмендету\n\nДыбыс\n• Қолданба дыбысы, микрофон немесе екеуі де бір не екі жолақпен, AAC-LC/HE-AAC 48 кГц 320 кбит/с\n\nЖазу кезінде\n• Аралшадағы уақыт/FPS, қалқымалы панель, камера, сурет салу, белгілер, логотип және мәтін\n\nЖазудан кейін\n• Сапасын жоғалтпай және дәл қию, біріктіру, GIF, толық файл мәліметтері, PNG/JPEG/WebP скриншоттар\n\nБарлығына\n• Android 8–17, жарнамасыз және трекерсіз, 25 кіріктірілген тіл</string>
     <string name="saving_title">Saving the video</string>
     <string name="inner_silent">20 секунд бойы қолданба дыбысы жоқ: ештеңе ойнап тұрған жоқ немесе қолданба дыбыс жазуға тыйым салған. Клон және жұмыс профилінен дыбыс жазылмайды</string>
     <string name="inner_volume">App sound volume</string>
@@ -888,6 +888,4 @@
     <string name="exit_freezer">Frozen in background by the system</string>
     <string name="exit_pkg_state">App state changed</string>
     <string name="exit_pkg_updated">App was updated</string>
-    <string name="hdr_10bit">10-бит HDR (HLG)</string>
-    <string name="hdr_10bit_sub">Android 13+ жүйесінде H.265/AV1 Main10 арқылы BT.2020 түсін жазу</string>
 </resources>

@@ -20,7 +20,7 @@
 
 | Устройство / Класс | ОС / Оболочка | Что проверяется |
 | :--- | :--- | :--- |
-| **Xiaomi 15** (основное) | HyperOS / Android 15–17 (API 37) | 30/60/120 мин при 1080p/60 и 120 FPS (PTS, A/V sync, `Heat` термоконтроль), Zenkai Dynamic Island, плитка QS, 10-bit HDR (HLG), покадровые 120 FPS переходы |
+| **Xiaomi 15** (основное) | HyperOS / Android 15–17 (API 37) | 30/60/120 мин при 1080p/60 и 120 FPS (PTS, A/V sync, `Heat` термоконтроль), Zenkai Dynamic Island, плитка QS, покадровые 120 FPS переходы |
 | **Xiaomi 14 / Pixel** | HyperOS / Stock Android 16–17 | Кодеки H.264, H.265, AV1; fMP4 vs classic MP4 (штатная остановка, `kill`, перезагрузка, сбой финализации) |
 | **Samsung / One UI** | One UI / Android 14–16 | Адаптивность, складные/планшетные экраны, `AudioPlaybackCapture` |
 | **iQOO / Vivo / OnePlus** | OriginOS / ColorOS / OxygenOS | Высокий FPS (120–185 Гц), FGS-ограничения, смена аудиомаршрута (встроенный / проводной / USB) |

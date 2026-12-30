@@ -394,7 +394,7 @@
     <string name="res_up_header">Above the screen: the picture is enlarged</string>
     <string name="features">Zenkai imkoniyatlari</string>
     <string name="features_sub">Everything in short</string>
-    <string name="features_text">Ekranni yozish\n• Telefon chegarasidagi sifat: H.265, H.264, AV1 va Android 13+ da 10-bit HDR (HLG)\n• Qisqa enkoder testi va ekran aylanganda uzilmaydigan yozuv\n• 240p dan 4K gacha o\'lchamlar, 9:16, 16:9, 1:1, 4:3, 21:9 formatlari\n• Avariyaviy himoya (fMP4) va qiziganda bitreytni yumshoq pasaytirish\n\nOvoz\n• Ilova ovozi, mikrofon yoki ikkalasi bir yo ikki trekda, AAC-LC/HE-AAC 48 kGs 320 kbit/s\n\nYozish paytida\n• Orolchadagi vaqt/FPS, suzuvchi panel, kamera, chizish, belgilar, logotip va matn\n\nYozishdan keyin\n• Sifat yo\'qotishsiz va aniq qirqish, birlashtirish, GIF, to\'liq fayl ma\'lumoti, PNG/JPEG/WebP skrinshotlar\n\nHamma uchun\n• Android 8–17, reklama va trekerlarsiz, 25 ta o\'rnatilgan til</string>
+    <string name="features_text">Ekranni yozish\n• Telefon chegarasidagi sifat: H.265, H.264 va AV1\n• Qisqa enkoder testi va ekran aylanganda uzilmaydigan yozuv\n• 240p dan 4K gacha o\'lchamlar, 9:16, 16:9, 1:1, 4:3, 21:9 formatlari\n• Avariyaviy himoya (fMP4) va qiziganda bitreytni yumshoq pasaytirish\n\nOvoz\n• Ilova ovozi, mikrofon yoki ikkalasi bir yo ikki trekda, AAC-LC/HE-AAC 48 kGs 320 kbit/s\n\nYozish paytida\n• Orolchadagi vaqt/FPS, suzuvchi panel, kamera, chizish, belgilar, logotip va matn\n\nYozishdan keyin\n• Sifat yo\'qotishsiz va aniq qirqish, birlashtirish, GIF, to\'liq fayl ma\'lumoti, PNG/JPEG/WebP skrinshotlar\n\nHamma uchun\n• Android 8–17, reklama va trekerlarsiz, 25 ta o\'rnatilgan til</string>
     <string name="saving_title">Saving the video</string>
     <string name="inner_silent">20 soniyadan beri ilova ovozi yo\'q: hech narsa ijro etilmayapti yoki ilova ovoz yozishga ruxsat bermaydi. Klon ilovalar va ish profilidan ovoz olinmaydi</string>
     <string name="inner_volume">App sound volume</string>
@@ -888,6 +888,4 @@
     <string name="exit_freezer">Frozen in background by the system</string>
     <string name="exit_pkg_state">App state changed</string>
     <string name="exit_pkg_updated">App was updated</string>
-    <string name="hdr_10bit">10-bit HDR (HLG)</string>
-    <string name="hdr_10bit_sub">Android 13+ da H.265/AV1 Main10 bilan keng BT.2020 rang yozish</string>
 </resources>

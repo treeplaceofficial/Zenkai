@@ -396,7 +396,7 @@
     <string name="res_up_header">Above the screen: the picture is enlarged</string>
     <string name="features">Możliwości Zenkai</string>
     <string name="features_sub">Everything in short</string>
-    <string name="features_text">Nagrywanie ekranu\n• Jakość na limicie telefonu: H.265, H.264, AV1 oraz 10-bit HDR (HLG) na Androidzie 13+\n• Krótki test enkodera i płynne obracanie bez przerywania nagrania\n• Rozdzielczości od 240p do 4K, proporcje 9:16, 16:9, 1:1, 4:3, 21:9 i własny rozmiar\n• Ochrona przed awarią (fMP4) oraz płynne obniżanie bitrate przy nagrzewaniu\n\nDźwięk\n• Dźwięk aplikacji, mikrofon lub oba w jednej bądź dwóch ścieżkach, AAC-LC/HE-AAC do 48 kHz i 320 kbit/s\n\nPodczas nagrywania\n• Czas/FPS na wyspie, pływający panel, kamera, rysowanie, znaczniki momentów, logo i napis\n\nPo nagraniu\n• Bezstratne i dokładne przycinanie, łączenie, GIF, pełne dane pliku oraz zrzuty PNG/JPEG/WebP\n\nDla każdego\n• Android 8–17, bez reklam i telemetrii, 25 wbudowanych języków</string>
+    <string name="features_text">Nagrywanie ekranu\n• Jakość na limicie telefonu: H.265, H.264 oraz AV1\n• Krótki test enkodera i płynne obracanie bez przerywania nagrania\n• Rozdzielczości od 240p do 4K, proporcje 9:16, 16:9, 1:1, 4:3, 21:9 i własny rozmiar\n• Ochrona przed awarią (fMP4) oraz płynne obniżanie bitrate przy nagrzewaniu\n\nDźwięk\n• Dźwięk aplikacji, mikrofon lub oba w jednej bądź dwóch ścieżkach, AAC-LC/HE-AAC do 48 kHz i 320 kbit/s\n\nPodczas nagrywania\n• Czas/FPS na wyspie, pływający panel, kamera, rysowanie, znaczniki momentów, logo i napis\n\nPo nagraniu\n• Bezstratne i dokładne przycinanie, łączenie, GIF, pełne dane pliku oraz zrzuty PNG/JPEG/WebP\n\nDla każdego\n• Android 8–17, bez reklam i telemetrii, 25 wbudowanych języków</string>
     <string name="saving_title">Saving the video</string>
     <string name="inner_silent">Brak dźwięku aplikacji przez 20 sekund: nic nie gra albo aplikacja blokuje nagrywanie. Android nie udostępnia też dźwięku z klonów i profilu służbowego</string>
     <string name="inner_volume">App sound volume</string>
@@ -894,6 +894,4 @@
     <string name="exit_freezer">Frozen in background by the system</string>
     <string name="exit_pkg_state">App state changed</string>
     <string name="exit_pkg_updated">App was updated</string>
-    <string name="hdr_10bit">10-bit HDR (HLG)</string>
-    <string name="hdr_10bit_sub">Nagrywaj szeroką paletę BT.2020 w H.265/AV1 Main10 na Android 13+</string>
 </resources>

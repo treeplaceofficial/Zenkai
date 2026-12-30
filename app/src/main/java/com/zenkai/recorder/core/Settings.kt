@@ -142,7 +142,6 @@ data class Prefs(
     val recovered: Set<String> = emptySet(), // recordings saved after a crash, by file name
     val tipApp: Boolean = false,      // the «one app keeps the panel out of the video» tip was shown
     val uiRotation: Int = UI_ROTATION_SYSTEM, // 0 free 360° (FULL_SENSOR), 1 system (FULL_USER), 2 portrait only
-    val hdr: Boolean = false,         // Android 13+: 10-bit HDR (HLG, BT.2020) when HEVC/AV1 Main10 is supported
 ) {
     val hasAudio get() = audio != AUDIO_NONE
     val needsMic get() = audio == AUDIO_MIC || audio == AUDIO_BOTH
@@ -271,7 +270,9 @@ class Settings(private val context: Context, scope: CoroutineScope) {
         val recovered = stringSetPreferencesKey("recovered")
         val tipApp = booleanPreferencesKey("tip_app")
         val uiRotation = intPreferencesKey("ui_rotation")
-        val hdr = booleanPreferencesKey("hdr")
+
+        /** Keys of settings that no longer exist: never read, wiped on every write so nothing stale stays on disk. */
+        val retired = listOf(booleanPreferencesKey("hdr"))
     }
 
     private fun read(p: Preferences): Prefs {
@@ -365,7 +366,6 @@ class Settings(private val context: Context, scope: CoroutineScope) {
             libSort = p[K.libSort] ?: d.libSort, favs = p[K.favs] ?: d.favs, recovered = p[K.recovered] ?: d.recovered,
             tipApp = p[K.tipApp] ?: d.tipApp,
             uiRotation = p[K.uiRotation] ?: d.uiRotation,
-            hdr = p[K.hdr] ?: d.hdr,
         )
     }
 
@@ -418,7 +418,7 @@ class Settings(private val context: Context, scope: CoroutineScope) {
             p[K.heatSave] = n.heatSave; p[K.micDevice] = n.micDevice; p[K.bubbleXL] = n.bubbleXL; p[K.bubbleYL] = n.bubbleYL
             p[K.libSort] = n.libSort; p[K.favs] = n.favs; p[K.recovered] = n.recovered; p[K.tipApp] = n.tipApp
             p[K.uiRotation] = n.uiRotation
-            p[K.hdr] = n.hdr
+            K.retired.forEach { p.remove(it) }
         }
     }
 

@@ -207,11 +207,9 @@ class CodecEngine(
         }
 
         private fun coloured(f: MediaFormat): MediaFormat = f.apply {
-            val std = if (pick.hdr) MediaFormat.COLOR_STANDARD_BT2020 else MediaFormat.COLOR_STANDARD_BT709
-            val tr = if (pick.hdr) MediaFormat.COLOR_TRANSFER_HLG else MediaFormat.COLOR_TRANSFER_SDR_VIDEO
-            if (!containsKey(MediaFormat.KEY_COLOR_STANDARD)) setInteger(MediaFormat.KEY_COLOR_STANDARD, std)
+            if (!containsKey(MediaFormat.KEY_COLOR_STANDARD)) setInteger(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT709)
             if (!containsKey(MediaFormat.KEY_COLOR_RANGE)) setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_LIMITED)
-            if (!containsKey(MediaFormat.KEY_COLOR_TRANSFER)) setInteger(MediaFormat.KEY_COLOR_TRANSFER, tr)
+            if (!containsKey(MediaFormat.KEY_COLOR_TRANSFER)) setInteger(MediaFormat.KEY_COLOR_TRANSFER, MediaFormat.COLOR_TRANSFER_SDR_VIDEO)
         }
 
         /**

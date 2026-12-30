@@ -887,6 +887,4 @@
     <string name="exit_freezer">Frozen in background by the system</string>
     <string name="exit_pkg_state">App state changed</string>
     <string name="exit_pkg_updated">La aplicación se actualizó</string>
-    <string name="hdr_10bit">HDR de 10 bits (HLG)</string>
-    <string name="hdr_10bit_sub">Graba color amplio BT.2020 con H.265/AV1 Main10 en Android 13+</string>
 </resources>
