@@ -142,7 +142,7 @@ class UiLayoutScreenshotTest {
 
     @Test
     @Config(qualifiers = "ru-w844dp-h390dp-land-xhdpi")
-    fun landscape_ru_hdrStringsAndDialogCard() {
+    fun landscape_ru_longStringsAndDialogCard() {
         var capturedView: android.view.View? = null
         rule.setContent {
             capturedView = LocalView.current
@@ -150,20 +150,20 @@ class UiLayoutScreenshotTest {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         ZenkaiGlassDialogCard(
-                            title = { Text(stringResource(R.string.hdr_10bit)) },
+                            title = { Text(stringResource(R.string.safe_file)) },
                             scrollable = true,
                             maxWidth = 560.dp,
                             confirmButton = { Text(stringResource(R.string.close)) },
                             dismissButton = null,
-                            text = { Text(stringResource(R.string.hdr_10bit_sub)) },
+                            text = { Text(stringResource(R.string.safe_file_sub)) },
                         )
                     }
                 }
             }
         }
         rule.waitForIdle()
-        rule.onNodeWithText("10-бит HDR (HLG)").assertIsDisplayed()
-        rule.runOnIdle { saveSnapshot("dialog_hdr_landscape_ru", capturedView) }
+        rule.onNodeWithText("Защита от сбоев").assertIsDisplayed()
+        rule.runOnIdle { saveSnapshot("dialog_landscape_ru", capturedView) }
     }
 
     @Test
@@ -182,19 +182,19 @@ class UiLayoutScreenshotTest {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     Box(Modifier.fillMaxSize().testTag("root"), contentAlignment = Alignment.Center) {
                         ZenkaiGlassDialogCard(
-                            title = { Text(stringResource(R.string.hdr_10bit)) },
+                            title = { Text(stringResource(R.string.safe_file)) },
                             scrollable = true,
                             maxWidth = 560.dp,
                             confirmButton = { Text(stringResource(R.string.close)) },
                             dismissButton = null,
-                            text = { Text(stringResource(R.string.hdr_10bit_sub)) },
+                            text = { Text(stringResource(R.string.safe_file_sub)) },
                         )
                     }
                 }
             }
         }
         rule.waitForIdle()
-        rule.onNodeWithText("10-бит HDR (HLG)").assertIsDisplayed()
+        rule.onNodeWithText("Защита от сбоев").assertIsDisplayed()
         rule.runOnIdle { saveSnapshot("dialog_tablet_1024dp_ru", capturedView) }
     }
 

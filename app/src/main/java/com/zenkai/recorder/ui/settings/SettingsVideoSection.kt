@@ -342,15 +342,6 @@ internal fun Video() {
             val k = codecList[i].key
             own { it.copy(codecAuto = k == 0, hevc = k == 2, av1 = k == 3) }
         }
-        val hdr10Ok = remember { Build.VERSION.SDK_INT >= 33 && Encoders.hasHdr10() }
-        if (hdr10Ok) {
-            SwitchRow(
-                Icons.Outlined.HighQuality,
-                stringResource(R.string.hdr_10bit),
-                stringResource(R.string.hdr_10bit_sub),
-                p.hdr,
-            ) { v -> own { it.copy(hdr = v) } }
-        }
         val modeAll = listOf(0 to ctx.getString(R.string.mode_vbr), 1 to ctx.getString(R.string.mode_cbr), 2 to ctx.getString(R.string.mode_cq))
         val modeNo = buildSet { if (plan.caps?.cbr == false) add(1); if (plan.caps?.cq != true) add(2) }
         val modeList = modeAll.filter { it.first !in modeNo } + modeAll.filter { it.first in modeNo }

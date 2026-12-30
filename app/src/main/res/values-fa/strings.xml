@@ -394,7 +394,7 @@
     <string name="res_up_header">Above the screen: the picture is enlarged</string>
     <string name="features">امکانات Zenkai</string>
     <string name="features_sub">Everything in short</string>
-    <string name="features_text">ضبط صفحه\n• کیفیت در حداکثر توان گوشی: وضوح صفحه، بالاترین نرخ فریم، H.265، H.264 یا AV1 و پشتیبانی از 10-bit HDR (HLG)\n• آزمون کوتاه گوشی برای سنجش توان واقعی انکودرها\n• چرخش، تا شدن و تغییر وضوح ضبط را قطع نمی‌کند\n• وضوح از 240p تا 4K و نسبت‌های 9:16، 16:9، 1:1، 4:3، 21:9 و اندازه دلخواه\n• حفاظت در برابر کرش (fMP4) و کاهش نرم بیت‌ریت هنگام داغ شدن\n\nصدا\n• صدای برنامه، میکروفون یا هر دو در یک یا دو تراک جدا، AAC-LC و HE-AAC تا 48 kHz و 320 kbit/s\n\nهنگام ضبط\n• نمایشگر زمان/FPS در جزیره، پنل شناور، دوربین روی صفحه، نقاشی، نشانه‌گذاری لحظه‌ها، لوگو و متن\n\nپس از ضبط\n• برش بدون افت کیفیت و دقیق، چسباندن ویدیو، ساخت GIF، جزئیات کامل فایل و اسکرین‌شات PNG/JPEG/WebP\n\nبرای همه\n• Android 8 تا 17، کاملاً رایگان، بدون تبلیغات و ردیابی، با 25 زبان داخلی</string>
+    <string name="features_text">ضبط صفحه\n• کیفیت در حداکثر توان گوشی: وضوح صفحه، بالاترین نرخ فریم، H.265، H.264 یا AV1\n• آزمون کوتاه گوشی برای سنجش توان واقعی انکودرها\n• چرخش، تا شدن و تغییر وضوح ضبط را قطع نمی‌کند\n• وضوح از 240p تا 4K و نسبت‌های 9:16، 16:9، 1:1، 4:3، 21:9 و اندازه دلخواه\n• حفاظت در برابر کرش (fMP4) و کاهش نرم بیت‌ریت هنگام داغ شدن\n\nصدا\n• صدای برنامه، میکروفون یا هر دو در یک یا دو تراک جدا، AAC-LC و HE-AAC تا 48 kHz و 320 kbit/s\n\nهنگام ضبط\n• نمایشگر زمان/FPS در جزیره، پنل شناور، دوربین روی صفحه، نقاشی، نشانه‌گذاری لحظه‌ها، لوگو و متن\n\nپس از ضبط\n• برش بدون افت کیفیت و دقیق، چسباندن ویدیو، ساخت GIF، جزئیات کامل فایل و اسکرین‌شات PNG/JPEG/WebP\n\nبرای همه\n• Android 8 تا 17، کاملاً رایگان، بدون تبلیغات و ردیابی، با 25 زبان داخلی</string>
     <string name="saving_title">Saving the video</string>
     <string name="inner_silent">۲۰ ثانیه است صدای برنامه نیامده: چیزی پخش نمی‌شود یا برنامه اجازه ضبط صدا نمی‌دهد. اندروید صدای برنامه‌های کلون و پروفایل کاری را نمی‌دهد</string>
     <string name="inner_volume">App sound volume</string>
@@ -888,6 +888,4 @@
     <string name="exit_freezer">Frozen in background by the system</string>
     <string name="exit_pkg_state">App state changed</string>
     <string name="exit_pkg_updated">App was updated</string>
-    <string name="hdr_10bit">HDR 10 بیتی (HLG)</string>
-    <string name="hdr_10bit_sub">ضبط رنگ گسترده BT.2020 با H.265/AV1 Main10 در Android 13+</string>
 </resources>

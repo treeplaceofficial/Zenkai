@@ -93,9 +93,8 @@ object Diagnostics {
                 continue
             }
             val kind = ctx.getString(if (best.hardware) R.string.d_hw else R.string.d_sw)
-            val hdr = if (best.tenBit) " · 10-bit" else ""
             val check = if (best.hardware) "\u00A0✓" else ""
-            out += "$label ($kind) — ${best.maxSupportedWidth}×${best.maxSupportedHeight}, ${best.maxFpsAtScreen}\u00A0FPS$hdr$check"
+            out += "$label ($kind) — ${best.maxSupportedWidth}×${best.maxSupportedHeight}, ${best.maxFpsAtScreen}\u00A0FPS$check"
         }
         // ZK-02: transparent container protection level based on actual active configuration.
         val activeCodecAv1 = !p.codecAuto && p.av1
@@ -121,8 +120,7 @@ object Diagnostics {
             for (c in found) {
                 val modes = c.bitrateModes.joinToString("/").ifEmpty { "—" }
                 out += "${c.codecName} · ${c.encoderName} · " + ctx.getString(if (c.hardware) R.string.d_hw else R.string.d_sw) +
-                    "\n   " + ctx.getString(R.string.d_enc_line, c.maxSupportedWidth, c.maxSupportedHeight, c.maxFpsAtScreen, mbps(c.declaredMaxBitrateBps), modes) +
-                    if (c.tenBit) " · 10 bit" else ""
+                    "\n   " + ctx.getString(R.string.d_enc_line, c.maxSupportedWidth, c.maxSupportedHeight, c.maxFpsAtScreen, mbps(c.declaredMaxBitrateBps), modes)
             }
         }
         return out

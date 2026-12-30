@@ -39,7 +39,6 @@ object DeviceCapabilitiesRepository {
         val declaredMaxBitrateBps: Int,
         val recommendedBitrateBps: Int,
         val bitrateModes: List<String>,
-        val tenBit: Boolean,
     )
 
     data class AudioSnapshot(
@@ -115,10 +114,6 @@ object DeviceCapabilitiesRepository {
                     if (ec?.isBitrateModeSupported(MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR) == true) add("CBR")
                     if (ec?.isBitrateModeSupported(MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CQ) == true) add("CQ")
                 }
-                val tenBit = (mime == MediaFormat.MIMETYPE_VIDEO_HEVC &&
-                    caps.profileLevels.any { it.profile == MediaCodecInfo.CodecProfileLevel.HEVCProfileMain10 }) ||
-                    (mime == MediaFormat.MIMETYPE_VIDEO_AV1 && Build.VERSION.SDK_INT >= 29 &&
-                        caps.profileLevels.any { it.profile == MediaCodecInfo.CodecProfileLevel.AV1ProfileMain10 })
                 val declaredMaxBr = vc.bitrateRange.upper
                 val recommendedBr = Geometry.autoBitrate(
                     bestW.coerceAtLeast(720),
@@ -138,7 +133,6 @@ object DeviceCapabilitiesRepository {
                     declaredMaxBitrateBps = declaredMaxBr,
                     recommendedBitrateBps = recommendedBr,
                     bitrateModes = modes,
-                    tenBit = tenBit,
                 )
             }
         }
