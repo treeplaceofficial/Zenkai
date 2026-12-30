@@ -15,6 +15,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -189,7 +192,10 @@ private const val LOOK = 11
 private fun own(change: (Prefs) -> Prefs) = save { change(it).copy(profile = 0) }
 
 @Composable
-fun SettingsScreen(onSubPageChange: (Boolean) -> Unit = {}) {
+fun SettingsScreen(
+    onSubPageChange: (Boolean) -> Unit = {},
+    wide: Boolean = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600,
+) {
     var page by rememberSaveable { mutableIntStateOf(MAIN) }
     val isRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     val overlayHost = com.zenkai.recorder.ui.LocalZenkaiOverlayHost.current
@@ -247,7 +253,6 @@ fun SettingsScreen(onSubPageChange: (Boolean) -> Unit = {}) {
             },
             label = "settingsPage",
         ) { pg ->
-            val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
             val navBottom = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
             val isSub = pg != MAIN
             val pageScroll = if (isSub) rememberScrollState() else mainScroll
@@ -318,8 +323,9 @@ fun SettingsScreen(onSubPageChange: (Boolean) -> Unit = {}) {
 @Composable
 private fun Main(go: (Int) -> Unit) {
     val ctx = LocalContext.current
+    val cfg = androidx.compose.ui.platform.LocalConfiguration.current
     val p = prefs()
-    val plan = remember(p) { plan(ctx, p) }
+    val plan = remember(p, cfg.orientation, cfg.screenWidthDp, cfg.screenHeightDp) { plan(ctx, p) }
     val off = stringResource(R.string.off)
     val sound = stringResource(listOf(R.string.audio_none, R.string.audio_mic, R.string.audio_inner, R.string.audio_both)[p.audio.coerceIn(0, 3)])
     val over = Overlay.possible(ctx)
@@ -349,8 +355,9 @@ private fun Main(go: (Int) -> Unit) {
 @Composable
 private fun Video() {
     val ctx = LocalContext.current
+    val cfg = androidx.compose.ui.platform.LocalConfiguration.current
     val p = prefs()
-    val plan = remember(p) { plan(ctx, p) }
+    val plan = remember(p, cfg.orientation, cfg.screenWidthDp, cfg.screenHeightDp) { plan(ctx, p) }
     var sizeEdit by remember { mutableStateOf(false) }
     var brEdit by remember { mutableStateOf(false) }
     Summary(plan, p)
@@ -382,7 +389,7 @@ private fun Video() {
             sub = ctx.getString(if (p.fit == 0) R.string.fit_crop_sub else R.string.fit_bars_sub)) { i -> save { it.copy(fit = i) } }
         if (p.aspect == Quality.CUSTOM) ItemRow(Icons.Outlined.AspectRatio, stringResource(R.string.custom_size), stringResource(R.string.custom_size_sub), value = "${p.customW}×${p.customH}", onClick = { sizeEdit = true })
         else {
-            val screen = remember { com.zenkai.recorder.ui.screenSize(ctx) }
+            val screen = remember(cfg.orientation, cfg.screenWidthDp, cfg.screenHeightDp) { com.zenkai.recorder.ui.screenSize(ctx) }
             // The screen first, then smaller sizes, and sizes above the screen last under their own caption.
             val res = remember(p, screen) {
                 val short = minOf(screen.w, screen.h)
@@ -636,7 +643,18 @@ private fun MicTestRow(p: Prefs, onNeedPerm: () -> Unit) {
         level?.silent == false -> MaterialTheme.colorScheme.primary
         else -> MaterialTheme.colorScheme.outline
     }
-    Column(Modifier.fillMaxWidth().background(rowColor()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(rowColor())
+            .animateContentSize(
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMediumLow,
+                ),
+            )
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Outlined.GraphicEq, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
             Spacer(Modifier.width(16.dp))

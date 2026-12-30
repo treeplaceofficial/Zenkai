@@ -27,9 +27,13 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.widthIn
@@ -423,11 +427,11 @@ private fun Root(
                                                                 }
                                                             },
                                                             onTrimTool = { navController.navigate(Routes.TRIM) { launchSingleTop = true } },
-                                                            fab = { RecordFab(onRecord = record) },
+                                                            fab = {},
                                                             wide = wide,
                                                         )
-                                                        1 -> ShotsScreen(onOpen = { openViewerRoute(it) })
-                                                        2 -> SettingsScreen(onSubPageChange = { vm.onSettingsSubChanged(it) })
+                                                        1 -> ShotsScreen(onOpen = { openViewerRoute(it) }, wide = wide)
+                                                        2 -> SettingsScreen(onSubPageChange = { vm.onSettingsSubChanged(it) }, wide = wide)
                                                         else -> SupportScreen(wide = wide)
                                                     }
                                                 }
@@ -456,6 +460,21 @@ private fun Root(
                                             ) { page ->
                                                 renderTabPage(page)
                                             }
+                                        }
+                                        // Independent smooth scale+fade FAB on Videos tab (never clips against NavigationRail).
+                                        val fabNavBottom = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                                        androidx.compose.animation.AnimatedVisibility(
+                                            visible = currentTab == 0 && !viewerOpen,
+                                            enter = fadeIn(tween(180, easing = ZenkaiMotion.EmphasizedDecelerate)) +
+                                                scaleIn(tween(200, easing = ZenkaiMotion.EmphasizedDecelerate), initialScale = 0.80f),
+                                            exit = fadeOut(tween(130, easing = ZenkaiMotion.EmphasizedAccelerate)) +
+                                                scaleOut(tween(140, easing = ZenkaiMotion.EmphasizedAccelerate), targetScale = 0.80f),
+                                            modifier = Modifier
+                                                .align(Alignment.BottomEnd)
+                                                .balancedCutoutHorizontalPadding()
+                                                .padding(end = if (wide) 20.dp else 16.dp, bottom = if (wide) 20.dp else fabNavBottom + 94.dp),
+                                        ) {
+                                            RecordFab(onRecord = record)
                                         }
                                         if (!wide && showDock) {
                                             FloatingGlassNavBar(

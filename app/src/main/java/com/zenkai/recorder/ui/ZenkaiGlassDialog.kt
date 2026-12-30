@@ -2,7 +2,10 @@ package com.zenkai.recorder.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -556,7 +559,7 @@ private fun HostedSheet(host: ZenkaiOverlayHostState, entry: SheetOverlayEntry) 
     ) {
         Box(
             modifier = Modifier
-                .onSizeChanged { sheetHeightPx = it.height }
+                .onSizeChanged { if (!exiting && it.height > 0) sheetHeightPx = it.height }
                 .graphicsLayer {
                     translationY = totalTranslationY
                     alpha = if (sheetHeightPx == 0) p else 1f
@@ -614,6 +617,12 @@ private fun ZenkaiSheetSurface(content: @Composable ColumnScope.() -> Unit) {
             .fillMaxWidth()
             .widthIn(max = ZenkaiDesignGrid.SheetMaxWidth)
             .heightIn(max = maxSheetHeight)
+            .animateContentSize(
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMediumLow,
+                ),
+            )
             .shadow(
                 elevation = if (light) 16.dp else 24.dp,
                 shape = ZenkaiDesignGrid.SheetShape,

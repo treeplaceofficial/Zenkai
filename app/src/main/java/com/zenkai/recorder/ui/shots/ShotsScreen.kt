@@ -68,7 +68,10 @@ private val ShotTileShape = RoundedCornerShape(12.dp)
 /** Screenshots in a grid of three, as in the original. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun ShotsScreen(onOpen: (Item) -> Unit) {
+fun ShotsScreen(
+    onOpen: (Item) -> Unit,
+    wide: Boolean = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600,
+) {
     val ctx = LocalContext.current
     val shots by Lib.shots.collectAsState()
     val loaded by Lib.loaded.collectAsState()
@@ -92,7 +95,6 @@ fun ShotsScreen(onOpen: (Item) -> Unit) {
                 if (s.recording) CaptureService.send(ctx, CaptureService.ACTION_SHOT) else if (!s.busy) ProjectionActivity.start(ctx, CaptureService.MODE_SHOT)
             }) { Icon(Icons.Outlined.AddAPhoto, stringResource(R.string.screenshot)) }
         }
-        val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
         val navBottom = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         LazyVerticalGrid(
             columns = GridCells.Adaptive(108.dp),
