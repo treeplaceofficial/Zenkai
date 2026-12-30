@@ -468,7 +468,21 @@ fun UpdateDialog(onDismiss: () -> Unit) {
                         Text(stringResource(if (needInstallPerm) R.string.allow else R.string.upd_install_btn), style = MaterialTheme.typography.labelLarge)
                     }
                 }
-                else -> {}
+                is UpdateState.Checking, is UpdateState.Verifying, is UpdateState.InstallRequested -> {
+                    val labelRes = when (s) {
+                        is UpdateState.Checking -> R.string.upd_checking
+                        is UpdateState.Verifying -> R.string.upd_verifying
+                        else -> R.string.upd_installing
+                    }
+                    Button(
+                        onClick = {},
+                        enabled = false,
+                        shape = btnShape,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                    ) {
+                        Text(stringResource(labelRes), style = MaterialTheme.typography.labelLarge)
+                    }
+                }
             }
         }
     }

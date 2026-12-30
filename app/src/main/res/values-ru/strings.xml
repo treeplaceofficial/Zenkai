@@ -313,7 +313,7 @@
     <string name="enc_hw">Аппаратный кодер %1$s</string>
     <string name="enc_sw">Программный кодер %1$s — может не успевать</string>
     <string name="bitrate_mode">Режим битрейта</string>
-    <string name="mode_vbr">Переменный (VBR) — лучше качество на размер</string>
+    <string name="mode_vbr">Переменный (VBR) — оптимальный баланс качества и веса</string>
     <string name="mode_cbr">Постоянный (CBR) — ровный поток</string>
     <string name="mode_cq">Постоянное качество (CQ)</string>
     <string name="mode_fallback">Кодер этого телефона так не умеет при этом размере — запишется в VBR</string>

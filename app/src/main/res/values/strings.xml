@@ -314,7 +314,7 @@
     <string name="enc_hw">Hardware encoder %1$s</string>
     <string name="enc_sw">Software encoder %1$s — may not keep up</string>
     <string name="bitrate_mode">Bitrate mode</string>
-    <string name="mode_vbr">Variable (VBR) — best quality for the size</string>
+    <string name="mode_vbr">Variable (VBR) — optimal balance of quality and file size</string>
     <string name="mode_cbr">Constant (CBR) — even stream</string>
     <string name="mode_cq">Constant quality (CQ)</string>
     <string name="mode_fallback">This phone’s encoder cannot do it at this size — VBR is used</string>

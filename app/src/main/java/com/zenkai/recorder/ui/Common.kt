@@ -5,6 +5,9 @@ import android.graphics.Bitmap
 import android.text.format.DateUtils
 import android.text.format.Formatter
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -166,7 +169,13 @@ fun Group(content: @Composable androidx.compose.foundation.layout.ColumnScope.()
                 .clip(GroupOuterShape)
                 .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
                 .padding(com.zenkai.recorder.ui.theme.ZenkaiTokens.Hairline)
-                .clip(GroupInnerShape),
+                .clip(GroupInnerShape)
+                .animateContentSize(
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioNoBouncy,
+                        stiffness = Spring.StiffnessMediumLow,
+                    ),
+                ),
             verticalArrangement = Arrangement.spacedBy(1.dp),
             content = content,
         )
@@ -350,50 +359,34 @@ fun ChoiceDialog(
                 val cut = o.indexOf(" — ")
                 val name = if (cut > 0) o.substring(0, cut) else o
                 val detail = if (cut > 0) o.substring(cut + 3) else null
-                val stackDetail = detail != null && (name.length > 18 || detail.length > 22)
                 Row(
-                    Modifier.fillMaxWidth().clip(com.zenkai.recorder.ui.theme.ZenkaiDesignGrid.ChoiceRowShape)
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(com.zenkai.recorder.ui.theme.ZenkaiDesignGrid.ChoiceRowShape)
                         .background(if (i == selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent)
                         .selectable(i == selected, enabled = on, role = Role.RadioButton) { onSelect(i) }
-                        .padding(vertical = 8.dp, horizontal = 6.dp),
-                    verticalAlignment = if (stackDetail || name.length > 26) Alignment.Top else Alignment.CenterVertically,
+                        .padding(vertical = 9.dp, horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     RadioButton(
                         selected = i == selected,
                         onClick = null,
                         enabled = on,
-                        modifier = Modifier.padding(top = if (stackDetail || name.length > 26) 2.dp else 0.dp).size(20.dp),
+                        modifier = Modifier.size(20.dp),
                     )
                     Spacer(Modifier.width(12.dp))
-                    if (stackDetail) {
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                name,
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
-                            )
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            name,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
+                        )
+                        if (detail != null) {
                             Spacer(Modifier.height(2.dp))
                             Text(
                                 detail,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (on) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.outline,
-                            )
-                        }
-                    } else {
-                        Text(
-                            name,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
-                            modifier = if (detail == null) Modifier.weight(1f) else Modifier,
-                        )
-                        if (detail != null) {
-                            Spacer(Modifier.width(10.dp))
-                            Text(
-                                detail,
-                                style = MaterialTheme.typography.bodyMedium,
-                                textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                                color = if (on) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.outline,
-                                modifier = Modifier.weight(1f),
                             )
                         }
                     }
