@@ -17,17 +17,17 @@ class RatesListTest {
 
     @Test fun screen60() {
         assertEquals(listOf(60, 50, 48, 30, 25, 24, 15), open(listOf(60f)))
-        assertEquals(listOf(72, 90, 96, 100, 120, 144, 160, 165, 180, 240), beyond(listOf(60f)))
+        assertEquals(listOf(72, 90, 96, 100, 120, 144, 165, 240), beyond(listOf(60f)))
     }
     @Test fun screen60And75() = assertEquals(listOf(75, 72, 60, 50), open(listOf(60f, 75f)).take(4))
     @Test fun screen90() = assertEquals(listOf(90, 72, 60), open(listOf(60f, 90f)).take(3))
     @Test fun screen120() {
         assertEquals(listOf(120, 100, 96, 90), open(listOf(60f, 90f, 120.00001f)).take(4))
-        assertEquals(listOf(144, 160, 165, 180, 240), beyond(listOf(60f, 120f)))
+        assertEquals(listOf(144, 165, 240), beyond(listOf(60f, 120f)))
     }
     @Test fun screen120And125() = assertEquals(listOf(125, 120, 100), open(listOf(120f, 125f)).take(3))
     @Test fun screen144() = assertEquals(listOf(144, 120), open(listOf(60f, 144f)).take(2))
-    @Test fun screen165() = assertEquals(listOf(165, 160, 144), open(listOf(60f, 165f)).take(3))
+    @Test fun screen165() = assertEquals(listOf(165, 144, 120), open(listOf(60f, 165f)).take(3))
     @Test fun screen240() { assertEquals(240, open(listOf(240f)).first()); assertTrue(beyond(listOf(240f)).isEmpty()) }
     @Test fun aRateNobodyPlannedForGetsItsOwnLine() = assertTrue(123 in open(listOf(60f, 123.2f, 144f)))
     @Test fun aFasterMeasurementIsTheCeiling() {
@@ -40,7 +40,7 @@ class RatesListTest {
         val l = Rates.list(listOf(120f), 0, 60)
         assertEquals(60, l.first().fps)
         assertEquals(setOf(72, 90, 96, 100, 120), l.filter { it.why == Rates.Why.ENCODER }.map { it.fps }.toSet())
-        assertEquals(setOf(144, 160, 165, 180, 240), l.filter { it.why == Rates.Why.SCREEN }.map { it.fps }.toSet())
+        assertEquals(setOf(144, 165, 240), l.filter { it.why == Rates.Why.SCREEN }.map { it.fps }.toSet())
     }
 }
 

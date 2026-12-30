@@ -91,18 +91,53 @@ object UpdateManager {
         is UpdateState.InstallRequested -> false
     }
 
-    /** Lightweight cached check triggered when the user opens the Support tab (never in background). */
+    private const val DOWNLOAD_NOTIF_ID = 4249
+    private const val MIN_FREE_SPACE_MARGIN_BYTES = 32L * 1024 * 1024 // 32 MiB
+
+    @Volatile
+    var source: UpdateSource = GitHubUpdateSource
+
+    /** Hydrates local cache only (strictly zero network requests without explicit user tap). */
     fun checkOnSupportOpen(ctx: Context) {
         hydrateCacheIfNeeded(ctx)
-        if (shouldAutoCheck(_state.value, lastCheckedAtMs, System.currentTimeMillis())) {
-            check(ctx)
-        }
     }
 
     /** Cleans up any leftover `.part` downloads from a previous interrupted session. */
     fun cleanStalePartials(ctx: Context) {
         runCatching {
             updateDir(ctx).listFiles()?.filter { it.name.endsWith(".part") }?.forEach { it.delete() }
+        }
+    }
+
+    private fun showDownloadNotification(ctx: Context, tagName: String, downloaded: Long, total: Long) {
+        runCatching {
+            val nm = ctx.getSystemService(android.app.NotificationManager::class.java) ?: return
+            val cancelIntent = Intent(ctx, UpdateCancelReceiver::class.java).setAction(UpdateCancelReceiver.ACTION_CANCEL_UPDATE)
+            val cancelPending = android.app.PendingIntent.getBroadcast(
+                ctx,
+                4249,
+                cancelIntent,
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE,
+            )
+            val builder = androidx.core.app.NotificationCompat.Builder(ctx, App.CH_TOOL)
+                .setSmallIcon(R.drawable.ic_stat_rec)
+                .setContentTitle(ctx.getString(R.string.upd_downloading, tagName))
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .addAction(0, ctx.getString(R.string.cancel), cancelPending)
+            if (total > 0L) {
+                val pct = ((downloaded * 100L) / total).toInt().coerceIn(0, 100)
+                builder.setProgress(100, pct, false)
+            } else {
+                builder.setProgress(0, 0, true)
+            }
+            nm.notify(DOWNLOAD_NOTIF_ID, builder.build())
+        }
+    }
+
+    private fun dismissDownloadNotification(ctx: Context) {
+        runCatching {
+            ctx.getSystemService(android.app.NotificationManager::class.java)?.cancel(DOWNLOAD_NOTIF_ID)
         }
     }
 
@@ -120,7 +155,7 @@ object UpdateManager {
         }
     }
 
-    /** Checks GitHub Releases for a newer stable release. */
+    /** Explicitly user-initiated check against official GitHub Releases. */
     fun check(ctx: Context) {
         if (!busy.compareAndSet(false, true)) return
         val appCtx = ctx.applicationContext
@@ -130,7 +165,7 @@ object UpdateManager {
             try {
                 cleanStalePartials(appCtx)
                 val ua = "Zenkai/${BuildConfig.VERSION_NAME} (Android ${Build.VERSION.RELEASE})"
-                val rel = UpdateClient.fetchLatestRelease(ua)
+                val rel = source.fetchLatestRelease(ua)
                 val installedCode = ApkVerifier.installedVersionCode(appCtx)
                 if (rel == null) {
                     val now = System.currentTimeMillis()
@@ -181,7 +216,7 @@ object UpdateManager {
         }
     }
 
-    /** Manually downloads and cryptographically verifies the selected release APK. */
+    /** Manually downloads and cryptographically verifies the selected release APK with cancellable notification. */
     fun download(ctx: Context, release: ReleaseInfo) {
         if (!busy.compareAndSet(false, true)) return
         val appCtx = ctx.applicationContext
@@ -190,22 +225,33 @@ object UpdateManager {
         activeJob = App.app.scope.launch(Dispatchers.IO) {
             val target = apkFile(appCtx)
             try {
+                val free = appCtx.cacheDir.usableSpace
+                val need = (release.assetSize.coerceAtLeast(0L)) + MIN_FREE_SPACE_MARGIN_BYTES
+                if (free > 0L && free < need) {
+                    throw java.io.IOException("insufficient storage space")
+                }
+                showDownloadNotification(appCtx, release.tagName, 0L, release.assetSize)
                 val ua = "Zenkai/${BuildConfig.VERSION_NAME} (Android ${Build.VERSION.RELEASE})"
-                UpdateClient.downloadApk(
+                source.downloadApk(
                     release = release,
                     destFile = target,
                     userAgent = ua,
                     cancelled = { cancelFlag.get() },
-                    onProgress = { got, total -> _state.value = UpdateState.Downloading(release, got, total) },
+                    onProgress = { got, total ->
+                        _state.value = UpdateState.Downloading(release, got, total)
+                        showDownloadNotification(appCtx, release.tagName, got, total)
+                    },
                 )
                 _state.value = UpdateState.Verifying(release)
                 val verified = ApkVerifier.verify(appCtx, target, release)
                 _state.value = UpdateState.ReadyToInstall(release, verified)
             } catch (_: UpdateClient.Cancelled) {
                 target.delete()
+                cleanStalePartials(appCtx)
                 _state.value = UpdateState.UpdateAvailable(release, versionConfirmed = release.advertisedVersionCode != null)
             } catch (e: ApkVerifier.VerificationException) {
                 target.delete()
+                cleanStalePartials(appCtx)
                 val res = when (e.reason) {
                     ApkVerifier.Reason.DIGEST_MISMATCH -> R.string.upd_err_digest
                     ApkVerifier.Reason.SIGNATURE_MISMATCH, ApkVerifier.Reason.UNVERIFIABLE_SIGNATURE -> R.string.upd_err_signature
@@ -217,24 +263,31 @@ object UpdateManager {
                 _state.value = UpdateState.Error(res, release = release)
             } catch (_: UpdateClient.TooLarge) {
                 target.delete()
+                cleanStalePartials(appCtx)
                 _state.value = UpdateState.Error(R.string.upd_err_too_large, release = release)
             } catch (_: UpdateClient.UntrustedUrl) {
                 target.delete()
+                cleanStalePartials(appCtx)
                 _state.value = UpdateState.Error(R.string.upd_err_untrusted, release = release)
             } catch (_: Throwable) {
                 target.delete()
+                cleanStalePartials(appCtx)
                 _state.value = UpdateState.Error(R.string.upd_err_download, release = release)
             } finally {
+                dismissDownloadNotification(appCtx)
                 busy.set(false)
             }
         }
     }
 
-    /** Idempotently cancels an active download and cleans up temporary `.part` files. */
+    /** Idempotently cancels an active download, dismisses the notification, and removes temporary `.part` files. */
     fun cancel(ctx: Context) {
+        val appCtx = ctx.applicationContext
         cancelFlag.set(true)
         activeJob?.cancel()
-        cleanStalePartials(ctx.applicationContext)
+        dismissDownloadNotification(appCtx)
+        cleanStalePartials(appCtx)
+        runCatching { apkFile(appCtx).delete() }
     }
 
     /** Returns true when Android allows this app to launch the system package installer. */

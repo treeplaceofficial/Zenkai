@@ -195,6 +195,10 @@
             android:name=".rec.DoneReceiver"
             android:exported="false" />
 
+        <receiver
+            android:name=".update.UpdateCancelReceiver"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

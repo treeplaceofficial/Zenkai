@@ -7,6 +7,7 @@
 keystore.properties
 signing.properties
 local.properties
+.env*
 
 # Build output and caches
 .gradle/

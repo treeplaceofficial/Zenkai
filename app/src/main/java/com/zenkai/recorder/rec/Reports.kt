@@ -180,7 +180,7 @@ object Reports {
         )
     }
 
-    fun device(ctx: Context): String = Phone.line + " (" + Phone.sure(ctx) + ")"
+    fun device(ctx: Context): String = Phone.line
 
     /** The recording at [uri] was cut off with the app's process; [why] is Android's reason. */
     fun cut(ctx: Context, uri: Uri, why: Int) {
@@ -188,10 +188,34 @@ object Reports {
         if (f.exists()) runCatching { f.appendText(Journal.line(Journal.Event(Journal.parse(f.readText()).events.lastOrNull()?.ms ?: 0, "killed", listOf(why.toString())))) }
     }
 
-    /** Android's names for why a process ended (ApplicationExitInfo). */
-    private val EXIT = listOf("unknown", "exit self", "signaled", "low memory", "crash", "native crash", "not responding", "initialization failure", "permission change", "excessive resource usage", "user requested", "user stopped", "dependency died", "other", "freezer", "package state change", "package updated")
+    /**
+     * Pure API-aware mapper from Android ApplicationExitInfo reason code to localized string resource.
+     * Never exposes raw English labels like "other (13)" or "package updated (16)".
+     */
+    internal fun exitReasonRes(why: Int, sdkInt: Int = Build.VERSION.SDK_INT): Int {
+        if (sdkInt < 30 || why < 0) return R.string.exit_unknown
+        return when (why) {
+            1 -> R.string.exit_self
+            2 -> R.string.exit_signaled
+            3 -> R.string.exit_low_memory
+            4 -> R.string.exit_crash
+            5 -> R.string.exit_native_crash
+            6 -> R.string.exit_anr
+            7 -> R.string.exit_init_fail
+            8 -> R.string.exit_perm_change
+            9 -> R.string.exit_excessive_res
+            10 -> R.string.exit_user_requested
+            11 -> R.string.exit_user_stopped
+            12 -> R.string.exit_dep_died
+            13 -> R.string.exit_other
+            14 -> if (sdkInt >= 33) R.string.exit_freezer else R.string.exit_unknown
+            15 -> if (sdkInt >= 34) R.string.exit_pkg_state else R.string.exit_unknown
+            16 -> if (sdkInt >= 34) R.string.exit_pkg_updated else R.string.exit_unknown
+            else -> R.string.exit_unknown
+        }
+    }
 
-    fun exit(ctx: Context, why: Int): String = if (why < 0) ctx.getString(R.string.exit_unknown) else EXIT.getOrElse(why) { "?" } + " ($why)"
+    fun exit(ctx: Context, why: Int): String = ctx.getString(exitReasonRes(why))
 
     /**
      * Everything a developer needs from a phone they have never seen. Without the names of files, apps and people:

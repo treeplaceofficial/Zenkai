@@ -141,6 +141,7 @@ data class Prefs(
     val favs: Set<String> = emptySet(),      // favourite recordings, by file name
     val recovered: Set<String> = emptySet(), // recordings saved after a crash, by file name
     val tipApp: Boolean = false,      // the «one app keeps the panel out of the video» tip was shown
+    val uiRotation: Int = UI_ROTATION_SYSTEM, // 0 free 360° (FULL_SENSOR), 1 system (FULL_USER), 2 portrait only
 ) {
     val hasAudio get() = audio != AUDIO_NONE
     val needsMic get() = audio == AUDIO_MIC || audio == AUDIO_BOTH
@@ -151,6 +152,10 @@ data class Prefs(
         const val AUDIO_MIC = 1
         const val AUDIO_INNER = 2
         const val AUDIO_BOTH = 3
+
+        const val UI_ROTATION_FREE = 0
+        const val UI_ROTATION_SYSTEM = 1
+        const val UI_ROTATION_PORTRAIT = 2
     }
 }
 
@@ -264,6 +269,7 @@ class Settings(private val context: Context, scope: CoroutineScope) {
         val favs = stringSetPreferencesKey("favs")
         val recovered = stringSetPreferencesKey("recovered")
         val tipApp = booleanPreferencesKey("tip_app")
+        val uiRotation = intPreferencesKey("ui_rotation")
     }
 
     private fun read(p: Preferences): Prefs {
@@ -356,6 +362,7 @@ class Settings(private val context: Context, scope: CoroutineScope) {
             bubbleXL = p[K.bubbleXL] ?: d.bubbleXL, bubbleYL = p[K.bubbleYL] ?: d.bubbleYL,
             libSort = p[K.libSort] ?: d.libSort, favs = p[K.favs] ?: d.favs, recovered = p[K.recovered] ?: d.recovered,
             tipApp = p[K.tipApp] ?: d.tipApp,
+            uiRotation = p[K.uiRotation] ?: d.uiRotation,
         )
     }
 
@@ -407,6 +414,7 @@ class Settings(private val context: Context, scope: CoroutineScope) {
             p[K.bubbleShow] = n.bubbleShow
             p[K.heatSave] = n.heatSave; p[K.micDevice] = n.micDevice; p[K.bubbleXL] = n.bubbleXL; p[K.bubbleYL] = n.bubbleYL
             p[K.libSort] = n.libSort; p[K.favs] = n.favs; p[K.recovered] = n.recovered; p[K.tipApp] = n.tipApp
+            p[K.uiRotation] = n.uiRotation
         }
     }
 

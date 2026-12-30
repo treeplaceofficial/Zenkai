@@ -129,5 +129,5 @@ fun ShotsScreen(onOpen: (Item) -> Unit) {
             }
         }
     }
-    asking?.let { list -> DeleteDialog(list.size, { asking = null }) { delete(list) } }
+    asking?.let { list -> DeleteDialog(list.size, isVideo = false, onDismiss = { asking = null }) { delete(list) } }
 }

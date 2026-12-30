@@ -6,7 +6,7 @@ set -euo pipefail
 fail=0
 
 # 1. Files that must never be tracked.
-bad_files="$(git ls-files | grep -Ei '(\.jks|\.keystore|\.p12|\.pfx|\.pem|\.key|keystore\.properties|local\.properties|google-services\.json)$' || true)"
+bad_files="$(git ls-files | grep -Ei '(\.jks|\.keystore|\.p12|\.pfx|\.pem|\.key|keystore\.properties|local\.properties|google-services\.json|(^|/)\.env(\.|$))' || true)"
 if [[ -n "$bad_files" ]]; then
   echo "ERROR: secret-like files are tracked by git:" >&2
   echo "$bad_files" | sed 's/^/  - /' >&2
