@@ -888,4 +888,6 @@
     <string name="exit_freezer">Frozen in background by the system</string>
     <string name="exit_pkg_state">App state changed</string>
     <string name="exit_pkg_updated">App was updated</string>
+    <string name="hdr_10bit">HDR 10 بیتی (HLG)</string>
+    <string name="hdr_10bit_sub">ضبط رنگ گسترده BT.2020 با H.265/AV1 Main10 در Android 13+</string>
 </resources>

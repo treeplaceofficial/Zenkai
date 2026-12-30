@@ -214,6 +214,7 @@ allowed_exported = {
 }
 if mode == "debug":
     allowed_exported.add("androidx.compose.ui.tooling.PreviewActivity")
+    allowed_exported.add("androidx.activity.ComponentActivity")
 
 must_not_export = {
     "com.zenkai.recorder.rec.ProjectionActivity",

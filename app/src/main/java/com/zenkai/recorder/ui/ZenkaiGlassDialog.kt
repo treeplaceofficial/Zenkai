@@ -658,7 +658,7 @@ private fun ZenkaiSheetSurface(content: @Composable ColumnScope.() -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ZenkaiGlassDialogCard(
+internal fun ZenkaiGlassDialogCard(
     title: (@Composable () -> Unit)?,
     scrollable: Boolean,
     maxWidth: Dp,

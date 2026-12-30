@@ -4,9 +4,9 @@
 
 ## Версионирование и теги
 
-- **Формат версии:** SemVer `MAJOR.MINOR.PATCH` (например, `1.5.1`).
-- **Стабильные теги:** `vMAJOR.MINOR.PATCH` (например, `v1.5.1`) → создаёт черновик стабильного релиза.
-- **Предварительные теги:** `vMAJOR.MINOR.PATCH-beta.N` / `vMAJOR.MINOR.PATCH-rc.N` (например, `v1.5.1-rc.1`) → автоматически помечается флагом `--prerelease` и создаётся как черновик предварительного релиза.
+- **Формат версии:** SemVer `MAJOR.MINOR.PATCH` (например, `1.6.0`).
+- **Стабильные теги:** `vMAJOR.MINOR.PATCH` (например, `v1.6.0`) → создаёт черновик стабильного релиза.
+- **Предварительные теги:** `vMAJOR.MINOR.PATCH-beta.N` / `vMAJOR.MINOR.PATCH-rc.N` (например, `v1.6.0-rc.1`) → автоматически помечается флагом `--prerelease` и создаётся как черновик предварительного релиза.
 - **`versionCode`:** строго монотонно возрастает на каждом релизе (`release.yml` блокирует сборку, если новый `versionCode` не больше предыдущего тега).
 - **Совпадение тега и `versionName`:** тег `v<X>` обязан точно совпадать с `versionName = "<X>"` в [`app/build.gradle.kts`](../app/build.gradle.kts).
 
@@ -20,8 +20,8 @@
 3. Создайте аннотированный Git-тег на коммите `main` и отправьте его:
    ```bash
    git checkout main && git pull origin main
-   git tag -a v1.5.1 -m "Zenkai 1.5.1"
-   git push origin v1.5.1
+   git tag -a v1.6.0 -m "Zenkai 1.6.0"
+   git push origin v1.6.0
    ```
 4. Workflow `.github/workflows/release.yml` автоматически:
    - проверит наличие секретов подписи и отсутствие утечек (`check_secrets.sh`, `verify_repo.py`);

@@ -1,0 +1,40 @@
+# Zenkai ART Baseline Profile (Human-Readable Profile Format)
+# Compiled by AGP into assets/dexopt/baseline.prof & installed via androidx.profileinstaller.
+# Covers cold start, 120 Hz Compose navigation/motion, gallery/video player, and recording engine hot paths.
+
+# App & cold-start shell
+HSPLcom/zenkai/recorder/App;->**(**)**
+HSPLcom/zenkai/recorder/ui/MainActivity;->**(**)**
+HSPLcom/zenkai/recorder/ui/MainUiViewModel;->**(**)**
+HSPLcom/zenkai/recorder/core/Settings;->**(**)**
+HSPLcom/zenkai/recorder/core/Prefs;->**(**)**
+HSPLcom/zenkai/recorder/core/LocaleHelper;->**(**)**
+
+# Core UI, Theme, Motion & Overlays (120 Hz hot path)
+HSPLcom/zenkai/recorder/ui/CommonKt;->**(**)**
+HSPLcom/zenkai/recorder/ui/FloatingGlassNavBarKt;->**(**)**
+HSPLcom/zenkai/recorder/ui/ZenkaiGlassDialogKt;->**(**)**
+HSPLcom/zenkai/recorder/ui/ZenkaiMotion;->**(**)**
+HSPLcom/zenkai/recorder/ui/theme/**;->**(**)**
+
+# Main tabs, gallery, video player & trim screens
+HSPLcom/zenkai/recorder/ui/videos/**;->**(**)**
+HSPLcom/zenkai/recorder/ui/shots/**;->**(**)**
+HSPLcom/zenkai/recorder/ui/settings/**;->**(**)**
+HSPLcom/zenkai/recorder/ui/support/**;->**(**)**
+HSPLcom/zenkai/recorder/ui/player/**;->**(**)**
+HSPLcom/zenkai/recorder/ui/library/**;->**(**)**
+HSPLcom/zenkai/recorder/ui/trim/**;->**(**)**
+
+# Media, thumbnails & recording hot paths
+HSPLcom/zenkai/recorder/media/Storage;->**(**)**
+HSPLcom/zenkai/recorder/media/Thumbs;->**(**)**
+HSPLcom/zenkai/recorder/media/VfrFrameStepper;->**(**)**
+HSPLcom/zenkai/recorder/rec/Rec;->**(**)**
+HSPLcom/zenkai/recorder/rec/CaptureService;->**(**)**
+HSPLcom/zenkai/recorder/rec/engine/CodecEngine;->**(**)**
+HSPLcom/zenkai/recorder/rec/engine/Compositor;->**(**)**
+HSPLcom/zenkai/recorder/rec/engine/DeviceCapabilitiesRepository;->**(**)**
+HSPLcom/zenkai/recorder/rec/engine/Heat;->**(**)**
+HSPLcom/zenkai/recorder/rec/engine/SampleQueue;->**(**)**
+HSPLcom/zenkai/recorder/rec/engine/PtsTrack;->**(**)**

@@ -24,6 +24,8 @@ object Ladder {
         val modes: Set<Int>
         /** The better profile, when the encoder lists it; 0 when not. */
         val profile: Int
+        /** Optional 10-bit HDR profile (HEVC Main10 / AV1 Main10); 0 when not supported. */
+        val hdrProfile: Int get() = 0
         fun size(w: Int, h: Int): Boolean
         /** The highest rate at this size. */
         fun topRate(w: Int, h: Int): Int
@@ -32,7 +34,16 @@ object Ladder {
     }
 
     /** [bitrate] 0 is the optimal amount for the size, -1 the most the encoder takes. [mode] 0 VBR, 1 CBR, 2 CQ. */
-    data class Want(val mime: String, val w: Int, val h: Int, val fps: Int, val bitrate: Int, val mode: Int, val keySec: Int)
+    data class Want(
+        val mime: String,
+        val w: Int,
+        val h: Int,
+        val fps: Int,
+        val bitrate: Int,
+        val mode: Int,
+        val keySec: Int,
+        val hdr: Boolean = false,
+    )
 
     private fun even(v: Int) = maxOf(2, v and 1.inv())
 
@@ -61,7 +72,9 @@ object Ladder {
             else -> Geometry.autoBitrate(w, h, fps, c.mime != AVC)
         }).coerceIn(c.bitrates.first, c.bitrates.last)
         val mode = (when (q.mode) { 1 -> CBR; 2 -> CQ; else -> VBR }).let { if (it in c.modes) it else VBR }
-        return Pick(c.name, c.mime, w, h, fps, br, mode, c.profile, q.keySec.coerceIn(1, 10))
+        val useHdr = q.hdr && c.hdrProfile != 0
+        val prof = if (useHdr) c.hdrProfile else c.profile
+        return Pick(c.name, c.mime, w, h, fps, br, mode, prof, q.keySec.coerceIn(1, 10), hdr = useHdr)
     }
 
     fun rungs(q: Want, coders: List<Coder>): List<Pick> {

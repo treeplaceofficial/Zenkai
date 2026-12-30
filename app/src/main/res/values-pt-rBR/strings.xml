@@ -887,4 +887,6 @@
     <string name="exit_freezer">Frozen in background by the system</string>
     <string name="exit_pkg_state">App state changed</string>
     <string name="exit_pkg_updated">App was updated</string>
+    <string name="hdr_10bit">HDR 10 bits (HLG)</string>
+    <string name="hdr_10bit_sub">Grave cores amplas BT.2020 com H.265/AV1 Main10 no Android 13+</string>
 </resources>
