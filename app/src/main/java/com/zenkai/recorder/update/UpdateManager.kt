@@ -143,8 +143,8 @@ object UpdateManager {
             )
             val n = androidx.core.app.NotificationCompat.Builder(ctx, App.CH_TOOL)
                 .setSmallIcon(R.drawable.ic_stat_rec)
-                .setContentTitle(ctx.getString(R.string.upd_available_title, release.tagName))
-                .setContentText(ctx.getString(R.string.upd_subtitle))
+                .setContentTitle(ctx.getString(R.string.upd_available, release.tagName))
+                .setContentText(ctx.getString(R.string.upd_download_btn))
                 .setAutoCancel(true)
                 .setContentIntent(pi)
                 .build()
@@ -279,29 +279,29 @@ object UpdateManager {
     ): UpdateManifest.Payload {
         val payload = try {
             UpdateManifest.parse(manifestJson)
-        } catch (t: Throwable) {
-            throw ApkVerifier.VerificationException(ApkVerifier.Reason.SIGNATURE_MISMATCH, "Invalid signed manifest JSON: ${t.message}")
+        } catch (_: Throwable) {
+            throw ApkVerifier.VerificationException(ApkVerifier.Reason.SIGNATURE_MISMATCH)
         }
         if (!UpdateManifest.verifySignature(payload, trustedKeys)) {
-            throw ApkVerifier.VerificationException(ApkVerifier.Reason.SIGNATURE_MISMATCH, "Signed manifest ECDSA P-256 signature rejected")
+            throw ApkVerifier.VerificationException(ApkVerifier.Reason.SIGNATURE_MISMATCH)
         }
         if (payload.applicationId != apk.packageName) {
-            throw ApkVerifier.VerificationException(ApkVerifier.Reason.WRONG_PACKAGE, "Manifest applicationId mismatch")
+            throw ApkVerifier.VerificationException(ApkVerifier.Reason.WRONG_PACKAGE)
         }
         if (payload.versionCode != apk.versionCode) {
-            throw ApkVerifier.VerificationException(ApkVerifier.Reason.SIGNATURE_MISMATCH, "Manifest versionCode mismatch")
+            throw ApkVerifier.VerificationException(ApkVerifier.Reason.SIGNATURE_MISMATCH)
         }
         if (payload.apkName != release.assetName) {
-            throw ApkVerifier.VerificationException(ApkVerifier.Reason.SIGNATURE_MISMATCH, "Manifest apkName mismatch")
+            throw ApkVerifier.VerificationException(ApkVerifier.Reason.SIGNATURE_MISMATCH)
         }
         if (payload.apkSize != apk.file.length()) {
-            throw ApkVerifier.VerificationException(ApkVerifier.Reason.DIGEST_MISMATCH, "Manifest apkSize mismatch")
+            throw ApkVerifier.VerificationException(ApkVerifier.Reason.DIGEST_MISMATCH)
         }
         if (!payload.apkSha256.equals(apk.computedSha256, ignoreCase = true)) {
-            throw ApkVerifier.VerificationException(ApkVerifier.Reason.DIGEST_MISMATCH, "Manifest apkSha256 mismatch")
+            throw ApkVerifier.VerificationException(ApkVerifier.Reason.DIGEST_MISMATCH)
         }
         if (!payload.apkCertSha256.equals(UpdateSecurity.OFFICIAL_RELEASE_CERT_SHA256, ignoreCase = true)) {
-            throw ApkVerifier.VerificationException(ApkVerifier.Reason.SIGNATURE_MISMATCH, "Manifest apkCertSha256 mismatch")
+            throw ApkVerifier.VerificationException(ApkVerifier.Reason.SIGNATURE_MISMATCH)
         }
         return payload
     }
@@ -316,10 +316,7 @@ object UpdateManager {
             val target = apkFile(appCtx)
             try {
                 val manifestUrl = release.manifestUrl
-                    ?: throw ApkVerifier.VerificationException(
-                        ApkVerifier.Reason.SIGNATURE_MISMATCH,
-                        "Release is missing signed ECDSA manifest asset",
-                    )
+                    ?: throw ApkVerifier.VerificationException(ApkVerifier.Reason.SIGNATURE_MISMATCH)
                 val free = appCtx.cacheDir.usableSpace
                 val need = (release.assetSize.coerceAtLeast(0L)) + MIN_FREE_SPACE_MARGIN_BYTES
                 if (free > 0L && free < need) {

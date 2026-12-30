@@ -17,6 +17,7 @@ object UpdateSecurity {
     const val RELEASES_PAGE_URL = "https://github.com/$REPO_OWNER/$REPO_NAME/releases"
     const val MAX_APK_BYTES = 64L * 1024 * 1024 // 64 MiB upper bound
     const val MAX_REDIRECTS = 5
+    const val OFFICIAL_RELEASE_CERT_SHA256 = "09516d4e1c6202cad61c0cece479a6694017b68e142246b103556185b2631f40"
 
     private val ALLOWED_HOSTS = setOf(
         "api.github.com",

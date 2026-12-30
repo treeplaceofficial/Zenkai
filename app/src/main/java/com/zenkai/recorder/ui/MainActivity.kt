@@ -294,10 +294,10 @@ private fun Root(
     val record: () -> Unit = { if (phone.found.entry.hard && !p.tipXiaomi) { xiaomiTip = true } else go() }
 
     LaunchedEffect(Unit) {
-        UpdateManager.checkAutoIfNeeded(ctx)
+        com.zenkai.recorder.update.UpdateManager.checkAutoIfNeeded(ctx)
     }
 
-    val updateState by UpdateManager.state.collectAsState()
+    val updateState by com.zenkai.recorder.update.UpdateManager.state.collectAsState()
     val hasUpdateBadge = updateState is com.zenkai.recorder.update.UpdateState.UpdateAvailable ||
         updateState is com.zenkai.recorder.update.UpdateState.ReadyToInstall
     val badgedTabs = remember(hasUpdateBadge) { if (hasUpdateBadge) setOf(3) else emptySet() }
