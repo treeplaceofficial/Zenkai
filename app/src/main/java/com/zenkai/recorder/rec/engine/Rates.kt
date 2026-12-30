@@ -6,7 +6,7 @@ import kotlin.math.roundToLong
 /** Which frame rates make sense on a screen. Free of Android, so it is tested on made-up screens. */
 object Rates {
     /** The usual rates of video; the screen's own ones are added in their place. */
-    val USUAL = listOf(15, 24, 25, 30, 48, 50, 60, 72, 90, 96, 100, 120, 144, 160, 165, 180, 240)
+    val USUAL = listOf(15, 24, 25, 30, 48, 50, 60, 72, 90, 96, 100, 120, 144, 165, 240)
 
     enum class Why { OK, ENCODER, SCREEN }
     data class Row(val fps: Int, val why: Why)

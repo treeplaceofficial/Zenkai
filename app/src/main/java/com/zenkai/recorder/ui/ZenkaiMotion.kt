@@ -1,5 +1,8 @@
 package com.zenkai.recorder.ui
 
+import android.graphics.RenderEffect
+import android.graphics.Shader
+import android.os.Build
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.CubicBezierEasing
@@ -14,7 +17,12 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -34,20 +42,24 @@ object ZenkaiMotion {
     const val PARALLAX_FACTOR = 0.24f
     const val PAGE_SCRIM_ALPHA = 0.18f
 
-    const val DIALOG_FADE_IN_MS = 150
-    const val DIALOG_SCALE_OUT_MS = 120
-    const val DIALOG_FADE_OUT_MS = 110
-    const val DIALOG_SCRIM_ALPHA = 0.62f
+    const val DIALOG_ENTER_MS = 250
+    const val DIALOG_EXIT_MS = 180
+    const val DIALOG_INITIAL_SCALE = 0.93f
+    const val DIALOG_EXIT_SCALE = 0.95f
+
+    const val SHEET_ENTER_MS = 270
+    const val SHEET_EXIT_MS = 195
+
+    const val VIEWER_ENTER_MS = 220
+    const val VIEWER_EXIT_MS = 170
+    const val VIEWER_INITIAL_SCALE = 0.94f
+
+    const val DIALOG_SCRIM_ALPHA = 0.60f
     val MODAL_BLUR_RADIUS: Dp = 14.dp
 
     val TabSpring: SpringSpec<Float> = spring(
         dampingRatio = 0.85f,
         stiffness = 420f,
-    )
-
-    val DialogEnterSpring: SpringSpec<Float> = spring(
-        dampingRatio = 0.82f,
-        stiffness = 480f,
     )
 
     val MicroSpring: SpringSpec<Float> = spring(
@@ -60,17 +72,17 @@ object ZenkaiMotion {
 
     fun dialogEnter(): EnterTransition =
         scaleIn(
-            initialScale = 0.92f,
+            initialScale = DIALOG_INITIAL_SCALE,
             transformOrigin = TransformOrigin.Center,
-            animationSpec = DialogEnterSpring,
-        ) + fadeIn(tween(DIALOG_FADE_IN_MS, easing = StandardEasing))
+            animationSpec = tween(DIALOG_ENTER_MS, easing = EmphasizedDecelerate),
+        ) + fadeIn(tween(DIALOG_ENTER_MS, easing = EmphasizedDecelerate))
 
     fun dialogExit(): ExitTransition =
         scaleOut(
-            targetScale = 0.95f,
+            targetScale = DIALOG_EXIT_SCALE,
             transformOrigin = TransformOrigin.Center,
-            animationSpec = tween(DIALOG_SCALE_OUT_MS, easing = EmphasizedAccelerate),
-        ) + fadeOut(tween(DIALOG_FADE_OUT_MS))
+            animationSpec = tween(DIALOG_EXIT_MS, easing = EmphasizedAccelerate),
+        ) + fadeOut(tween(DIALOG_EXIT_MS, easing = EmphasizedAccelerate))
 
     /** Opaque horizontal slide-in for nested screens; mirrors automatically in RTL. */
     fun nestedEnter(isRtl: Boolean): EnterTransition =
@@ -97,4 +109,24 @@ object ZenkaiMotion {
         slideOutHorizontally(pageSlideSpec(PAGE_EXIT_MS)) { fullWidth ->
             if (isRtl) -fullWidth else fullWidth
         }
+}
+
+/**
+ * Applies API 31+ RenderEffect blur inside graphicsLayer using Density-converted physical pixels
+ * from a single normalized progress value (`0f..1f`). Sets `renderEffect = null` at zero.
+ */
+fun Modifier.zenkaiRootBlur(
+    progress: Float,
+    maxRadius: Dp = ZenkaiMotion.MODAL_BLUR_RADIUS,
+): Modifier = composed {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return@composed this
+    val clamped = progress.coerceIn(0f, 1f)
+    val radiusPx = with(LocalDensity.current) { (maxRadius * clamped).toPx() }
+    graphicsLayer {
+        renderEffect = if (radiusPx > 0.5f) {
+            RenderEffect.createBlurEffect(radiusPx, radiusPx, Shader.TileMode.CLAMP).asComposeRenderEffect()
+        } else {
+            null
+        }
+    }
 }

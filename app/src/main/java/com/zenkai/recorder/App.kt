@@ -32,8 +32,10 @@ class App : Application() {
         // Files left unfinished by a killed process cannot be played: take them away.
         scope.launch(Dispatchers.IO) {
             runCatching { com.zenkai.recorder.core.Phone.look(this@App) }
-            // Pieces that sharing left behind.
+            // Pieces that sharing, interrupted trimming, or cancelled updates left behind.
             runCatching { java.io.File(cacheDir, "share").deleteRecursively() }
+            runCatching { java.io.File(cacheDir, "trim_tmp").deleteRecursively() }
+            runCatching { com.zenkai.recorder.update.UpdateManager.cleanStalePartials(this@App) }
             // A recording that did not end: note why the process ended, for its report and for one piece of advice.
             com.zenkai.recorder.core.Phone.Running.take(this@App)?.let { uri ->
                 val why = com.zenkai.recorder.core.Phone.lastExit(this@App)
@@ -54,6 +56,16 @@ class App : Application() {
                 getSystemService(NotificationManager::class.java).notify(4242, n)
             }
         }
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        com.zenkai.recorder.media.Thumbs.trimMemory(level)
+    }
+
+    override fun onLowMemory() {
+        super.onLowMemory()
+        com.zenkai.recorder.media.Thumbs.clear()
     }
 
     private fun channels() {

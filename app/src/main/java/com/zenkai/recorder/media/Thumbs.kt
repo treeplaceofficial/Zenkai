@@ -36,4 +36,16 @@ object Thumbs {
     }
 
     fun forget(item: Item) { cache.remove(item.uri.toString()) }
+
+    /** Releases cached thumbnails under OS memory pressure (onTrimMemory / onLowMemory). */
+    fun trimMemory(level: Int) {
+        @Suppress("DEPRECATION")
+        when {
+            level >= android.content.ComponentCallbacks2.TRIM_MEMORY_BACKGROUND -> cache.evictAll()
+            level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW -> cache.trimToSize(cache.maxSize() / 3)
+            level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN -> cache.trimToSize(cache.maxSize() / 2)
+        }
+    }
+
+    fun clear() { cache.evictAll() }
 }

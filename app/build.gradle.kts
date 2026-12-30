@@ -27,6 +27,7 @@ android {
         localeFilters += listOf(
             "en", "zh-rCN", "hi", "es", "ar", "fr", "bn", "pt-rBR", "in", "ur",
             "ru", "de", "ja", "pa-rIN", "mr", "it", "tr", "ko", "vi", "th",
+            "nl", "fa", "kk", "uz", "pl",
         )
         generateLocaleConfig = true
     }
@@ -78,11 +79,13 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.4")
     implementation("androidx.lifecycle:lifecycle-service:2.9.4")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4")
+    implementation("androidx.navigation:navigation-compose:2.9.0")
     implementation("androidx.datastore:datastore-preferences:1.1.7")
     implementation("androidx.documentfile:documentfile:1.1.0")
     implementation("androidx.media3:media3-exoplayer:1.11.1")
     implementation("androidx.media3:media3-ui:1.11.1")
     implementation("androidx.media3:media3-muxer:1.11.1")
+    implementation("androidx.media3:media3-transformer:1.11.1")
     implementation("androidx.camera:camera-core:1.5.1")
     implementation("androidx.camera:camera-camera2:1.5.1")
     implementation("androidx.camera:camera-lifecycle:1.5.1")

@@ -113,8 +113,8 @@ def check_gradle_and_licenses(errors: list[str]) -> tuple[list[str], list[str]]:
         errors.append("Could not parse localeFilters in app/build.gradle.kts")
     else:
         locale_filters = re.findall(r'"([^"]+)"', m_loc.group(1))
-        if len(locale_filters) != 20:
-            errors.append(f"Expected 20 entries in localeFilters, found {len(locale_filters)}")
+        if len(locale_filters) != 25:
+            errors.append(f"Expected 25 entries in localeFilters, found {len(locale_filters)}")
 
     # Audit declared dependencies and plugins against GPL-3.0-compatible allowlist
     deps: list[str] = []

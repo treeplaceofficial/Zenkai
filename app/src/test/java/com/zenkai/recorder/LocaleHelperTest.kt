@@ -7,13 +7,14 @@ import org.junit.Test
 
 class LocaleHelperTest {
     @Test
-    fun hasAllTwentySupportedLanguages() {
+    fun hasAllTwentyFiveSupportedLanguages() {
         val tags = LocaleHelper.SUPPORTED.map { it.tag }
-        assertEquals(20, tags.size)
-        assertEquals(20, tags.toSet().size)
+        assertEquals(25, tags.size)
+        assertEquals(25, tags.toSet().size)
         val required = listOf(
             "en", "zh-CN", "hi", "es", "ar", "fr", "bn", "pt-BR", "id", "ur",
             "ru", "de", "ja", "pa-IN", "mr", "it", "tr", "ko", "vi", "th",
+            "nl", "fa", "kk", "uz", "pl",
         )
         assertTrue(tags.containsAll(required))
     }
@@ -34,5 +35,6 @@ class LocaleHelperTest {
 
         assertEquals("ar", LocaleHelper.toLocale("ar").language)
         assertEquals("ur", LocaleHelper.toLocale("ur").language)
+        assertEquals("fa", LocaleHelper.toLocale("fa").language)
     }
 }

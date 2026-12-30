@@ -459,12 +459,13 @@ private fun Video() {
             val inside = presets.filter { !known || it * 1000L < maxBr }.sortedDescending()
             val above = presets.filter { known && it * 1000L > maxBr }
             val vals = listOf(-1, 0) + inside + CUSTOM_BR + above
+            val codecLabel = com.zenkai.recorder.ui.codecName(plan.q.mime)
             val names = listOf(
-                if (known) ctx.getString(R.string.br_max, mb(maxBr.toLong())) else ctx.getString(R.string.br_max_unknown),
+                if (known) ctx.getString(R.string.br_max_codec, codecLabel, mb(maxBr.toLong())) else ctx.getString(R.string.br_max_unknown),
                 ctx.getString(R.string.br_auto, mb(autoBr)),
             ) + inside.map { ctx.getString(R.string.mbps, it / 1000) } + ctx.getString(R.string.br_custom) +
                 above.map { ctx.getString(R.string.mbps, it / 1000) }
-            val heads = if (above.isEmpty()) emptyMap() else mapOf(vals.indexOf(above.first()) to ctx.getString(R.string.br_up_header, mb(maxBr.toLong())))
+            val heads = if (above.isEmpty()) emptyMap() else mapOf(vals.indexOf(above.first()) to ctx.getString(R.string.br_over_codec, codecLabel, mb(maxBr.toLong())))
             val off = above.map { vals.indexOf(it) }.toSet()
             listOf(vals, names, heads, off)
         }
@@ -785,6 +786,20 @@ private fun Look() {
         }
         if (Build.VERSION.SDK_INT >= 31) SwitchRow(Icons.Outlined.Palette, stringResource(R.string.dynamic), stringResource(R.string.dynamic_hint), p.dynamic) { v -> save { it.copy(dynamic = v) } }
         IconPicker(p)
+        val rotOptions = listOf(
+            stringResource(R.string.ui_rot_free),
+            stringResource(R.string.ui_rot_system),
+            stringResource(R.string.ui_rot_portrait),
+        )
+        ChoiceRow(
+            icon = Icons.Outlined.ScreenRotation,
+            title = stringResource(R.string.ui_rotation),
+            options = rotOptions,
+            selected = p.uiRotation.coerceIn(0, 2),
+            sub = stringResource(R.string.ui_rotation_hint),
+        ) { idx ->
+            save { it.copy(uiRotation = idx) }
+        }
         val sysLangLabel = stringResource(R.string.theme_system)
         val langOptions = remember(sysLangLabel) { listOf(sysLangLabel) + com.zenkai.recorder.core.LocaleHelper.SUPPORTED.map { it.nativeName } }
         val savedTag = remember { com.zenkai.recorder.core.LocaleHelper.savedTag(ctx) }
@@ -981,17 +996,17 @@ private fun shakeWorks(): Boolean {
     return works
 }
 
-/** The phone check: what each encoder of this phone really holds, as a table; under 30 seconds and can be stopped. */
+/** The phone check: 4 structured blocks (Summary, Video Codecs, Audio, Readiness & System) with honest progress. */
 @Composable
 private fun TestRow(p: Prefs, plan: com.zenkai.recorder.ui.Plan) {
     val ctx = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var job by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
-    var part by remember { mutableStateOf(0f) }
+    var part by remember { mutableStateOf<Float?>(null) }
     var table by remember { mutableStateOf(false) }
     val known = com.zenkai.recorder.rec.engine.PhoneTest.of(p, plan.hz)
     fun run() {
-        part = 0f; table = true
+        part = null; table = true
         job = scope.launch {
             val r = runCatching { com.zenkai.recorder.rec.engine.PhoneTest.run(ctx.applicationContext) { part = it } }.getOrNull()
             job = null
@@ -1016,35 +1031,101 @@ private fun TestRow(p: Prefs, plan: com.zenkai.recorder.ui.Plan) {
     )
     if (table) com.zenkai.recorder.ui.ZenkaiGlassDialog(
         onDismissRequest = { if (job == null) table = false },
+        maxWidth = com.zenkai.recorder.ui.theme.ZenkaiDesignGrid.TableDialogMaxWidth,
+        dismissible = job == null,
         title = { Text(stringResource(R.string.phone_table)) },
         scrollable = job == null,
         text = {
             if (job != null) {
                 Text(stringResource(R.string.test_running))
-                androidx.compose.material3.LinearProgressIndicator(progress = { part }, modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
-            } else {
-                val rates = listOf(30, 60, plan.hz).distinct().filter { it <= plan.hz }
-                for ((idx, r) in known.runs.withIndex()) {
+                val cur = part
+                if (cur == null) {
+                    com.zenkai.recorder.ui.ZenkaiLinearProgressBar(modifier = Modifier.padding(top = 12.dp))
+                } else {
+                    com.zenkai.recorder.ui.ZenkaiLinearProgressBar(progress = { cur }, modifier = Modifier.padding(top = 12.dp))
                     Text(
-                        "${com.zenkai.recorder.ui.codecName(r.mime)} · ${r.w}×${r.h}",
-                        style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.padding(top = if (idx == 0) 0.dp else 6.dp),
-                    )
-                    Text(
-                        if (r.fps == 0) stringResource(R.string.phone_no)
-                        else stringResource(R.string.phone_got, r.fps) + "\n" + rates.joinToString("   ") { f -> "$f " + if (known.mark(r.mime, r.w, r.h, f) == Verified.Mark.OK) "✓" else "✗" },
-                        style = MaterialTheme.typography.bodySmall,
+                        "${(cur * 100).toInt()}%",
+                        style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 6.dp),
                     )
                 }
+            } else {
+                val snap by androidx.compose.runtime.produceState<com.zenkai.recorder.rec.engine.DeviceCapabilitiesRepository.DeviceSnapshot?>(null, p.phoneRuns, plan.hz) {
+                    value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        com.zenkai.recorder.rec.engine.DeviceCapabilitiesRepository.snapshot(ctx, p)
+                    }
+                }
+                val rows by androidx.compose.runtime.produceState(emptyList<com.zenkai.recorder.rec.Ready.Row>()) {
+                    value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.zenkai.recorder.rec.Ready.rows(ctx, p) }
+                }
+
+                // Block 1: Summary (screen, default encoder, system without "(firmware detected)")
+                Text(stringResource(R.string.phone_block_summary), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                val d = snap?.display
+                val modesText = d?.supportedModesHz?.takeIf { it.isNotEmpty() }?.joinToString("/") { "${it}Hz" } ?: "${plan.hz}Hz"
                 Text(
-                    stringResource(R.string.phone_screen, plan.hz) + "\n" + stringResource(R.string.test_honest),
+                    buildString {
+                        if (d != null) appendLine("${d.width}×${d.height} · $modesText")
+                        appendLine("${com.zenkai.recorder.ui.codecName(plan.q.mime)}${plan.caps?.name?.let { " ($it)" } ?: ""}")
+                        append(com.zenkai.recorder.core.Phone.line)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 2.dp, bottom = 10.dp),
+                )
+
+                // Block 2: Video codecs (H.265 / H.264 / AV1) with encoder name & measured test table
+                Text(stringResource(R.string.phone_block_video), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                val rates = listOf(30, 60, plan.hz).distinct().filter { it <= plan.hz }
+                val codecsByName = snap?.codecs.orEmpty().groupBy { it.codecName }
+                for (codecLabel in listOf("H.265", "H.264", "AV1")) {
+                    val primary = codecsByName[codecLabel]?.firstOrNull { it.hardware } ?: codecsByName[codecLabel]?.firstOrNull()
+                    if (primary != null) {
+                        val maxMbps = String.format(Locale.US, "%.0f", primary.declaredMaxBitrateBps / 1e6)
+                        Text(
+                            "$codecLabel · ${primary.encoderName} · ${primary.maxSupportedWidth}×${primary.maxSupportedHeight} · $maxMbps Mbps",
+                            style = MaterialTheme.typography.labelMedium,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
+                    val matchingRuns = known.runs.filter { com.zenkai.recorder.ui.codecName(it.mime) == codecLabel }
+                    for (r in matchingRuns) {
+                        Text(
+                            "${r.w}×${r.h}: " + if (r.fps == 0) stringResource(R.string.phone_no)
+                            else stringResource(R.string.phone_got, r.fps) + " · " + rates.joinToString("  ") { f -> "$f " + if (known.mark(r.mime, r.w, r.h, f) == Verified.Mark.OK) "✓" else "✗" },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                Text(
+                    stringResource(R.string.test_honest),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 10.dp),
+                    modifier = Modifier.padding(top = 6.dp, bottom = 10.dp),
                 )
-                val rows by androidx.compose.runtime.produceState(emptyList<com.zenkai.recorder.rec.Ready.Row>()) { value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.zenkai.recorder.rec.Ready.rows(ctx, p) } }
-                Text(stringResource(R.string.rp_ready), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 10.dp, bottom = 2.dp))
-                for (r in rows) Text((if (r.ok) "✓ " else "✗ ") + r.name + ": " + r.state, style = MaterialTheme.typography.bodySmall)
+
+                // Block 3: Audio
+                Text(stringResource(R.string.phone_block_audio), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                val aud = snap?.audio
+                if (aud != null) {
+                    Text(
+                        buildString {
+                            appendLine(ctx.getString(if (aud.internalCaptureSupported) R.string.d_inner_yes else R.string.d_inner_no))
+                            appendLine(ctx.getString(if (aud.rawMicSupported) R.string.d_raw_yes else R.string.d_raw_no))
+                            append(ctx.getString(R.string.d_mics, if (aud.inputs.isEmpty()) "—" else aud.inputs.joinToString { (it.product.ifBlank { it.address }).ifBlank { "#" + it.type } }))
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 2.dp, bottom = 10.dp),
+                    )
+                }
+
+                // Block 4: Readiness and system (consistent status casing)
+                Text(stringResource(R.string.phone_block_ready), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(bottom = 2.dp))
+                for (r in rows) {
+                    val normalizedState = r.state.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
+                    Text((if (r.ok) "✓ " else "✗ ") + r.name + ": " + normalizedState, style = MaterialTheme.typography.bodySmall)
+                }
             }
         },
         confirmButton = {

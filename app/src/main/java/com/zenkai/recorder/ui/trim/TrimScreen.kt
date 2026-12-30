@@ -37,7 +37,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -174,7 +173,7 @@ fun TrimScreen(onTrim: (Item, Boolean) -> Unit, onBack: (() -> Unit)? = null) {
         onDismissRequest = {},
         title = { Text(stringResource(R.string.joining)) },
         scrollable = false,
-        text = { LinearProgressIndicator(progress = { prog }, modifier = Modifier.fillMaxWidth()) },
+        text = { com.zenkai.recorder.ui.ZenkaiLinearProgressBar(progress = { prog }) },
         confirmButton = {},
     )
 }

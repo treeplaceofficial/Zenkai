@@ -131,6 +131,44 @@ jobs:
             echo "- **SHA-256**: \`$(awk '{print $1}' "$out.sha256")\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Generate signed update manifest (ECDSA P-256)
+        env:
+          MANIFEST_KEY_PEM: ${{ secrets.ZENKAI_MANIFEST_PRIVATE_KEY_PEM }}
+          MANIFEST_KEY_ID: zenkai-manifest-ec256-v1
+        run: |
+          v="${{ steps.ver.outputs.name }}"
+          code="${{ steps.ver.outputs.code }}"
+          apk_name="Zenkai-$v.apk"
+          apk_path="dist/$apk_name"
+          apk_sha="$(awk '{print $1}' "$apk_path.sha256")"
+          apk_size="$(stat -c%s "$apk_path")"
+          if [ -z "$MANIFEST_KEY_PEM" ]; then
+            echo "::notice::ZENKAI_MANIFEST_PRIVATE_KEY_PEM is not configured; skipping signed manifest generation."
+            exit 0
+          fi
+          key_tmp="$RUNNER_TEMP/manifest-key.pem"
+          printf '%s\n' "$MANIFEST_KEY_PEM" > "$key_tmp"
+          chmod 600 "$key_tmp"
+          trap 'rm -f "$key_tmp" "$RUNNER_TEMP/canonical.txt" "$RUNNER_TEMP/manifest.sig"' EXIT
+          printf 'v1\napplicationId=com.zenkai.recorder\nversionName=%s\nversionCode=%s\napkName=%s\napkSha256=%s\napkSize=%s\napkCertSha256=%s\nkeyId=%s\n' \
+            "$v" "$code" "$apk_name" "$apk_sha" "$apk_size" "$EXPECTED_CERT_SHA256" "$MANIFEST_KEY_ID" > "$RUNNER_TEMP/canonical.txt"
+          openssl dgst -sha256 -sign "$key_tmp" -out "$RUNNER_TEMP/manifest.sig" "$RUNNER_TEMP/canonical.txt"
+          sig_b64="$(base64 -w0 "$RUNNER_TEMP/manifest.sig")"
+          cat > "dist/Zenkai-$v.manifest.json" <<JSON
+          {
+            "formatVersion": 1,
+            "applicationId": "com.zenkai.recorder",
+            "versionName": "$v",
+            "versionCode": $code,
+            "apkName": "$apk_name",
+            "apkSha256": "$apk_sha",
+            "apkSize": $apk_size,
+            "apkCertSha256": "$EXPECTED_CERT_SHA256",
+            "keyId": "$MANIFEST_KEY_ID",
+            "signature": "$sig_b64"
+          }
+          JSON
+
       - name: Upload artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -168,7 +206,11 @@ jobs:
           - Системный островок (Live Updates) доступен с Android 16+.
           EOF
           )
+          assets=("dist/Zenkai-$v.apk" "dist/Zenkai-$v.apk.sha256")
+          if [ -f "dist/Zenkai-$v.manifest.json" ]; then
+            assets+=("dist/Zenkai-$v.manifest.json")
+          fi
           gh release create "${GITHUB_REF_NAME}" \
-            "dist/Zenkai-$v.apk" "dist/Zenkai-$v.apk.sha256" \
+            "${assets[@]}" \
             --draft $prerelease_flag --verify-tag --title "Zenkai $v" \
             --notes "$notes" --generate-notes

@@ -8,11 +8,11 @@ import android.os.LocaleList
 import java.util.Locale
 
 /**
- * Built-in 20-language manager for Zenkai (Android 8–17, offline-only, zero network).
+ * Built-in 25-language manager for Zenkai (Android 8–17, offline-only, zero network).
  * - Empty tag ("") follows the Android system locale (falling back to English if unsupported).
  * - Manual user choice is persisted in SharedPreferences for synchronous cold-start wrap(),
  *   and mirrored to Android 13+ LocaleManager for OS-level consistency.
- * - Automatically applies RTL layoutDirection for Arabic (ar) and Urdu (ur).
+ * - Automatically applies RTL layoutDirection for Arabic (ar), Urdu (ur), and Persian (fa).
  */
 object LocaleHelper {
     private const val PREFS = "zenkai_locale"
@@ -41,6 +41,11 @@ object LocaleHelper {
         Lang("ko", "한국어"),
         Lang("vi", "Tiếng Việt"),
         Lang("th", "ไทย"),
+        Lang("nl", "Nederlands"),
+        Lang("fa", "فارسی"),
+        Lang("kk", "Қазақша"),
+        Lang("uz", "Oʻzbekcha"),
+        Lang("pl", "Polski"),
     )
 
     private val SUPPORTED_TAGS = SUPPORTED.map { it.tag }.toSet()

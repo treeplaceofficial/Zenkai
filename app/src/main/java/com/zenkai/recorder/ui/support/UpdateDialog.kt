@@ -32,16 +32,12 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -52,12 +48,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.zenkai.recorder.ui.ZenkaiBottomSheet
+import com.zenkai.recorder.ui.ZenkaiLinearProgressBar
+import com.zenkai.recorder.ui.theme.ZenkaiDesignGrid
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.zenkai.recorder.BuildConfig
@@ -78,7 +76,6 @@ import java.util.Locale
  *   manual re-check and APK download run strictly on user click.
  * - Downloads with real progress & cancellation, verifies SHA-256 + APK signature, then invokes Android installer.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UpdateDialog(onDismiss: () -> Unit) {
     val ctx = LocalContext.current
@@ -87,7 +84,6 @@ fun UpdateDialog(onDismiss: () -> Unit) {
     var installedCode by remember { mutableStateOf(ApkVerifier.installedVersionCode(ctx)) }
     var installedName by remember { mutableStateOf(ApkVerifier.installedVersionName(ctx).ifEmpty { BuildConfig.VERSION_NAME }) }
     val busy = state is UpdateState.Downloading || state is UpdateState.Verifying
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     androidx.compose.runtime.LaunchedEffect(Unit) {
         UpdateManager.checkOnSupportOpen(ctx)
@@ -148,45 +144,15 @@ fun UpdateDialog(onDismiss: () -> Unit) {
         is UpdateState.Idle -> Triple(stringResource(R.string.upd_badge_manual), MaterialTheme.colorScheme.onSurfaceVariant, null)
     }
 
-    val cs = MaterialTheme.colorScheme
-    val overlayHost = com.zenkai.recorder.ui.LocalZenkaiOverlayHost.current
-    androidx.compose.runtime.DisposableEffect(overlayHost) {
-        overlayHost?.acquireSheetBlur()
-        onDispose { overlayHost?.releaseSheetBlur() }
-    }
-
-    ModalBottomSheet(
+    ZenkaiBottomSheet(
         onDismissRequest = { if (!busy) onDismiss() },
-        sheetState = sheetState,
-        shape = com.zenkai.recorder.ui.ZenkaiGlassSurface.SheetShape,
-        containerColor = com.zenkai.recorder.ui.ZenkaiGlassSurface.modalBaseColor(cs),
-        contentColor = cs.onSurface,
-        tonalElevation = 0.dp,
-        scrimColor = Color.Black.copy(alpha = com.zenkai.recorder.ui.ZenkaiMotion.DIALOG_SCRIM_ALPHA),
-        contentWindowInsets = { androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0) },
-        dragHandle = null,
+        dismissible = !busy,
+        key = "update_sheet",
     ) {
         Column(
-            Modifier
-                .fillMaxWidth()
-                .background(com.zenkai.recorder.ui.ZenkaiGlassSurface.modalTopGloss(cs))
-                .navigationBarsPadding()
-                .padding(horizontal = 20.dp)
-                .padding(top = 12.dp, bottom = 20.dp),
+            Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            // Unified drag handle inside the same monolithic surface — zero horizontal seam.
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center,
-            ) {
-                Box(
-                    Modifier
-                        .size(width = 36.dp, height = 4.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)),
-                )
-            }
 
             // Header: title & close button vertically aligned on the same row, status pill cleanly below.
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -326,10 +292,7 @@ fun UpdateDialog(onDismiss: () -> Unit) {
                     )
                 }
                 is UpdateState.Checking -> {
-                    LinearProgressIndicator(
-                        modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
-                        strokeCap = StrokeCap.Round,
-                    )
+                    ZenkaiLinearProgressBar()
                 }
                 is UpdateState.UpToDate -> {
                     Text(
@@ -357,9 +320,9 @@ fun UpdateDialog(onDismiss: () -> Unit) {
                         }
                         if (rel.releaseNotes.isNotBlank()) {
                             Surface(
-                                shape = RoundedCornerShape(14.dp),
+                                shape = ZenkaiDesignGrid.ChoiceRowShape,
                                 color = MaterialTheme.colorScheme.surface,
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                border = BorderStroke(ZenkaiDesignGrid.BorderRegular, MaterialTheme.colorScheme.outlineVariant),
                                 modifier = Modifier.fillMaxWidth().heightIn(max = 150.dp),
                             ) {
                                 Text(
@@ -376,11 +339,7 @@ fun UpdateDialog(onDismiss: () -> Unit) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (s.totalBytes > 0L) {
                             val frac = (s.downloadedBytes.toFloat() / s.totalBytes.toFloat()).coerceIn(0f, 1f)
-                            LinearProgressIndicator(
-                                progress = { frac },
-                                modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
-                                strokeCap = StrokeCap.Round,
-                            )
+                            ZenkaiLinearProgressBar(progress = { frac })
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text(
                                     "${fmtSize(ctx, s.downloadedBytes)} / ${fmtSize(ctx, s.totalBytes)}",
@@ -394,10 +353,7 @@ fun UpdateDialog(onDismiss: () -> Unit) {
                                 )
                             }
                         } else {
-                            LinearProgressIndicator(
-                                modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
-                                strokeCap = StrokeCap.Round,
-                            )
+                            ZenkaiLinearProgressBar()
                             Text(
                                 fmtSize(ctx, s.downloadedBytes),
                                 style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
@@ -407,10 +363,7 @@ fun UpdateDialog(onDismiss: () -> Unit) {
                     }
                 }
                 is UpdateState.Verifying -> {
-                    LinearProgressIndicator(
-                        modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
-                        strokeCap = StrokeCap.Round,
-                    )
+                    ZenkaiLinearProgressBar()
                 }
                 is UpdateState.ReadyToInstall -> {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -439,7 +392,7 @@ fun UpdateDialog(onDismiss: () -> Unit) {
             }
 
             // Full-width pill CTA button
-            val btnShape = RoundedCornerShape(26.dp)
+            val btnShape = ZenkaiDesignGrid.PillShape
             when (val s = state) {
                 is UpdateState.Idle, is UpdateState.UpToDate -> {
                     Button(

@@ -11,6 +11,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Row
@@ -60,7 +61,13 @@ object Actions {
         val send = if (uris.size == 1) Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, uris[0])
         else Intent(Intent.ACTION_SEND_MULTIPLE).setType(type).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
         send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        runCatching { ctx.startActivity(Intent.createChooser(send, ctx.getString(R.string.share)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        try {
+            ctx.startActivity(Intent.createChooser(send, ctx.getString(R.string.share)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: android.content.ActivityNotFoundException) {
+            Toast.makeText(ctx, R.string.err_no_app, Toast.LENGTH_SHORT).show()
+        } catch (_: Throwable) {
+            Toast.makeText(ctx, R.string.err_no_app, Toast.LENGTH_SHORT).show()
+        }
     }
 
     /** Opens a recording or screenshot in an external player, gallery, or video editor. */
@@ -74,8 +81,31 @@ object Actions {
         val view = Intent(Intent.ACTION_VIEW)
             .setDataAndType(uri, type)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        runCatching { ctx.startActivity(Intent.createChooser(view, ctx.getString(R.string.open_with)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        try {
+            ctx.startActivity(Intent.createChooser(view, ctx.getString(R.string.open_with)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: android.content.ActivityNotFoundException) {
+            Toast.makeText(ctx, R.string.err_no_app, Toast.LENGTH_SHORT).show()
+        } catch (_: Throwable) {
+            Toast.makeText(ctx, R.string.err_no_app, Toast.LENGTH_SHORT).show()
+        }
     }
+}
+
+enum class RenameError { EMPTY, INVALID_CHARS, COLLISION }
+
+private val INVALID_FILENAME_CHARS = Regex("[/\\\\:*?\"<>|\\x00-\\x1F]")
+
+/** Validates a proposed base file name (empty/whitespace, forbidden chars, and library name collisions). */
+fun validateFileName(raw: String, currentBaseName: String, existingBaseNames: Set<String>): RenameError? {
+    val trimmed = raw.trim()
+    if (trimmed.isEmpty()) return RenameError.EMPTY
+    if (INVALID_FILENAME_CHARS.containsMatchIn(trimmed) || trimmed == "." || trimmed == "..") {
+        return RenameError.INVALID_CHARS
+    }
+    if (!trimmed.equals(currentBaseName, ignoreCase = true) && existingBaseNames.any { it.equals(trimmed, ignoreCase = true) }) {
+        return RenameError.COLLISION
+    }
+    return null
 }
 
 @Composable
@@ -92,13 +122,22 @@ fun rememberDeleter(onDone: () -> Unit): (List<Item>) -> Unit {
     }
 }
 
-/** Asks before deleting, as the original does. */
+/** Natural delete confirmation with proper plurals and media-type wording. */
 @Composable
-fun DeleteDialog(count: Int, onDismiss: () -> Unit, onYes: () -> Unit) {
+fun DeleteDialog(count: Int, isVideo: Boolean = true, onDismiss: () -> Unit, onYes: () -> Unit) {
+    val message = if (count <= 1) {
+        stringResource(if (isVideo) R.string.delete_video_one else R.string.delete_shot_one)
+    } else {
+        androidx.compose.ui.res.pluralStringResource(
+            if (isVideo) R.plurals.delete_videos_ask else R.plurals.delete_shots_ask,
+            count,
+            count,
+        )
+    }
     com.zenkai.recorder.ui.ZenkaiGlassDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.delete)) },
-        text = { Text(stringResource(R.string.delete_ask, count)) },
+        text = { Text(message) },
         confirmButton = { TextButton(onClick = { onDismiss(); onYes() }) { Text(stringResource(R.string.delete)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
@@ -107,16 +146,41 @@ fun DeleteDialog(count: Int, onDismiss: () -> Unit, onYes: () -> Unit) {
 @Composable
 fun RenameDialog(item: Item, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
-    var name by remember { mutableStateOf(item.name.substringBeforeLast('.')) }
+    val currentBase = remember(item.name) { item.name.substringBeforeLast('.') }
+    var name by remember { mutableStateOf(currentBase) }
+    val existingNames = remember(item.video) {
+        val list = if (item.video) Lib.videos.value else Lib.shots.value
+        list.map { it.name.substringBeforeLast('.') }.toSet()
+    }
+    val err = validateFileName(name, currentBase, existingNames)
+    val errText = when (err) {
+        RenameError.EMPTY -> stringResource(R.string.rename_err_empty)
+        RenameError.INVALID_CHARS -> stringResource(R.string.rename_err_chars)
+        RenameError.COLLISION -> stringResource(R.string.rename_err_exists)
+        null -> null
+    }
     com.zenkai.recorder.ui.ZenkaiGlassDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.rename)) },
-        text = { OutlinedTextField(name, { name = it }, singleLine = true, modifier = Modifier.fillMaxWidth()) },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                singleLine = true,
+                isError = err != null,
+                supportingText = errText?.let { msg -> { Text(msg) } },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
         confirmButton = {
-            TextButton(onClick = {
-                if (Storage.rename(ctx, item, name)) Lib.refresh(ctx) else Toast.makeText(ctx, R.string.err_rename, Toast.LENGTH_SHORT).show()
-                onDismiss()
-            }) { Text(stringResource(R.string.save)) }
+            TextButton(
+                enabled = err == null,
+                onClick = {
+                    if (Storage.rename(ctx, item, name.trim())) Lib.refresh(ctx)
+                    else Toast.makeText(ctx, R.string.err_rename, Toast.LENGTH_SHORT).show()
+                    onDismiss()
+                },
+            ) { Text(stringResource(R.string.save)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
@@ -330,10 +394,14 @@ private fun facts(ctx: Context, item: Item): Facts {
                 }
             }
         }
-        if (videoUs > 0) rows += R.string.i_lengths to (listOf(ctx.getString(R.string.i_len_video, num(videoUs / 1e6, 2))) + audioUs.mapIndexed { i, a ->
-            val diff = String.format(Locale.getDefault(), "%+d", Math.round((a - videoUs) / 1000.0))
-            if (audioUs.size == 1) ctx.getString(R.string.i_len_audio, num(a / 1e6, 2), diff) else ctx.getString(R.string.i_len_audio_n, i + 1, num(a / 1e6, 2), diff)
-        }).joinToString("\n")
+        // Show A/V sync delta only when real audio track durations were measured (never duplicate Duration).
+        if (videoUs > 0 && audioUs.isNotEmpty()) {
+            rows += R.string.i_av_sync to audioUs.mapIndexed { i, a ->
+                val diffMs = Math.round((a - videoUs) / 1000.0)
+                val signed = String.format(Locale.getDefault(), "%+d ms", diffMs)
+                if (audioUs.size == 1) signed else "#${i + 1}: $signed"
+            }.joinToString("\n")
+        }
         rows += R.string.i_sound to when (sounds.size) {
             0 -> ctx.getString(R.string.i_no_sound)
             1 -> sounds[0]
@@ -358,17 +426,36 @@ fun InfoDialog(item: Item, onDismiss: () -> Unit) {
     val f by produceState<Facts?>(null, item.uri) { value = withContext(Dispatchers.IO) { facts(ctx, item) } }
     com.zenkai.recorder.ui.ZenkaiGlassDialog(
         onDismissRequest = onDismiss,
+        maxWidth = com.zenkai.recorder.ui.theme.ZenkaiDesignGrid.TableDialogMaxWidth,
         title = { Text(stringResource(R.string.info)) },
         text = {
-            (f?.rows ?: emptyList()).forEach { (k, v) ->
-                Row(Modifier.padding(vertical = 5.dp)) {
-                    Text(stringResource(k), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(124.dp))
-                    Text(v, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            androidx.compose.animation.AnimatedContent(
+                targetState = f,
+                transitionSpec = {
+                    (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180)) togetherWith
+                        androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120)))
+                        .using(androidx.compose.animation.SizeTransform(clip = false))
+                },
+                label = "infoFacts",
+            ) { loaded ->
+                if (loaded == null) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    ) {
+                        androidx.compose.material3.CircularProgressIndicator(Modifier.padding(end = 12.dp).width(20.dp), strokeWidth = 2.dp)
+                        Text(stringResource(R.string.i_reading))
+                    }
+                } else {
+                    Column(Modifier.fillMaxWidth()) {
+                        loaded.rows.forEach { (k, v) ->
+                            Row(Modifier.padding(vertical = 5.dp)) {
+                                Text(stringResource(k), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(124.dp))
+                                Text(v, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                            }
+                        }
+                    }
                 }
-            }
-            if (f == null) Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                androidx.compose.material3.CircularProgressIndicator(Modifier.padding(end = 12.dp).width(20.dp), strokeWidth = 2.dp)
-                Text(stringResource(R.string.i_reading))
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },

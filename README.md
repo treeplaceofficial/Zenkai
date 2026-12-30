@@ -6,7 +6,7 @@
 
 <p align="center">
   Offline open-source Android screen recorder built for file crash safety and smooth 120 Hz UI.<br>
-  No ads, no analytics, no telemetry, no accounts · 20 built-in languages · GNU GPL-3.0-or-later.
+  No ads, no analytics, no telemetry, no accounts · 25 built-in languages · GNU GPL-3.0-or-later.
 </p>
 
 <p align="center">
@@ -15,7 +15,7 @@
   <a href="https://github.com/treeplaceofficial/Zenkai/actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/treeplaceofficial/Zenkai/codeql.yml?branch=main&label=CodeQL&style=flat-square" alt="CodeQL Status"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0--or--later-blue?style=flat-square" alt="License GPL-3.0-or-later"></a>
   <a href="#android-compatibility"><img src="https://img.shields.io/badge/Android-8.0%E2%80%9317%20(API%2026%E2%80%9337)-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0-17"></a>
-  <a href="#built-in-languages"><img src="https://img.shields.io/badge/Languages-20%20built--in-6C63FF?style=flat-square" alt="20 Built-in Languages"></a>
+  <a href="#built-in-languages"><img src="https://img.shields.io/badge/Languages-25%20built--in-6C63FF?style=flat-square" alt="25 Built-in Languages"></a>
 </p>
 
 <p align="center">
@@ -43,12 +43,12 @@
 
 **All core screen-recording, editing, and library features work 100% offline.**
 
-Internet access is used **exclusively** for the built-in updater against official stable [GitHub Releases](https://github.com/treeplaceofficial/Zenkai/releases):
+Internet access is used **exclusively** for explicitly user-initiated update checks and APK downloads from official stable [GitHub Releases](https://github.com/treeplaceofficial/Zenkai/releases):
 
-- Zero background network services, periodic workers, telemetry, analytics, ads, accounts, or remote configs.
-- Opening the **Support** tab performs one lightweight cached check (12-hour TTL) against GitHub Releases to display the live status badge (**Up to date** / **Update available** / **Offline**). No network requests occur during screen recording or on other tabs.
-- Manual re-check, APK download, and installation happen **only on explicit user action** — never automatically.
-- Before handing an APK to the Android system installer, Zenkai verifies the **V2/V3 signing certificate**, `applicationId`, `versionCode`, `minSdk`, and **SHA-256** checksum.
+- Zero background network services, automatic update checks, periodic workers, reboot checks, telemetry, analytics, ads, accounts, or remote configs.
+- Update check, APK download, and installation happen **only on explicit user tap** — never automatically. An active user-started download displays a cancellable system notification and deletes partial files on cancel or failure.
+- Every request and redirect (`301`/`302`/`307`/`308`) is manually validated against a static HTTPS-only GitHub host allowlist.
+- Before handing an APK to the Android system installer, Zenkai verifies the **signed update manifest** ([`docs/UPDATE_MANIFEST.md`](docs/UPDATE_MANIFEST.md)), **V2/V3 signing certificate lineage**, `applicationId`, strict `versionCode` growth (anti-downgrade), `minSdk`, free space, and **SHA-256** checksum.
 
 See [`SECURITY.md`](SECURITY.md) for the full threat model and verification rules.
 
@@ -57,7 +57,7 @@ See [`SECURITY.md`](SECURITY.md) for the full threat model and verification rule
 ## Implemented Features
 
 ### Video & Encoding
-- Real hardware capability discovery via `MediaCodecInfo.VideoCapabilities` plus a built-in device codec test (**What this phone holds**).
+- Real hardware capability discovery via `DeviceCapabilitiesRepository` (`isSizeSupported()` / `isSizeAndRateSupported()`) plus a built-in device codec test (**What this phone holds**).
 - Resolution (native screen, standard presets, custom dimensions), 12 aspect ratios + custom ratio, fit/crop modes.
 - Hardware **H.264 / AVC**, **H.265 / HEVC**, and **AV1** (when supported by the device encoder).
 - Quality profiles and manual FPS (up to display refresh rate, including 60 / 90 / 120 FPS), bitrate, bitrate mode (`VBR` / `CBR` / `CQ`), and keyframe interval.
@@ -70,15 +70,15 @@ See [`SECURITY.md`](SECURITY.md) for the full threat model and verification rule
 - **Live microphone VU meter** before recording with dB level, silence/clipping/busy-mic warnings.
 
 ### UI, Overlays & Navigation
-- **MD3 + Glass floating navigation dock** with a spring-animated sliding glass pill, horizontal finger **scrubbing** with tick haptics, instant 1-frame tab switching (`SaveableStateHolder`), and unified MD3 + Glass floating dialogs, bottom sheets, and menus.
-- 4 tabs (**Videos**, **Screenshots**, **Settings**, **Support**), Light / Dark / pure AMOLED / Material You Dynamic Color themes, and 3 adaptive app icons.
+- **MD3 + Glass floating navigation dock** synced 1-to-1 with `HorizontalPager`, horizontal finger **scrubbing** with tick haptics, `NavHost` nested routing, and unified `ZenkaiOverlayHost` dialogs and bottom sheets (`alpha = 1.0f`, API 31+ `RenderEffect` blur).
+- 4 tabs (**Videos**, **Screenshots**, **Settings**, **Support**), 360° interface rotation, Light / Dark / pure AMOLED / Material You Dynamic Color themes, and 3 adaptive app icons.
 - **Zenkai Dynamic Island:** floating pill with live micro-waveform, timer, timeline, `FPS · codec` telemetry, hide-without-stopping, and accidental-stop confirmation.
 - System notification and **Android 16+ Live Updates**, Quick Settings Tiles, facecam overlay, logo/text watermark, screen drawing, and timestamp markers.
 
-### Reliability & Lossless Tools
+### Reliability, Player & Tools
 - Atomic crash recovery (`RecoveryJournal` with `fd.sync()` + `.bak` backup) across `MediaStore`, SAF (`TREE`), and legacy `FILE` storage (Android 8–9), plus automatic recovery of pending screenshots.
-- Video library: search, sorting, favorites, rename, delete, Share, Open with, and technical inspection (`p50 / p95 / p99`).
-- Lossless tools (no video re-encoding): **Lossless Trim** (preserves all audio tracks), **Merge** (adaptive 30 / 60 / 120 FPS), **M4A audio extraction**, exact **Frame Grab**, and **GIF** export.
+- Built-in HDR-safe Media3 video player (`SurfaceView` priority, 3.5 s auto-hiding HUD, priority gestures, VFR frame-by-frame stepping, real audio track selector) and 1x–5x screenshot viewer.
+- Trimming in two modes: **Fast Remux** (GOP-aligned lossless) and **Exact Re-encode** (`Media3 Transformer` with MP4 edit-list trimming disabled and post-export physical sample verification), plus **Merge**, **M4A audio extraction**, **Frame Grab**, and **GIF** export.
 - Real permission & background-restriction checks (`PowerManager` and HyperOS/MIUI `AppOpsManager`).
 
 ---
@@ -89,7 +89,7 @@ Built with `minSdk = 26`, `targetSdk = 37`, `compileSdk = 37` ([`app/build.gradl
 
 | Android Version | API Level | Support & Capabilities |
 | :--- | :---: | :--- |
-| **Android 8.0–9** | 26–28 | Full screen recording (H.264 / H.265), microphone audio, lossless tools, legacy `FILE` storage + `RecoveryJournal`, 20 languages. Internal audio (`AudioPlaybackCapture`) is not available on API < 29. |
+| **Android 8.0–9** | 26–28 | Full screen recording (H.264 / H.265), microphone audio, lossless tools, legacy `FILE` storage + `RecoveryJournal`, 25 languages. Internal audio (`AudioPlaybackCapture`) is not available on API < 29. |
 | **Android 10–11** | 29–30 | Adds `AudioPlaybackCapture` (internal audio & dual-track recording), Scoped Storage (`MediaStore` + SAF), and hardware codec telemetry. |
 | **Android 12–13** | 31–33 | Adds Material You Dynamic Color, per-app language sync (`LocaleManager` on API 33+), `POST_NOTIFICATIONS` runtime check, and granular media permissions. |
 | **Android 14–15** | 34–35 | Adds `MediaProjection` foreground service compliance, enhanced `SEGMENT_FREQUENT_TICK` haptics on dock scrubbing, and AV1 hardware encoding where supported by SoC. |
@@ -101,30 +101,15 @@ Built with `minSdk = 26`, `targetSdk = 37`, `compileSdk = 37` ([`app/build.gradl
 
 ## Built-in Languages
 
-All **20 languages** are bundled directly inside the APK (`app/src/main/res/values*`), switchable in-app under **Settings → Appearance → Language**, and work 100% offline:
+All **25 languages** (including **RTL** for Arabic, Urdu, and Persian) are bundled directly inside the APK (`app/src/main/res/values*`), switchable in-app under **Settings → Appearance → Language**, and work 100% offline:
 
-| # | Language | Native Name | Locale Code | Direction |
-| :-: | :--- | :--- | :---: | :---: |
-| 1 | English | English | `en` | LTR |
-| 2 | Chinese (Simplified) | 中文 (简体) | `zh-CN` | LTR |
-| 3 | Hindi | हिन्दी | `hi` | LTR |
-| 4 | Spanish | Español | `es` | LTR |
-| 5 | Arabic | العربية | `ar` | **RTL** |
-| 6 | French | Français | `fr` | LTR |
-| 7 | Bengali | বাংলা | `bn` | LTR |
-| 8 | Portuguese (Brazil) | Português (Brasil) | `pt-BR` | LTR |
-| 9 | Indonesian | Bahasa Indonesia | `id` | LTR |
-| 10 | Urdu | اردو | `ur` | **RTL** |
-| 11 | Russian | Русский | `ru` | LTR |
-| 12 | German | Deutsch | `de` | LTR |
-| 13 | Japanese | 日本語 | `ja` | LTR |
-| 14 | Punjabi | ਪੰਜਾਬੀ | `pa-IN` | LTR |
-| 15 | Marathi | मराठी | `mr` | LTR |
-| 16 | Italian | Italiano | `it` | LTR |
-| 17 | Turkish | Türkçe | `tr` | LTR |
-| 18 | Korean | 한국어 | `ko` | LTR |
-| 19 | Vietnamese | Tiếng Việt | `vi` | LTR |
-| 20 | Thai | ไทย | `th` | LTR |
+| | | | | |
+| :---: | :---: | :---: | :---: | :---: |
+| **English**<br>`en` | **中文 (简体)**<br>`zh-CN` | **हिन्दी**<br>`hi` | **Español**<br>`es` | **العربية** *(RTL)*<br>`ar` |
+| **Français**<br>`fr` | **বাংলা**<br>`bn` | **Português (BR)**<br>`pt-BR` | **Bahasa Indonesia**<br>`id` | **اردو** *(RTL)*<br>`ur` |
+| **Русский**<br>`ru` | **Deutsch**<br>`de` | **日本語**<br>`ja` | **ਪੰਜਾਬੀ**<br>`pa-IN` | **मराठी**<br>`mr` |
+| **Italiano**<br>`it` | **Türkçe**<br>`tr` | **한국어**<br>`ko` | **Tiếng Việt**<br>`vi` | **ไทย**<br>`th` |
+| **Nederlands**<br>`nl` | **فارسی** *(RTL)*<br>`fa` | **Қазақша**<br>`kk` | **Oʻzbekcha**<br>`uz` | **Polski**<br>`pl` |
 
 See [`docs/LOCALIZATION.md`](docs/LOCALIZATION.md) for localization verification rules.
 

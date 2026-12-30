@@ -290,7 +290,7 @@ fun VideosScreen(
             fab()
         }
     }
-    asking?.let { list -> DeleteDialog(list.size, { asking = null }) { delete(list) } }
+    asking?.let { list -> DeleteDialog(list.size, isVideo = true, onDismiss = { asking = null }) { delete(list) } }
     renaming?.let { RenameDialog(it) { renaming = null } }
     info?.let { InfoDialog(it) { info = null } }
 }

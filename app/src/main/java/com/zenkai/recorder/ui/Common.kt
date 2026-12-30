@@ -352,7 +352,7 @@ fun ChoiceDialog(
                 val detail = if (cut > 0) o.substring(cut + 3) else null
                 val stackDetail = detail != null && (name.length > 18 || detail.length > 22)
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                    Modifier.fillMaxWidth().clip(com.zenkai.recorder.ui.theme.ZenkaiDesignGrid.ChoiceRowShape)
                         .background(if (i == selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent)
                         .selectable(i == selected, enabled = on, role = Role.RadioButton) { onSelect(i) }
                         .padding(vertical = 8.dp, horizontal = 6.dp),

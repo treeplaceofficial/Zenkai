@@ -65,17 +65,22 @@ object UpdateClient {
         return fallback
     }
 
-    /** Fetches the latest stable public release from GitHub REST API. */
-    fun fetchLatestRelease(userAgent: String): ReleaseInfo? {
-        val conn = openSafeConnection(UpdateSecurity.RELEASES_API_URL, userAgent, accept = "application/vnd.github+json")
+    /** Fetches UTF-8 text from an allowlisted HTTPS URL with manual redirect validation. */
+    fun fetchText(url: String, userAgent: String, accept: String): String {
+        val conn = openSafeConnection(url, userAgent, accept = accept)
         try {
             val code = conn.responseCode
             if (code !in 200..299) throw HttpError(code)
-            val body = conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-            return parseLatestStableRelease(body)
+            return conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
         } finally {
             conn.disconnect()
         }
+    }
+
+    /** Fetches the latest stable public release from GitHub REST API. */
+    fun fetchLatestRelease(userAgent: String): ReleaseInfo? {
+        val body = fetchText(UpdateSecurity.RELEASES_API_URL, userAgent, accept = "application/vnd.github+json")
+        return parseLatestStableRelease(body)
     }
 
     /**

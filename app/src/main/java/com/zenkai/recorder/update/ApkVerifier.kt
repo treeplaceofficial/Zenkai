@@ -72,13 +72,13 @@ object ApkVerifier {
             throw VerificationException(Reason.INCOMPATIBLE_SDK)
         }
 
-        // 3. Cryptographic signing-certificate identity comparison
-        val installedCerts = extractCertSha256s(getInstalledPackageInfo(ctx))
-        val candidateCerts = extractCertSha256s(archiveInfo)
+        // 3. Cryptographic signing-certificate lineage comparison (supports Android v3 key rotation)
+        val installedCerts = extractCertHistorySha256(getInstalledPackageInfo(ctx))
+        val candidateCerts = extractCertHistorySha256(archiveInfo)
         if (installedCerts.isEmpty() || candidateCerts.isEmpty()) {
             throw VerificationException(Reason.UNVERIFIABLE_SIGNATURE)
         }
-        if (!UpdateSecurity.signingIdentitiesMatch(installedCerts, candidateCerts)) {
+        if (!UpdateSecurity.signingLineageMatches(installedCerts, candidateCerts)) {
             throw VerificationException(Reason.SIGNATURE_MISMATCH)
         }
 
@@ -118,8 +118,8 @@ object ApkVerifier {
     }
 
     @Suppress("DEPRECATION")
-    private fun extractCertSha256s(info: PackageInfo): Set<String> {
-        val out = LinkedHashSet<String>()
+    private fun extractCertHistorySha256(info: PackageInfo): List<String> {
+        val out = ArrayList<String>()
         if (Build.VERSION.SDK_INT >= 28) {
             val si = info.signingInfo
             if (si != null) {

@@ -65,31 +65,21 @@ object Diagnostics {
 
     private fun mbps(bps: Int) = String.format(Locale.US, "%.0f", bps / 1e6)
 
-    private fun encoders(ctx: Context, sw: Int, sh: Int): List<String> {
+    private fun encoders(ctx: Context, sw: Int, sh: Int, hz: Int): List<String> {
         val out = ArrayList<String>()
-        val kinds = listOf("video/hevc" to "H.265", "video/avc" to "H.264", "video/av01" to "AV1", "video/x-vnd.on2.vp9" to "VP9")
-        val list = runCatching { MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.filter { it.isEncoder } }.getOrDefault(emptyList())
-        for ((mime, label) in kinds) {
-            val found = list.filter { info -> info.supportedTypes.any { it.equals(mime, true) } }
-            if (found.isEmpty()) { out += "$label — " + ctx.getString(R.string.d_none); continue }
-            for (info in found) {
-                val caps = runCatching { info.getCapabilitiesForType(mime) }.getOrNull() ?: continue
-                val v = caps.videoCapabilities ?: continue
-                val hw = if (Build.VERSION.SDK_INT >= 29) info.isHardwareAccelerated else !info.name.startsWith("c2.android") && !info.name.startsWith("OMX.google")
-                val maxW = v.supportedWidths.upper
-                val maxH = v.supportedHeights.upper
-                val w = minOf(sw, sh); val h = maxOf(sw, sh)
-                val fps = runCatching { if (v.isSizeSupported(w, h)) v.getSupportedFrameRatesFor(w, h).upper.toInt() else v.supportedFrameRates.upper }.getOrDefault(0)
-                val modes = buildList {
-                    val e = caps.encoderCapabilities
-                    if (e?.isBitrateModeSupported(MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_VBR) == true) add("VBR")
-                    if (e?.isBitrateModeSupported(MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR) == true) add("CBR")
-                    if (e?.isBitrateModeSupported(MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CQ) == true) add("CQ")
-                }.joinToString("/")
-                val tenBit = mime == "video/hevc" && caps.profileLevels.any { it.profile == MediaCodecInfo.CodecProfileLevel.HEVCProfileMain10 }
-                out += "$label · ${info.name} · " + ctx.getString(if (hw) R.string.d_hw else R.string.d_sw) +
-                    "\n   " + ctx.getString(R.string.d_enc_line, maxW, maxH, fps, mbps(v.bitrateRange.upper), modes) +
-                    if (tenBit) " · 10 bit" else ""
+        val capsList = com.zenkai.recorder.rec.engine.DeviceCapabilitiesRepository.inspectEncoders(sw, sh, hz)
+        val byCodec = capsList.groupBy { it.codecName }
+        for (label in listOf("H.265", "H.264", "AV1")) {
+            val found = byCodec[label].orEmpty()
+            if (found.isEmpty()) {
+                out += "$label — " + ctx.getString(R.string.d_none)
+                continue
+            }
+            for (c in found) {
+                val modes = c.bitrateModes.joinToString("/").ifEmpty { "—" }
+                out += "${c.codecName} · ${c.encoderName} · " + ctx.getString(if (c.hardware) R.string.d_hw else R.string.d_sw) +
+                    "\n   " + ctx.getString(R.string.d_enc_line, c.maxSupportedWidth, c.maxSupportedHeight, c.maxFpsAtScreen, mbps(c.declaredMaxBitrateBps), modes) +
+                    if (c.tenBit) " · 10 bit" else ""
             }
         }
         return out
@@ -109,9 +99,10 @@ object Diagnostics {
             Build.DISPLAY,
             ctx.getString(R.string.d_screen, sw, sh, ctx.resources.displayMetrics.densityDpi, rates.joinToString("/")),
         ))
-        res += Part(ctx.getString(R.string.d_video), encoders(ctx, sw, sh) + ctx.getString(R.string.phone_table).let { title ->
+        val hz = Quality.displayHz(ctx, p)
+        res += Part(ctx.getString(R.string.d_video), encoders(ctx, sw, sh, hz) + ctx.getString(R.string.phone_table).let { title ->
             // The phone check's own figures, when it was run on this system.
-            val runs = PhoneTest.of(p, Quality.displayHz(ctx, p)).runs
+            val runs = PhoneTest.of(p, hz).runs
             title + ": " + if (runs.isEmpty()) ctx.getString(R.string.phone_none) else runs.joinToString("") { "\n   ${codecName(it.mime)} ${it.w}×${it.h}: ${it.fps} FPS" }
         })
         val inputs = AudioCapture.inputs(ctx)

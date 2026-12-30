@@ -24,13 +24,19 @@ object EncoderTest {
     private const val TAG = "EncoderTest"
     private const val EGL_RECORDABLE_ANDROID = 0x3142
 
-    fun run(pick: Pick, seconds: Double = 2.5): Result {
+    fun run(
+        pick: Pick,
+        seconds: Double = 2.5,
+        cancelled: () -> Boolean = { false },
+        onProgress: (Float) -> Unit = {},
+    ): Result {
         var codec: MediaCodec? = null
         var surface: android.view.Surface? = null
         val dpy = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)
         var ctx = EGL14.EGL_NO_CONTEXT
         var surf = EGL14.EGL_NO_SURFACE
         try {
+            if (cancelled()) return Result(false, 0, pick.codec, pick.w, pick.h, pick.bitrate, "cancelled")
             codec = MediaCodec.createByCodecName(pick.codec)
             val f = Encoders.videoFormat(pick).apply {
                 // As fast as it can: here the limit of the encoder is what is measured.
@@ -70,7 +76,7 @@ object EncoderTest {
             var frame = 0L
             val step = 1_000_000_000L / pick.fps
             val began = SystemClock.elapsedRealtime()
-            val limit = (seconds * 1000).toLong()
+            val limit = (seconds * 1000).toLong().coerceAtLeast(1L)
             fun drain() {
                 while (true) {
                     val i = codec.dequeueOutputBuffer(info, 0)
@@ -84,7 +90,11 @@ object EncoderTest {
                     codec.releaseOutputBuffer(i, false)
                 }
             }
-            while (SystemClock.elapsedRealtime() - began < limit) {
+            while (true) {
+                if (cancelled()) return Result(false, 0, pick.codec, pick.w, pick.h, pick.bitrate, "cancelled")
+                val elapsed = SystemClock.elapsedRealtime() - began
+                if (elapsed >= limit) break
+                onProgress((elapsed.toFloat() / limit.toFloat()).coerceIn(0f, 0.99f))
                 // Busy pictures: many coloured blocks moving each frame, like a game or fast scrolling.
                 GLES20.glDisable(GLES20.GL_SCISSOR_TEST)
                 GLES20.glClearColor(rnd.nextFloat(), rnd.nextFloat(), rnd.nextFloat(), 1f)
@@ -102,6 +112,7 @@ object EncoderTest {
                 frame++
                 drain()
             }
+            onProgress(1f)
             codec.signalEndOfInputStream()
             val end = SystemClock.elapsedRealtime() + 1500
             while (SystemClock.elapsedRealtime() < end) {

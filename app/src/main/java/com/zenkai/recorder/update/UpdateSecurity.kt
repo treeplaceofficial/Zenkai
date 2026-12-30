@@ -76,15 +76,23 @@ object UpdateSecurity {
     }
 
     /**
-     * Cryptographically compares normalized SHA-256 signing certificate fingerprints.
-     * Requires both sets to be non-empty and share at least one valid signing certificate
-     * (handling both single-signer and Android signing-certificate rotation histories).
+     * Cryptographically verifies Android signing-certificate lineage (supports key rotation).
+     * Requires both lists to be non-empty; for rotated keys, the installed signer must appear in
+     * the candidate's ordered `signingCertificateHistory` (never a blind single-hash swap).
      */
-    fun signingIdentitiesMatch(installedCerts: Set<String>, candidateCerts: Set<String>): Boolean {
-        if (installedCerts.isEmpty() || candidateCerts.isEmpty()) return false
-        val normInstalled = installedCerts.mapNotNull(::parseSha256Digest).toSet()
-        val normCandidate = candidateCerts.mapNotNull(::parseSha256Digest).toSet()
+    fun signingLineageMatches(installedHistory: List<String>, candidateHistory: List<String>): Boolean {
+        val normInstalled = installedHistory.mapNotNull(::parseSha256Digest)
+        val normCandidate = candidateHistory.mapNotNull(::parseSha256Digest)
         if (normInstalled.isEmpty() || normCandidate.isEmpty()) return false
-        return normInstalled.any { it in normCandidate }
+        val installedCurrent = normInstalled.last()
+        // Same signing key without rotation.
+        if (normCandidate.last() == installedCurrent) return true
+        // Valid Android v3 rotation: candidate's signing history must include the installed signer before the new key.
+        val idx = normCandidate.indexOf(installedCurrent)
+        return idx >= 0 && idx < normCandidate.lastIndex
     }
+
+    /** Backwards-compatible set wrapper delegating to ordered lineage check. */
+    fun signingIdentitiesMatch(installedCerts: Set<String>, candidateCerts: Set<String>): Boolean =
+        signingLineageMatches(installedCerts.toList(), candidateCerts.toList())
 }
