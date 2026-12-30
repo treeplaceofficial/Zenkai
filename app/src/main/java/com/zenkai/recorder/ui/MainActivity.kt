@@ -57,6 +57,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -471,7 +472,7 @@ private fun Root(
                                         trimBackProgress = backEvent.progress.coerceIn(0f, 1f)
                                     }
                                     trimBackProgress = 0f
-                                    navController.popBackStack()
+                                    navController.popBackStack(Routes.TRIM, inclusive = true)
                                 } catch (_: CancellationException) {
                                     trimBackProgress = 0f
                                 }
@@ -491,7 +492,7 @@ private fun Root(
                             ) {
                                 TrimScreen(
                                     onTrim = { item, outside -> openViewerRoute(item, trim = true, outside = outside) },
-                                    onBack = { navController.popBackStack() },
+                                    onBack = { navController.popBackStack(Routes.TRIM, inclusive = true) },
                                 )
                             }
                         }
@@ -515,8 +516,13 @@ private fun Root(
                                     )
                             },
                         ) {
-                            val req = vm.activeViewer
+                            val req = remember { vm.activeViewer }
                             if (req != null) {
+                                DisposableEffect(req.item.uri) {
+                                    onDispose {
+                                        vm.closeViewer(expectedUri = req.item.uri)
+                                    }
+                                }
                                 Box(Modifier.fillMaxSize().background(Color.Black)) {
                                     Viewer(
                                         item = req.item,
@@ -524,13 +530,15 @@ private fun Root(
                                         outside = req.outside,
                                         playerHolder = vm.playerHolder,
                                         onClose = {
-                                            vm.closeViewer()
-                                            navController.popBackStack()
+                                            vm.pauseViewer()
+                                            navController.popBackStack(Routes.VIEWER, inclusive = true)
                                         },
                                     )
                                 }
                             } else {
-                                LaunchedEffect(Unit) { navController.popBackStack() }
+                                LaunchedEffect(Unit) {
+                                    navController.popBackStack(Routes.VIEWER, inclusive = true)
+                                }
                             }
                         }
                     }
