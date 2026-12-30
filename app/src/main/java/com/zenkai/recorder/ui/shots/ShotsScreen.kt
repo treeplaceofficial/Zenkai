@@ -43,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.zenkai.recorder.ui.player.registerViewerAnchor
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -115,6 +116,7 @@ fun ShotsScreen(onOpen: (Item) -> Unit) {
                         placementSpec = androidx.compose.animation.core.spring(stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow),
                         fadeOutSpec = androidx.compose.animation.core.tween(120),
                     ).fillMaxWidth().aspectRatio(0.6f).clip(ShotTileShape)
+                        .registerViewerAnchor(item.uri, 12.dp)
                         .border(if (on) 2.dp else 1.dp, if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), ShotTileShape)
                         .combinedClickable(
                             onClick = { if (choosing) { if (on) picked.remove(item.uri) else picked.add(item.uri) } else onOpen(item) },

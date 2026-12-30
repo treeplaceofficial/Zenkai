@@ -219,6 +219,12 @@ fun Viewer(
     trim: Boolean = false,
     outside: Boolean = false,
     playerHolder: ExoPlayerHolder? = null,
+    controlsAlpha: Float = 1f,
+    isClosing: Boolean = false,
+    closingSnapshot: Bitmap? = null,
+    dismissState: ViewerDismissState? = null,
+    onRegisterFrameCapture: ((() -> Bitmap?)?) -> Unit = {},
+    onInteractiveDismiss: () -> Unit = {},
     onClose: () -> Unit,
 ) {
     val delete = rememberDeleter(onClose)
@@ -235,6 +241,12 @@ fun Viewer(
                 startTrim = trim,
                 outside = outside,
                 playerHolder = playerHolder,
+                controlsAlpha = controlsAlpha,
+                isClosing = isClosing,
+                closingSnapshot = closingSnapshot,
+                dismissState = dismissState,
+                onRegisterFrameCapture = onRegisterFrameCapture,
+                onInteractiveDismiss = onInteractiveDismiss,
                 onClose = onClose,
                 onInfo = { info = true },
                 onRename = { renaming = true },
@@ -244,6 +256,9 @@ fun Viewer(
             PhotoViewerContent(
                 item = item,
                 outside = outside,
+                controlsAlpha = controlsAlpha,
+                dismissState = dismissState,
+                onInteractiveDismiss = onInteractiveDismiss,
                 onClose = onClose,
                 onInfo = { info = true },
                 onRename = { renaming = true },
@@ -270,7 +285,16 @@ private fun ViewerTopBar(
     modifier: Modifier = Modifier,
 ) {
     val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
     var menuOpen by remember { mutableStateOf(false) }
+
+    fun afterMenuDismiss(action: () -> Unit) {
+        menuOpen = false
+        scope.launch {
+            delay(130L)
+            action()
+        }
+    }
 
     Row(
         modifier = modifier
@@ -333,7 +357,7 @@ private fun ViewerTopBar(
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.rename)) },
                         leadingIcon = { Icon(Icons.Rounded.DriveFileRenameOutline, null) },
-                        onClick = { menuOpen = false; onRename() },
+                        onClick = { afterMenuDismiss(onRename) },
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.open_with)) },
@@ -343,7 +367,7 @@ private fun ViewerTopBar(
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
                         leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = MaterialTheme.colorScheme.error) },
-                        onClick = { menuOpen = false; onDelete() },
+                        onClick = { afterMenuDismiss(onDelete) },
                     )
                 }
             }
@@ -358,6 +382,12 @@ private fun VideoPlayerContent(
     startTrim: Boolean,
     outside: Boolean,
     playerHolder: ExoPlayerHolder?,
+    controlsAlpha: Float,
+    isClosing: Boolean,
+    closingSnapshot: Bitmap?,
+    dismissState: ViewerDismissState?,
+    onRegisterFrameCapture: ((() -> Bitmap?)?) -> Unit,
+    onInteractiveDismiss: () -> Unit,
     onClose: () -> Unit,
     onInfo: () -> Unit,
     onRename: () -> Unit,
@@ -381,7 +411,19 @@ private fun VideoPlayerContent(
         player.pause()
     }
 
-    var isPlaying by remember { mutableStateOf(player.isPlaying) }
+    // Initialize from playWhenReady so autoplay starts with Pause icon (no ▶ -> ❚❚ flicker).
+    var isPlaying by remember(item.uri) { mutableStateOf(player.isPlaying || player.playWhenReady) }
+    var firstFrameRendered by remember(item.uri) { mutableStateOf(false) }
+    val cachedThumb = remember(item.uri) { com.zenkai.recorder.media.Thumbs.cached(item) }
+    var playerViewRef by remember { mutableStateOf<PlayerView?>(null) }
+
+    DisposableEffect(item.uri, playerViewRef) {
+        onRegisterFrameCapture {
+            (playerViewRef?.videoSurfaceView as? android.view.TextureView)?.bitmap
+        }
+        onDispose { onRegisterFrameCapture(null) }
+    }
+
     var duration by remember { mutableLongStateOf(item.duration.coerceAtLeast(player.duration.coerceAtLeast(0L))) }
     var position by remember { mutableLongStateOf(player.currentPosition.coerceAtLeast(0L)) }
     var isHdr by remember { mutableStateOf(false) }
@@ -417,7 +459,8 @@ private fun VideoPlayerContent(
     var busyProgress by remember { mutableFloatStateOf(0f) }
     val marks = remember(item.name) { com.zenkai.recorder.core.Marks.get(ctx, item.name) }
 
-    BackHandler {
+    // Intercept Back only when locked/trimming (or standalone without GalleryViewerOverlay PredictiveBackHandler).
+    BackHandler(enabled = locked || trimming || dismissState == null) {
         when {
             locked -> locked = false
             trimming && !busy -> trimming = false
@@ -446,9 +489,22 @@ private fun VideoPlayerContent(
         }
         refreshTracks(player.currentTracks)
         val listener = object : Player.Listener {
+            override fun onRenderedFirstFrame() {
+                firstFrameRendered = true
+            }
+
             override fun onIsPlayingChanged(playing: Boolean) {
-                isPlaying = playing
-                if (!playing) hudVisible = true
+                isPlaying = playing || (player.playWhenReady && player.playbackState == Player.STATE_BUFFERING)
+                if (!isPlaying) hudVisible = true
+            }
+
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                if (!playWhenReady) {
+                    isPlaying = false
+                    hudVisible = true
+                } else if (player.playbackState != Player.STATE_ENDED) {
+                    isPlaying = true
+                }
             }
 
             override fun onTracksChanged(tracks: Tracks) {
@@ -456,6 +512,10 @@ private fun VideoPlayerContent(
             }
 
             override fun onPlaybackStateChanged(state: Int) {
+                if (state == Player.STATE_ENDED) {
+                    isPlaying = false
+                    hudVisible = true
+                }
                 if (state == Player.STATE_READY && player.duration > 0L) {
                     duration = player.duration
                 }
@@ -586,9 +646,9 @@ private fun VideoPlayerContent(
                     },
                 )
             }
-            // Horizontal seek & vertical brightness (left) / volume (right) with 32dp edge dead-zone.
-            .pointerInput(locked, trimming, duration, containerSize) {
-                var mode = 0 // 0 undecided, 1 horizontal seek, 2 brightness, 3 volume
+            // Horizontal seek, left brightness, right volume, and center swipe-down dismiss (32dp edge dead-zone).
+            .pointerInput(locked, trimming, duration, containerSize, dismissState) {
+                var mode = 0 // 0 undecided, 1 horizontal seek, 2 brightness, 3 volume, 4 swipe-down dismiss
                 var startX = 0f
                 var startPos = 0L
                 var dragSeekMs = 0L
@@ -621,7 +681,11 @@ private fun VideoPlayerContent(
                             if (kotlin.math.abs(dragAmount.x) > kotlin.math.abs(dragAmount.y) * 1.2f) {
                                 mode = 1
                             } else if (kotlin.math.abs(dragAmount.y) > kotlin.math.abs(dragAmount.x) * 1.2f) {
-                                mode = if (startX < w / 2f) 2 else 3
+                                mode = when {
+                                    dismissState != null && startX in (w * 0.28f)..(w * 0.72f) && dragAmount.y > 0f -> 4
+                                    startX < w / 2f -> 2
+                                    else -> 3
+                                }
                             } else {
                                 return@detectDragGestures
                             }
@@ -653,38 +717,74 @@ private fun VideoPlayerContent(
                                 runCatching { audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, nextVol, 0) }
                                 gestureBanner = "${(frac * 100).toInt()}%"
                             }
+                            4 -> {
+                                dismissState?.let { ds ->
+                                    ds.isDragging = true
+                                    ds.dragOffsetX += dragAmount.x * 0.85f
+                                    ds.dragOffsetY = (ds.dragOffsetY + dragAmount.y).coerceAtLeast(0f)
+                                }
+                            }
                         }
                     },
                     onDragEnd = {
                         if (mode == 1 && duration > 0L) {
                             player.seekTo(dragSeekMs)
+                        } else if (mode == 4) {
+                            val h = containerSize.height.toFloat().coerceAtLeast(1f)
+                            val ds = dismissState
+                            if (ds != null && ds.dragOffsetY > h * 0.14f) {
+                                onInteractiveDismiss()
+                            } else {
+                                ds?.resetDrag()
+                            }
                         }
                         gestureBanner = null
                         mode = 0
                     },
                     onDragCancel = {
+                        if (mode == 4) dismissState?.resetDrag()
                         gestureBanner = null
                         mode = 0
                     },
                 )
             },
     ) {
-        // SurfaceView is default in PlayerView — prioritized for HDR, DRM, and performance.
+        // Zero-latency static frame: shows cached thumbnail until onRenderedFirstFrame,
+        // and switches to the captured TextureView frame (or cached thumb) during close animation.
+        val staticFrame = if (isClosing) (closingSnapshot ?: cachedThumb) else cachedThumb
+        if (staticFrame != null && (!firstFrameRendered || isClosing)) {
+            Image(
+                bitmap = staticFrame.asImageBitmap(),
+                contentDescription = item.name,
+                contentScale = if (cropMode) ContentScale.Crop else ContentScale.Fit,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+
+        // TextureView-backed PlayerView supports smooth scaling, corner clipping, and alpha fades
+        // without SurfaceView punch-through artifacts over the list on close.
         AndroidView(
             factory = { c ->
-                PlayerView(c).apply {
+                val pv = android.view.LayoutInflater.from(c)
+                    .inflate(R.layout.zenkai_texture_player_view, null, false) as PlayerView
+                pv.apply {
                     this.player = player
                     useController = false
                     setKeepContentOnPlayerReset(true)
-                    setBackgroundColor(android.graphics.Color.BLACK)
+                    setBackgroundColor(android.graphics.Color.TRANSPARENT)
                     resizeMode = if (cropMode) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT
-                }
+                }.also { playerViewRef = it }
             },
             update = { pv ->
+                playerViewRef = pv
                 if (pv.player !== player) pv.player = player
                 pv.resizeMode = if (cropMode) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT
             },
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    alpha = if (firstFrameRendered && !isClosing) 1f else 0f
+                },
         )
 
         // Compact gesture feedback pill (2x, ±5s, seek time, brightness %, volume %).
@@ -709,14 +809,15 @@ private fun VideoPlayerContent(
         // Lock badge when player controls are locked.
         if (locked) {
             AnimatedVisibility(
-                visible = hudVisible,
+                visible = hudVisible && controlsAlpha > 0.05f,
                 enter = fadeIn(),
                 exit = fadeOut(),
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .statusBarsPadding()
                     .balancedCutoutHorizontalPadding()
-                    .padding(16.dp),
+                    .padding(16.dp)
+                    .graphicsLayer { alpha = controlsAlpha },
             ) {
                 Surface(
                     onClick = { locked = false; hudVisible = true; hudTick++ },
@@ -737,12 +838,14 @@ private fun VideoPlayerContent(
             return@Box
         }
 
-        // Top HUD bar
+        // Top HUD bar (fades in on the final phase of opening and hides immediately during drag/close)
         AnimatedVisibility(
-            visible = hudVisible,
+            visible = hudVisible && controlsAlpha > 0.05f,
             enter = fadeIn(),
             exit = fadeOut(),
-            modifier = Modifier.align(Alignment.TopCenter),
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .graphicsLayer { alpha = controlsAlpha },
         ) {
             ViewerTopBar(
                 item = item,
@@ -758,10 +861,12 @@ private fun VideoPlayerContent(
 
         // Center transport HUD: -1f (paused) · -5s · Play/Pause (64dp) · +5s · +1f (paused)
         AnimatedVisibility(
-            visible = hudVisible && !trimming,
+            visible = hudVisible && !trimming && controlsAlpha > 0.05f,
             enter = fadeIn(),
             exit = fadeOut(),
-            modifier = Modifier.align(Alignment.Center),
+            modifier = Modifier
+                .align(Alignment.Center)
+                .graphicsLayer { alpha = controlsAlpha },
         ) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -818,10 +923,12 @@ private fun VideoPlayerContent(
 
         // Bottom HUD (timeline + single horizontally scrollable toolbar, or compact trim panel)
         AnimatedVisibility(
-            visible = hudVisible || trimming,
+            visible = (hudVisible || trimming) && controlsAlpha > 0.05f,
             enter = fadeIn(),
             exit = fadeOut(),
-            modifier = Modifier.align(Alignment.BottomCenter),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .graphicsLayer { alpha = controlsAlpha },
         ) {
             if (trimming) {
                 TrimOverlayPanel(
@@ -1287,6 +1394,9 @@ private fun TrimOverlayPanel(
 private fun PhotoViewerContent(
     item: Item,
     outside: Boolean,
+    controlsAlpha: Float,
+    dismissState: ViewerDismissState?,
+    onInteractiveDismiss: () -> Unit,
     onClose: () -> Unit,
     onInfo: () -> Unit,
     onRename: () -> Unit,
@@ -1298,10 +1408,11 @@ private fun PhotoViewerContent(
     var ox by remember { mutableFloatStateOf(0f) }
     var oy by remember { mutableFloatStateOf(0f) }
     var containerSize by remember { mutableStateOf(IntSize.Zero) }
+    val cachedThumb = remember(item.uri) { com.zenkai.recorder.media.Thumbs.cached(item) }
 
     SyncSystemBars(hudVisible = hudVisible)
 
-    BackHandler {
+    BackHandler(enabled = scale > 1.01f || dismissState == null) {
         if (scale > 1.01f) {
             scale = 1f; ox = 0f; oy = 0f
         } else {
@@ -1337,6 +1448,28 @@ private fun PhotoViewerContent(
             .fillMaxSize()
             .background(Color.Black)
             .onSizeChanged { containerSize = it }
+            .pointerInput(dismissState, containerSize) {
+                detectDragGestures(
+                    onDrag = { change, dragAmount ->
+                        if (scale <= 1.01f && dismissState != null && (dismissState.isDragging || (dragAmount.y > 0f && kotlin.math.abs(dragAmount.y) > kotlin.math.abs(dragAmount.x) * 1.15f))) {
+                            change.consume()
+                            dismissState.isDragging = true
+                            dismissState.dragOffsetX += dragAmount.x * 0.85f
+                            dismissState.dragOffsetY = (dismissState.dragOffsetY + dragAmount.y).coerceAtLeast(0f)
+                        }
+                    },
+                    onDragEnd = {
+                        val ds = dismissState
+                        if (ds != null && ds.isDragging) {
+                            val h = containerSize.height.toFloat().coerceAtLeast(1f)
+                            if (ds.dragOffsetY > h * 0.14f) onInteractiveDismiss() else ds.resetDrag()
+                        }
+                    },
+                    onDragCancel = {
+                        dismissState?.resetDrag()
+                    },
+                )
+            }
             .pointerInput(Unit) {
                 detectTransformGestures { _, pan, zoom, _ ->
                     val nextScale = (scale * zoom).coerceIn(1f, 5f)
@@ -1368,7 +1501,8 @@ private fun PhotoViewerContent(
         if (isGif && android.os.Build.VERSION.SDK_INT >= 28) {
             GifPart(item)
         } else {
-            bmp?.let {
+            val displayBmp = bmp ?: cachedThumb
+            displayBmp?.let {
                 Image(
                     bitmap = it.asImageBitmap(),
                     contentDescription = item.name,
@@ -1386,10 +1520,12 @@ private fun PhotoViewerContent(
         }
 
         AnimatedVisibility(
-            visible = hudVisible,
+            visible = hudVisible && controlsAlpha > 0.05f,
             enter = fadeIn(),
             exit = fadeOut(),
-            modifier = Modifier.align(Alignment.TopCenter),
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .graphicsLayer { alpha = controlsAlpha },
         ) {
             ViewerTopBar(
                 item = item,

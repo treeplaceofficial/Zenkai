@@ -129,10 +129,12 @@ import com.zenkai.recorder.ui.openOverlaySettings
 import com.zenkai.recorder.ui.plan
 import com.zenkai.recorder.ui.prefs
 import com.zenkai.recorder.ui.save
+import com.zenkai.recorder.ui.player.registerViewerAnchor
 import com.zenkai.recorder.ui.theme.RecRed
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 private val VideoThumbShape = RoundedCornerShape(14.dp)
 private val VideoDurShape = RoundedCornerShape(6.dp)
@@ -149,6 +151,7 @@ fun VideosScreen(
     onSettings: () -> Unit,
     onTrimTool: () -> Unit = {},
     fab: @Composable () -> Unit = {},
+    wide: Boolean = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600,
 ) {
     val ctx = LocalContext.current
     val p = prefs()
@@ -187,7 +190,6 @@ fun VideosScreen(
         }
     }
 
-    val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
     val navBottom = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
@@ -485,7 +487,15 @@ fun VideoRow(
     note: String? = null,
 ) {
     val ctx = LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     var menu by remember { mutableStateOf(false) }
+    fun afterMenuDismiss(action: () -> Unit) {
+        menu = false
+        scope.launch {
+            delay(130L)
+            action()
+        }
+    }
     val title = remember(v.name) { v.name.substringBeforeLast('.') }
     val durText = remember(v.duration) { if (v.duration > 0) fmtDur(v.duration) else null }
     val metaText = remember(v.size, v.width, v.height) {
@@ -502,7 +512,13 @@ fun VideoRow(
             .padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(112.dp).height(68.dp).clip(VideoThumbShape)) {
+        Box(
+            Modifier
+                .width(112.dp)
+                .height(68.dp)
+                .registerViewerAnchor(v.uri, 14.dp)
+                .clip(VideoThumbShape),
+        ) {
             Thumb(v, Modifier.fillMaxSize())
             if (durText != null) Text(
                 durText, color = Color.White, style = MaterialTheme.typography.labelSmall,
@@ -531,9 +547,9 @@ fun VideoRow(
                 onShare?.let { DropdownMenuItem(text = { Text(stringResource(R.string.share)) }, leadingIcon = { Icon(Icons.Outlined.Share, null) }, onClick = { menu = false; it() }) }
                 onFav?.let { DropdownMenuItem(text = { Text(stringResource(if (fav) R.string.fav_off else R.string.fav_on)) }, leadingIcon = { Icon(if (fav) Icons.Rounded.Star else Icons.Outlined.StarOutline, null) }, onClick = { menu = false; it() }) }
                 onTrim?.let { DropdownMenuItem(text = { Text(stringResource(R.string.trim)) }, leadingIcon = { Icon(Icons.Outlined.ContentCut, null) }, onClick = { menu = false; it() }) }
-                onRename?.let { DropdownMenuItem(text = { Text(stringResource(R.string.rename)) }, leadingIcon = { Icon(Icons.Outlined.DriveFileRenameOutline, null) }, onClick = { menu = false; it() }) }
-                onInfo?.let { DropdownMenuItem(text = { Text(stringResource(R.string.info)) }, leadingIcon = { Icon(Icons.Outlined.Info, null) }, onClick = { menu = false; it() }) }
-                onDelete?.let { DropdownMenuItem(text = { Text(stringResource(R.string.delete)) }, leadingIcon = { Icon(Icons.Rounded.Delete, null) }, onClick = { menu = false; it() }) }
+                onRename?.let { DropdownMenuItem(text = { Text(stringResource(R.string.rename)) }, leadingIcon = { Icon(Icons.Outlined.DriveFileRenameOutline, null) }, onClick = { afterMenuDismiss(it) }) }
+                onInfo?.let { DropdownMenuItem(text = { Text(stringResource(R.string.info)) }, leadingIcon = { Icon(Icons.Outlined.Info, null) }, onClick = { afterMenuDismiss(it) }) }
+                onDelete?.let { DropdownMenuItem(text = { Text(stringResource(R.string.delete)) }, leadingIcon = { Icon(Icons.Rounded.Delete, null) }, onClick = { afterMenuDismiss(it) }) }
             }
         }
     }
