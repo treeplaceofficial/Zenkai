@@ -45,7 +45,9 @@ object UpdateManifest {
      * Pinned trusted manifest public keys (`keyId` -> X.509 SPKI DER in Base64).
      * Populated when the repository owner provisions `ZENKAI_MANIFEST_PRIVATE_KEY_PEM` in CI.
      */
-    val TRUSTED_PUBLIC_KEYS: Map<String, String> = emptyMap()
+    val TRUSTED_PUBLIC_KEYS: Map<String, String> = mapOf(
+        "zenkai-manifest-ec256-v1" to "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5oo3NMEb0nrLtyIRgHpHLdewwWILMHMs9OX6EymYlK9NuzuiarmT1WzJS7GwiUfxkCur2p1btgtOF0UY43vOXw==",
+    )
 
     fun canonicalBytes(p: Payload): ByteArray = buildString {
         append("v").append(p.formatVersion).append('\n')
