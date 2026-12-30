@@ -148,6 +148,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Clean crossfade rotation across all Android shells (prevents angled dual-layout doubling).
+        window.attributes = window.attributes.apply {
+            rotationAnimation = android.view.WindowManager.LayoutParams.ROTATION_ANIMATION_CROSSFADE
+        }
         handle(intent)
         lifecycle.addObserver(LifecycleEventObserver { _, e ->
             if (e == Lifecycle.Event.ON_RESUME) App.visible = true else if (e == Lifecycle.Event.ON_PAUSE) App.visible = false
@@ -295,7 +299,9 @@ private fun Root(
     val currentTab = pagerState.currentPage
     val pageProgress = pagerState.currentPage + pagerState.currentPageOffsetFraction
     val viewerOpen = vm.activeViewer != null
-    val showDock = currentRoute == Routes.MAIN_TABS && !(currentTab == 2 && vm.settingsSubOpen) && !overlayHost.hasFullScreen && !viewerOpen
+    // Do NOT toggle showDock on viewerOpen: GalleryViewerOverlay renders above the entire root UI
+    // (including NavigationBar / NavigationRail) so the scrim softly fades nav bars without snapping.
+    val showDock = currentRoute == Routes.MAIN_TABS && !(currentTab == 2 && vm.settingsSubOpen) && !overlayHost.hasFullScreen
 
     BackHandler(
         enabled = currentRoute == Routes.MAIN_TABS &&
@@ -338,48 +344,6 @@ private fun Root(
             )
         }
 
-        // Preserve HorizontalPager & tab subtrees across portrait <-> landscape switches without teardown/doubling.
-        val movablePager = remember {
-            movableContentOf<Modifier, Boolean> { m, isWide ->
-                HorizontalPager(
-                    state = pagerState,
-                    beyondViewportPageCount = 3,
-                    userScrollEnabled = !vm.settingsSubOpen && currentRoute == Routes.MAIN_TABS && vm.activeViewer == null,
-                    modifier = m.fillMaxSize(),
-                ) { page ->
-                    Box(
-                        Modifier
-                            .fillMaxSize()
-                            .balancedCutoutHorizontalPadding(),
-                        contentAlignment = Alignment.TopCenter,
-                    ) {
-                        Box(
-                            Modifier
-                                .fillMaxSize()
-                                .widthIn(max = if (page == 0 || page == 1) 1400.dp else ZenkaiDesignGrid.SettingsMaxWidth),
-                        ) {
-                            when (page) {
-                                0 -> VideosScreen(
-                                    onOpen = { item, trim -> openViewerRoute(item, trim) },
-                                    onSettings = {
-                                        scope.launch {
-                                            pagerState.animateScrollToPage(2, animationSpec = ZenkaiMotion.TabSpring)
-                                        }
-                                    },
-                                    onTrimTool = { navController.navigate(Routes.TRIM) { launchSingleTop = true } },
-                                    fab = { RecordFab(onRecord = record) },
-                                    wide = isWide,
-                                )
-                                1 -> ShotsScreen(onOpen = { openViewerRoute(it) })
-                                2 -> SettingsScreen(onSubPageChange = { vm.onSettingsSubChanged(it) })
-                                else -> SupportScreen()
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.surface,
@@ -402,11 +366,12 @@ private fun Root(
                             exitTransition = { ZenkaiMotion.parentParallaxExit(isRtl) },
                             popEnterTransition = { ZenkaiMotion.parentParallaxPopEnter(isRtl) },
                         ) {
-                            // Single synchronous layout pass: derive wide directly from window constraints (no rotation doubling).
+                            // Single stable Row scaffold + synchronous BoxWithConstraints: HorizontalPager never
+                            // changes parent container across portrait <-> landscape switches (zero layout doubling).
                             BoxWithConstraints(Modifier.fillMaxSize()) {
                                 val wide = maxWidth >= 600.dp
-                                if (wide) {
-                                    Row(Modifier.fillMaxSize()) {
+                                Row(Modifier.fillMaxSize()) {
+                                    if (wide) {
                                         NavigationRail(
                                             containerColor = MaterialTheme.colorScheme.surfaceContainer,
                                             modifier = Modifier.fillMaxHeight().systemBarsPadding(),
@@ -433,12 +398,45 @@ private fun Root(
                                                 )
                                             }
                                         }
-                                        movablePager(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding(), true)
                                     }
-                                } else {
-                                    Box(Modifier.fillMaxSize()) {
-                                        movablePager(Modifier.fillMaxSize(), false)
-                                        if (showDock) {
+                                    Box(Modifier.weight(1f).fillMaxHeight()) {
+                                        HorizontalPager(
+                                            state = pagerState,
+                                            beyondViewportPageCount = 1,
+                                            userScrollEnabled = !vm.settingsSubOpen && currentRoute == Routes.MAIN_TABS && !viewerOpen,
+                                            modifier = if (wide) Modifier.fillMaxSize().navigationBarsPadding() else Modifier.fillMaxSize(),
+                                        ) { page ->
+                                            Box(
+                                                Modifier
+                                                    .fillMaxSize()
+                                                    .balancedCutoutHorizontalPadding(),
+                                                contentAlignment = Alignment.TopCenter,
+                                            ) {
+                                                Box(
+                                                    Modifier
+                                                        .fillMaxSize()
+                                                        .widthIn(max = if (page == 0 || page == 1) 1400.dp else ZenkaiDesignGrid.SettingsMaxWidth),
+                                                ) {
+                                                    when (page) {
+                                                        0 -> VideosScreen(
+                                                            onOpen = { item, trim -> openViewerRoute(item, trim) },
+                                                            onSettings = {
+                                                                scope.launch {
+                                                                    pagerState.animateScrollToPage(2, animationSpec = ZenkaiMotion.TabSpring)
+                                                                }
+                                                            },
+                                                            onTrimTool = { navController.navigate(Routes.TRIM) { launchSingleTop = true } },
+                                                            fab = { RecordFab(onRecord = record) },
+                                                            wide = wide,
+                                                        )
+                                                        1 -> ShotsScreen(onOpen = { openViewerRoute(it) })
+                                                        2 -> SettingsScreen(onSubPageChange = { vm.onSettingsSubChanged(it) })
+                                                        else -> SupportScreen()
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        if (!wide && showDock) {
                                             FloatingGlassNavBar(
                                                 tabs = tabs,
                                                 selectedTab = currentTab,
