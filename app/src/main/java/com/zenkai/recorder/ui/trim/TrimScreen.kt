@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -108,21 +109,41 @@ fun TrimScreen(onTrim: (Item, Boolean) -> Unit, onBack: (() -> Unit)? = null) {
         )
 
         val navBottom = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-        LazyVerticalGrid(GridCells.Adaptive(380.dp), Modifier.weight(1f), contentPadding = PaddingValues(bottom = if (joining) 16.dp else navBottom + 32.dp)) {
+        androidx.compose.foundation.layout.BoxWithConstraints(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            contentAlignment = androidx.compose.ui.Alignment.TopCenter,
+        ) {
+        val wide = maxWidth >= 600.dp
+        LazyVerticalGrid(
+            GridCells.Adaptive(380.dp),
+            Modifier.fillMaxSize().widthIn(max = 1400.dp),
+            contentPadding = PaddingValues(bottom = if (joining) 16.dp else navBottom + 32.dp),
+        ) {
             item(key = "top", span = { GridItemSpan(maxLineSpan) }) {
                 Column {
                     Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
                         if (!joining) {
                             val btnShape = RoundedCornerShape(com.zenkai.recorder.ui.theme.ZenkaiTokens.CardRadius)
-                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Button(onClick = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) }, modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp), shape = btnShape) {
-                                    Icon(Icons.Outlined.ContentCut, null); Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.add_video))
+                            if (wide) {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    Button(onClick = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = btnShape) {
+                                        Icon(Icons.Outlined.ContentCut, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.add_video), maxLines = 1)
+                                    }
+                                    FilledTonalButton(onClick = { joining = true; order.clear() }, enabled = videos.size >= 2, modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = btnShape) {
+                                        Icon(Icons.AutoMirrored.Outlined.CallMerge, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.join_long), maxLines = 1)
+                                    }
                                 }
-                                FilledTonalButton(onClick = { joining = true; order.clear() }, enabled = videos.size >= 2, modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp), shape = btnShape) {
-                                    Icon(Icons.AutoMirrored.Outlined.CallMerge, null); Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.join_long))
+                            } else {
+                                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Button(onClick = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) }, modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp), shape = btnShape) {
+                                        Icon(Icons.Outlined.ContentCut, null); Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.add_video))
+                                    }
+                                    FilledTonalButton(onClick = { joining = true; order.clear() }, enabled = videos.size >= 2, modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp), shape = btnShape) {
+                                        Icon(Icons.AutoMirrored.Outlined.CallMerge, null); Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.join_long))
+                                    }
                                 }
                             }
-                            Text(stringResource(R.string.trim_tab_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp))
+                            Text(stringResource(R.string.trim_tab_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
                         } else {
                             Text(stringResource(R.string.join_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -144,6 +165,7 @@ fun TrimScreen(onTrim: (Item, Boolean) -> Unit, onBack: (() -> Unit)? = null) {
                 )
             }
         }
+        } // end BoxWithConstraints
         if (joining) Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
             Row(Modifier.navigationBarsPadding().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(onClick = { joining = false; order.clear() }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.cancel)) }

@@ -607,11 +607,13 @@ private fun ZenkaiSheetSurface(content: @Composable ColumnScope.() -> Unit) {
     val light = ZenkaiGlassSurface.isLight(cs)
     val baseColor = ZenkaiGlassSurface.modalBaseColor(cs)
     val sheetInteraction = remember { MutableInteractionSource() }
+    val maxSheetHeight = (LocalConfiguration.current.screenHeightDp * 0.88f).dp
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .widthIn(max = ZenkaiDesignGrid.SheetMaxWidth)
+            .heightIn(max = maxSheetHeight)
             .shadow(
                 elevation = if (light) 16.dp else 24.dp,
                 shape = ZenkaiDesignGrid.SheetShape,
@@ -659,7 +661,9 @@ private fun ZenkaiGlassDialogCard(
     val light = ZenkaiGlassSurface.isLight(cs)
     val baseColor = ZenkaiGlassSurface.modalBaseColor(cs)
     val dividerColor = cs.outlineVariant.copy(alpha = 0.55f)
-    val maxHeight = (LocalConfiguration.current.screenHeightDp * 0.72f).dp
+    val scrollbarColor = cs.onSurfaceVariant.copy(alpha = 0.35f)
+    val cfg = LocalConfiguration.current
+    val maxHeight = (cfg.screenHeightDp * if (cfg.screenWidthDp >= 600) 0.88f else 0.84f).dp
     val cardInteraction = remember { MutableInteractionSource() }
 
     Column(
@@ -707,13 +711,27 @@ private fun ZenkaiGlassDialogCard(
                                         strokeWidth = stroke,
                                     )
                                 }
+                                // Subtle vertical scrollbar indicator whenever content overflows.
+                                if (scrollState.maxValue > 0 && size.height > 24f) {
+                                    val totalH = size.height + scrollState.maxValue
+                                    val thumbH = ((size.height / totalH) * size.height).coerceIn(28f, size.height * 0.65f)
+                                    val frac = scrollState.value.toFloat() / scrollState.maxValue.toFloat()
+                                    val thumbY = frac * (size.height - thumbH)
+                                    val barW = 3.dp.toPx()
+                                    drawRoundRect(
+                                        color = scrollbarColor,
+                                        topLeft = Offset(size.width - barW, thumbY),
+                                        size = androidx.compose.ui.geometry.Size(barW, thumbH),
+                                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(barW / 2f, barW / 2f),
+                                    )
+                                }
                             },
                     ) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .verticalScroll(scrollState)
-                                .padding(bottom = 6.dp),
+                                .padding(end = if (scrollState.maxValue > 0) 8.dp else 0.dp, bottom = 6.dp),
                             content = text,
                         )
                         if (scrollState.canScrollBackward) {
@@ -721,7 +739,7 @@ private fun ZenkaiGlassDialogCard(
                                 modifier = Modifier
                                     .align(Alignment.TopCenter)
                                     .fillMaxWidth()
-                                    .height(16.dp)
+                                    .height(14.dp)
                                     .background(
                                         Brush.verticalGradient(
                                             listOf(baseColor, Color.Transparent),
@@ -734,7 +752,7 @@ private fun ZenkaiGlassDialogCard(
                                 modifier = Modifier
                                     .align(Alignment.BottomCenter)
                                     .fillMaxWidth()
-                                    .height(18.dp)
+                                    .height(16.dp)
                                     .background(
                                         Brush.verticalGradient(
                                             listOf(Color.Transparent, baseColor),
@@ -784,10 +802,13 @@ fun ZenkaiGlassDropdownMenu(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
+    val maxMenuHeight = (LocalConfiguration.current.screenHeightDp * 0.68f).dp
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
-        modifier = modifier,
+        modifier = modifier
+            .widthIn(min = 216.dp, max = 300.dp)
+            .heightIn(max = maxMenuHeight),
         shape = ZenkaiGlassSurface.MenuShape,
         containerColor = ZenkaiGlassSurface.modalBaseColor(cs),
         tonalElevation = 0.dp,
