@@ -1,3 +1,5 @@
+@file:Suppress("LocalContextGetResourceValueCall", "LocalContextResourcesRead", "AutoboxingStateCreation", "UseKtx")
+
 package com.zenkai.recorder.ui.settings
 
 import android.Manifest
