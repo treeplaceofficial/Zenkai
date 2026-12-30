@@ -6,7 +6,8 @@ import org.junit.Test
 
 /** The settings are sorted into pages: nothing is lost on the way and nothing stands in two places. */
 class MenuTest {
-    private val source = listOf("src/main", "app/src/main").map { File("$it/java/com/zenkai/recorder/ui/settings/SettingsScreen.kt") }.first { it.exists() }.readText()
+    private val settingsDir = listOf("src/main", "app/src/main").map { File("$it/java/com/zenkai/recorder/ui/settings") }.first { it.isDirectory }
+    private val source = settingsDir.listFiles { f -> f.extension == "kt" }!!.sortedBy { it.name }.joinToString("\n") { it.readText() }
     private val titles = Regex("(?:MenuRow|ItemRow|SwitchRow|ChoiceRow|SliderRow)\\(Icons\\.\\S+, stringResource\\(R\\.string\\.(\\w+)").findAll(source).map { it.groupValues[1] }.toList()
 
     /** Every setting of 1.5.1; the two switches for a dark screen became the one choice "screen_off". */

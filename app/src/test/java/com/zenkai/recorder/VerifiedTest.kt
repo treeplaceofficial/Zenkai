@@ -91,7 +91,8 @@ class ManifestTest {
 class HintsTest {
     /** Every setting says in a line what it gives and what it costs. */
     @Test fun everySettingHasItsLine() {
-        val src = java.io.File("src/main/java/com/zenkai/recorder/ui/settings/SettingsScreen.kt").readText()
+        val dir = java.io.File("src/main/java/com/zenkai/recorder/ui/settings")
+        val src = dir.listFiles { f -> f.extension == "kt" }!!.sortedBy { it.name }.joinToString("\n") { it.readText() }
         val starts = Regex("(ChoiceRow|SliderRow|SwitchRow|ItemRow)\\(Icons").findAll(src).map { it.range.first }.toList()
         assertTrue(starts.size > 45)
         val bare = starts.mapIndexedNotNull { i, s ->
