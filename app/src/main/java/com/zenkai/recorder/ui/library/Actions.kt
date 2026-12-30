@@ -11,11 +11,15 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.togetherWith
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -429,18 +433,22 @@ fun InfoDialog(item: Item, onDismiss: () -> Unit) {
         maxWidth = com.zenkai.recorder.ui.theme.ZenkaiDesignGrid.TableDialogMaxWidth,
         title = { Text(stringResource(R.string.info)) },
         text = {
-            androidx.compose.animation.AnimatedContent(
-                targetState = f,
-                transitionSpec = {
-                    (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180)) togetherWith
-                        androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120)))
-                        .using(androidx.compose.animation.SizeTransform(clip = false))
-                },
-                label = "infoFacts",
-            ) { loaded ->
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = if (item.video) 260.dp else 180.dp)
+                    .animateContentSize(
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioNoBouncy,
+                            stiffness = Spring.StiffnessMediumLow,
+                        ),
+                    ),
+                contentAlignment = if (f == null) androidx.compose.ui.Alignment.Center else androidx.compose.ui.Alignment.TopStart,
+            ) {
+                val loaded = f
                 if (loaded == null) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                        modifier = Modifier.padding(vertical = 12.dp),
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                     ) {
                         androidx.compose.material3.CircularProgressIndicator(Modifier.padding(end = 12.dp).width(20.dp), strokeWidth = 2.dp)

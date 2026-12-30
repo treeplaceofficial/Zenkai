@@ -57,10 +57,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -71,7 +73,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -100,7 +101,7 @@ import com.zenkai.recorder.rec.CaptureService
 import com.zenkai.recorder.rec.Phase
 import com.zenkai.recorder.rec.ProjectionActivity
 import com.zenkai.recorder.rec.Rec
-import com.zenkai.recorder.ui.player.Viewer
+import com.zenkai.recorder.ui.player.GalleryViewerOverlay
 import com.zenkai.recorder.ui.settings.SettingsScreen
 import com.zenkai.recorder.ui.shots.ShotsScreen
 import com.zenkai.recorder.ui.support.SupportScreen
@@ -255,7 +256,6 @@ private fun Root(
 
     fun openViewerRoute(item: Item, trim: Boolean = false, outside: Boolean = false) {
         vm.openViewer(ViewerRequest(item, trim, outside))
-        navController.navigate(Routes.VIEWER) { launchSingleTop = true }
     }
 
     LaunchedEffect(fromOutside) {
@@ -284,8 +284,6 @@ private fun Root(
     val phone = Phone
     val record: () -> Unit = { if (phone.found.entry.hard && !p.tipXiaomi) { xiaomiTip = true } else go() }
 
-    val cfg = LocalConfiguration.current
-    val wide = cfg.screenWidthDp >= 600
     val tabs = remember {
         listOf(
             NavTab(R.string.videos, Icons.Rounded.Videocam, Icons.Outlined.Videocam),
@@ -296,10 +294,12 @@ private fun Root(
     }
     val currentTab = pagerState.currentPage
     val pageProgress = pagerState.currentPage + pagerState.currentPageOffsetFraction
-    val showDock = currentRoute == Routes.MAIN_TABS && !(currentTab == 2 && vm.settingsSubOpen) && !overlayHost.hasFullScreen
+    val viewerOpen = vm.activeViewer != null
+    val showDock = currentRoute == Routes.MAIN_TABS && !(currentTab == 2 && vm.settingsSubOpen) && !overlayHost.hasFullScreen && !viewerOpen
 
     BackHandler(
         enabled = currentRoute == Routes.MAIN_TABS &&
+            !viewerOpen &&
             !vm.settingsSubOpen &&
             !overlayHost.hasDialog &&
             !overlayHost.hasFullScreen &&
@@ -338,38 +338,42 @@ private fun Root(
             )
         }
 
-        val pagerContent: @Composable (Modifier) -> Unit = { m ->
-            HorizontalPager(
-                state = pagerState,
-                beyondViewportPageCount = 3,
-                userScrollEnabled = !vm.settingsSubOpen && currentRoute == Routes.MAIN_TABS,
-                modifier = m.fillMaxSize(),
-            ) { page ->
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .balancedCutoutHorizontalPadding(),
-                    contentAlignment = Alignment.TopCenter,
-                ) {
+        // Preserve HorizontalPager & tab subtrees across portrait <-> landscape switches without teardown/doubling.
+        val movablePager = remember {
+            movableContentOf<Modifier, Boolean> { m, isWide ->
+                HorizontalPager(
+                    state = pagerState,
+                    beyondViewportPageCount = 3,
+                    userScrollEnabled = !vm.settingsSubOpen && currentRoute == Routes.MAIN_TABS && vm.activeViewer == null,
+                    modifier = m.fillMaxSize(),
+                ) { page ->
                     Box(
                         Modifier
                             .fillMaxSize()
-                            .widthIn(max = if (page == 0 || page == 1) 1400.dp else ZenkaiDesignGrid.SettingsMaxWidth),
+                            .balancedCutoutHorizontalPadding(),
+                        contentAlignment = Alignment.TopCenter,
                     ) {
-                        when (page) {
-                            0 -> VideosScreen(
-                                onOpen = { item, trim -> openViewerRoute(item, trim) },
-                                onSettings = {
-                                    scope.launch {
-                                        pagerState.animateScrollToPage(2, animationSpec = ZenkaiMotion.TabSpring)
-                                    }
-                                },
-                                onTrimTool = { navController.navigate(Routes.TRIM) { launchSingleTop = true } },
-                                fab = { RecordFab(onRecord = record) },
-                            )
-                            1 -> ShotsScreen(onOpen = { openViewerRoute(it) })
-                            2 -> SettingsScreen(onSubPageChange = { vm.onSettingsSubChanged(it) })
-                            else -> SupportScreen()
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .widthIn(max = if (page == 0 || page == 1) 1400.dp else ZenkaiDesignGrid.SettingsMaxWidth),
+                        ) {
+                            when (page) {
+                                0 -> VideosScreen(
+                                    onOpen = { item, trim -> openViewerRoute(item, trim) },
+                                    onSettings = {
+                                        scope.launch {
+                                            pagerState.animateScrollToPage(2, animationSpec = ZenkaiMotion.TabSpring)
+                                        }
+                                    },
+                                    onTrimTool = { navController.navigate(Routes.TRIM) { launchSingleTop = true } },
+                                    fab = { RecordFab(onRecord = record) },
+                                    wide = isWide,
+                                )
+                                1 -> ShotsScreen(onOpen = { openViewerRoute(it) })
+                                2 -> SettingsScreen(onSubPageChange = { vm.onSettingsSubChanged(it) })
+                                else -> SupportScreen()
+                            }
                         }
                     }
                 }
@@ -398,61 +402,65 @@ private fun Root(
                             exitTransition = { ZenkaiMotion.parentParallaxExit(isRtl) },
                             popEnterTransition = { ZenkaiMotion.parentParallaxPopEnter(isRtl) },
                         ) {
-                            if (wide) {
-                                Row(Modifier.fillMaxSize()) {
-                                    NavigationRail(
-                                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                        modifier = Modifier.fillMaxHeight().systemBarsPadding(),
-                                    ) {
-                                        tabs.forEachIndexed { i, navTab ->
-                                            val selected = currentTab == i
-                                            NavigationRailItem(
-                                                selected = selected,
-                                                onClick = {
-                                                    if (currentTab != i) {
-                                                        scope.launch { pagerState.animateScrollToPage(i, animationSpec = ZenkaiMotion.TabSpring) }
+                            // Single synchronous layout pass: derive wide directly from window constraints (no rotation doubling).
+                            BoxWithConstraints(Modifier.fillMaxSize()) {
+                                val wide = maxWidth >= 600.dp
+                                if (wide) {
+                                    Row(Modifier.fillMaxSize()) {
+                                        NavigationRail(
+                                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                            modifier = Modifier.fillMaxHeight().systemBarsPadding(),
+                                        ) {
+                                            tabs.forEachIndexed { i, navTab ->
+                                                val selected = currentTab == i
+                                                NavigationRailItem(
+                                                    selected = selected,
+                                                    onClick = {
+                                                        if (currentTab != i) {
+                                                            scope.launch { pagerState.animateScrollToPage(i, animationSpec = ZenkaiMotion.TabSpring) }
+                                                        }
+                                                    },
+                                                    icon = { Icon(if (selected) navTab.selectedIcon else navTab.unselectedIcon, stringResource(navTab.labelRes), Modifier.size(ZenkaiDesignGrid.IconSize)) },
+                                                    label = { Text(stringResource(navTab.labelRes), maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelSmall) },
+                                                    alwaysShowLabel = true,
+                                                    colors = NavigationRailItemDefaults.colors(
+                                                        indicatorColor = ZenkaiAccentSubtle,
+                                                        selectedIconColor = MaterialTheme.colorScheme.tertiary,
+                                                        selectedTextColor = MaterialTheme.colorScheme.tertiary,
+                                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    ),
+                                                )
+                                            }
+                                        }
+                                        movablePager(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding(), true)
+                                    }
+                                } else {
+                                    Box(Modifier.fillMaxSize()) {
+                                        movablePager(Modifier.fillMaxSize(), false)
+                                        if (showDock) {
+                                            FloatingGlassNavBar(
+                                                tabs = tabs,
+                                                selectedTab = currentTab,
+                                                pageProgress = pageProgress,
+                                                onTapTab = { next ->
+                                                    scope.launch {
+                                                        pagerState.animateScrollToPage(next, animationSpec = ZenkaiMotion.TabSpring)
                                                     }
                                                 },
-                                                icon = { Icon(if (selected) navTab.selectedIcon else navTab.unselectedIcon, stringResource(navTab.labelRes), Modifier.size(ZenkaiDesignGrid.IconSize)) },
-                                                label = { Text(stringResource(navTab.labelRes), maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelSmall) },
-                                                alwaysShowLabel = true,
-                                                colors = NavigationRailItemDefaults.colors(
-                                                    indicatorColor = ZenkaiAccentSubtle,
-                                                    selectedIconColor = MaterialTheme.colorScheme.tertiary,
-                                                    selectedTextColor = MaterialTheme.colorScheme.tertiary,
-                                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                ),
+                                                onScrubProgress = { target ->
+                                                    val nearest = kotlin.math.round(target).toInt().coerceIn(0, tabs.lastIndex)
+                                                    val frac = (target - nearest).coerceIn(-0.5f, 0.5f)
+                                                    scope.launch { pagerState.scrollToPage(nearest, frac) }
+                                                },
+                                                onScrubEnd = { nearest ->
+                                                    scope.launch {
+                                                        pagerState.animateScrollToPage(nearest, animationSpec = ZenkaiMotion.TabSpring)
+                                                    }
+                                                },
+                                                modifier = Modifier.align(Alignment.BottomCenter),
                                             )
                                         }
-                                    }
-                                    pagerContent(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding())
-                                }
-                            } else {
-                                Box(Modifier.fillMaxSize()) {
-                                    pagerContent(Modifier.fillMaxSize())
-                                    if (showDock) {
-                                        FloatingGlassNavBar(
-                                            tabs = tabs,
-                                            selectedTab = currentTab,
-                                            pageProgress = pageProgress,
-                                            onTapTab = { next ->
-                                                scope.launch {
-                                                    pagerState.animateScrollToPage(next, animationSpec = ZenkaiMotion.TabSpring)
-                                                }
-                                            },
-                                            onScrubProgress = { target ->
-                                                val nearest = kotlin.math.round(target).toInt().coerceIn(0, tabs.lastIndex)
-                                                val frac = (target - nearest).coerceIn(-0.5f, 0.5f)
-                                                scope.launch { pagerState.scrollToPage(nearest, frac) }
-                                            },
-                                            onScrubEnd = { nearest ->
-                                                scope.launch {
-                                                    pagerState.animateScrollToPage(nearest, animationSpec = ZenkaiMotion.TabSpring)
-                                                }
-                                            },
-                                            modifier = Modifier.align(Alignment.BottomCenter),
-                                        )
                                     }
                                 }
                             }
@@ -466,7 +474,7 @@ private fun Root(
                             popExitTransition = { ZenkaiMotion.nestedPopExit(isRtl) },
                         ) {
                             var trimBackProgress by remember { mutableFloatStateOf(0f) }
-                            PredictiveBackHandler(enabled = !overlayHost.hasDialog && !overlayHost.hasFullScreen) { progress ->
+                            PredictiveBackHandler(enabled = !overlayHost.hasDialog && !overlayHost.hasFullScreen && !viewerOpen) { progress ->
                                 try {
                                     progress.collect { backEvent ->
                                         trimBackProgress = backEvent.progress.coerceIn(0f, 1f)
@@ -496,51 +504,17 @@ private fun Root(
                                 )
                             }
                         }
+                    }
 
-                        composable(
-                            route = Routes.VIEWER,
-                            enterTransition = {
-                                fadeIn(tween(ZenkaiMotion.VIEWER_ENTER_MS, easing = ZenkaiMotion.EmphasizedDecelerate)) +
-                                    scaleIn(
-                                        tween(ZenkaiMotion.VIEWER_ENTER_MS, easing = ZenkaiMotion.EmphasizedDecelerate),
-                                        initialScale = ZenkaiMotion.VIEWER_INITIAL_SCALE,
-                                        transformOrigin = TransformOrigin.Center,
-                                    )
-                            },
-                            popExitTransition = {
-                                fadeOut(tween(ZenkaiMotion.VIEWER_EXIT_MS, easing = ZenkaiMotion.EmphasizedAccelerate)) +
-                                    scaleOut(
-                                        tween(ZenkaiMotion.VIEWER_EXIT_MS, easing = ZenkaiMotion.EmphasizedAccelerate),
-                                        targetScale = ZenkaiMotion.VIEWER_INITIAL_SCALE,
-                                        transformOrigin = TransformOrigin.Center,
-                                    )
-                            },
-                        ) {
-                            val req = remember { vm.activeViewer }
-                            if (req != null) {
-                                DisposableEffect(req.item.uri) {
-                                    onDispose {
-                                        vm.closeViewer(expectedUri = req.item.uri)
-                                    }
-                                }
-                                Box(Modifier.fillMaxSize().background(Color.Black)) {
-                                    Viewer(
-                                        item = req.item,
-                                        trim = req.trim,
-                                        outside = req.outside,
-                                        playerHolder = vm.playerHolder,
-                                        onClose = {
-                                            vm.pauseViewer()
-                                            navController.popBackStack(Routes.VIEWER, inclusive = true)
-                                        },
-                                    )
-                                }
-                            } else {
-                                LaunchedEffect(Unit) {
-                                    navController.popBackStack(Routes.VIEWER, inclusive = true)
-                                }
-                            }
-                        }
+                    // Gallery-style shared-bounds viewer overlay: keeps the library alive beneath
+                    // for smooth card-to-fullscreen transitions, swipe-down dismiss, and Predictive Back.
+                    vm.activeViewer?.let { req ->
+                        GalleryViewerOverlay(
+                            request = req,
+                            playerHolder = vm.playerHolder,
+                            onPausePlayback = { vm.pauseViewer() },
+                            onDismissComplete = { uri -> vm.closeViewer(expectedUri = uri) },
+                        )
                     }
                 }
 
