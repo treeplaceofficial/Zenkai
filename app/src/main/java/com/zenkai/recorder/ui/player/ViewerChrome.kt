@@ -439,8 +439,3 @@ internal fun TrimOverlayPanel(
         }
     }
 }
-
-/**
- * Screenshot & GIF viewer:
- * - Opaque Color.Black surface, 360° orientation, auto-hide HUD synchronized with system bars
- * - Pinch zoom 1.0x–5.0x, double-tap 1x <-> 2.5x, bounded pan when zoomed, Back resets zoom then closes
