@@ -246,6 +246,10 @@ def check_localizations(locale_filters: list[str], errors: list[str]) -> tuple[i
                         f"{folder}/strings.xml key '{key}' format specifier mismatch: "
                         f"base={format_signature(base_val)} vs loc={format_signature(val)}"
                     )
+                if len(base_val.strip()) >= 120 and val.strip() == base_val.strip():
+                    errors.append(
+                        f"{folder}/strings.xml key '{key}' appears to be an untranslated English stub ({len(val.strip())} chars)"
+                    )
 
     return len(found_qualifiers), len(base_strings)
 

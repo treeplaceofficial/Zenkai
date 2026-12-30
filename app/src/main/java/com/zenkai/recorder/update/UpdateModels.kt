@@ -14,6 +14,7 @@ data class ReleaseInfo(
     val assetSize: Long,
     val expectedSha256: String?,
     val advertisedVersionCode: Long?,
+    val manifestUrl: String? = null,
 )
 
 /** Cryptographic and metadata verification result for a downloaded APK. */

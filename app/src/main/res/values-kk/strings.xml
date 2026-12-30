@@ -54,7 +54,7 @@
     <string name="audio_mic_long">Microphone</string>
     <string name="audio_inner_long">App sound (Android 10+)</string>
     <string name="audio_both_long">Microphone and app sound</string>
-    <string name="inner_hint">Phone sound is recorded only from apps that allow it. Many games, calls and protected videos forbid it — then the sound is silent there.</string>
+    <string name="inner_hint">Қолданба дыбысы тек рұқсат беретін бағдарламалардан жазылады. Көптеген ойындар, қоңыраулар мен қорғалған видеолар оны шектейді.</string>
     <string name="quick_btn">Button over apps</string>
     <string name="quick_hint">Stays on the screen between recordings: record or take a screenshot from any app</string>
     <string name="hint_overlay">Allow “Display over other apps” so the floating button, camera and drawing can appear.</string>
@@ -189,7 +189,7 @@
     <string name="prof_own_sub">Values chosen by hand</string>
     <string name="prof_stable_sub">1080p, 60 FPS, H.264 — for long recordings and slower phones</string>
     <string name="prof_balance_sub">Screen resolution, 60 FPS, optimal bitrate</string>
-    <string name="prof_max_sub">Everything at this phone’s limit: screen resolution, the highest frame rate, the encoder’s whole bitrate, the best codec</string>
+    <string name="prof_max_sub">Осы телефонның шегіндегі сапа: экран ажыратымдылығы, ең жоғары жиілік, кодердің толық битрейті және үздік кодек</string>
     <string name="bitrate_t">Bitrate</string>
     <string name="bitrate_sub">Higher — sharper small text and fast scenes, but a bigger file</string>
     <string name="fps_no">%1$d FPS — the encoder cannot</string>
@@ -203,7 +203,7 @@
     <string name="raw_sub">No noise suppression or auto gain: cleaner voice and music, louder background</string>
     <string name="raw_no">This phone does not offer unprocessed microphone sound</string>
     <string name="split">Separate tracks</string>
-    <string name="split_sub">The microphone and app sound as two tracks in one file, to set their volume when editing. Messengers usually play only the first</string>
+    <string name="split_sub">Микрофон мен қолданба дыбысы бір файлда екі жолақпен жазылады — монтаждау кезінде бөлек реттеуге ыңғайлы. Мессенджерлер тек біріншісін ойнайды</string>
     <string name="audio_bitrate_t">Sound bitrate</string>
     <string name="audio_bitrate_sub">128–192 is enough for voice, 256–320 for music</string>
     <string name="channel">Sound channels</string>
@@ -263,10 +263,10 @@
     <string name="trim_tab">Trim</string>
     <string name="video_trimmer">Video trimmer</string>
     <string name="add_video">Add video</string>
-    <string name="trim_tab_hint">Trimming and joining without re-encoding: fast and lossless. A video from the gallery is saved as a copy — the original stays as it is.</string>
+    <string name="trim_tab_hint">Қайта кодтаусыз қию және біріктіру: жылдам әрі сапасын жоғалтпайды. Галереядан алынған видео көшірме ретінде сақталады.</string>
     <string name="my_recordings">My recordings</string>
     <string name="join_pick">Selected: %1$d</string>
-    <string name="join_hint">Tap recordings in the order to join them. Videos of the same size and codec can be joined — for example parts of one recording.</string>
+    <string name="join_hint">Біріктіру ретімен жазбаларды түртіңіз. Өлшемі мен кодегі бірдей видеоларды біріктіруге болады.</string>
     <string name="join_go">Join (%1$d)</string>
     <string name="joining">Joining…</string>
     <string name="joined">The videos are joined and saved as a new file</string>
@@ -279,11 +279,11 @@
     <string name="err_share_app">Could not prepare the file</string>
     <string name="privacy">Құпиялылық</string>
     <string name="privacy_sub">Free, no ads, analytics or background network</string>
-    <string name="privacy_text">Zenkai is completely free: no ads, purchases or subscriptions. It collects no analytics and runs no background network services. Internet is used only to check official GitHub Releases only when you explicitly tap Check or Download. Recordings and screenshots stay on your phone. The microphone and camera work only while recording, when you turned them on, and a notification always shows it.</string>
+    <string name="privacy_text">Zenkai толығымен тегін: жарнама, сатып алу және жазылым жоқ. Аналитика жинамайды. Интернет тек ресми GitHub Releases жаңартуларын тексеру және жүктеу үшін қолданылады. Жазбалар мен скриншоттар тек телефоныңызда сақталады.</string>
     <string name="no_errors">No errors so far</string>
     <string name="reset_sub">Recordings stay</string>
     <string name="fps_screen">%1$d FPS — the screen shows at most %2$d Hz, there would be no more new frames</string>
-    <string name="fps_sub_screen">The screen refreshes up to %1$d Hz, so there are no more than %1$d new frames a second. The real FPS shows while recording</string>
+    <string name="fps_sub_screen">Экран %1$d Гц дейін жаңартылады, сондықтан секундына %1$d жаңа кадрдан аспайды. Нақты FPS жазу кезінде көрсетіледі</string>
     <string name="kbps">%1$d kbit/s</string>
     <string name="join_long">Join videos</string>
     <string name="aspect">Picture format</string>
@@ -302,7 +302,7 @@
     <string name="custom_size">Own size</string>
     <string name="custom_size_hint">For example 1080x1920. Even numbers from 128 to 8192</string>
     <string name="custom_size_bad">Size not understood — write it like 1080x1920</string>
-    <string name="res_up_sub">Larger than the screen: the picture is enlarged. It gets no sharper, but sites like YouTube keep more quality for such videos</string>
+    <string name="res_up_sub">Экраннан үлкенірек: кескін үлкейтіледі. Анықтығы артпайды, бірақ YouTube сияқты сервистер жоғары сапаны сақтайды</string>
     <string name="fps_sub_max">The highest rate the screen and the encoder of this phone give</string>
     <string name="fps_t2">Frame rate</string>
     <string name="br_max">Phone maximum — %1$s Mbit/s</string>
@@ -359,7 +359,7 @@
     <string name="safe_file_sub">If the phone switches off or the app closes, all but the last ~2 seconds is kept. Off — a classic MP4</string>
     <string name="h_island">Island and notification</string>
     <string name="island">Show in the island</string>
-    <string name="island_sub">Recording time next to the clock, and where the firmware can do it, in the %1$s. When the whole screen is recorded the status bar is visible in the video, as always</string>
+    <string name="island_sub">Жазу уақыты сағат жанында және жүйе қолдаса %1$s ішінде көрсетіледі. Бүкіл экранды жазғанда күй жолағы видеоға түседі</string>
     <string name="island_show">What to show</string>
     <string name="is_time">Recording time</string>
     <string name="is_rec">REC</string>
@@ -394,9 +394,9 @@
     <string name="res_up_header">Above the screen: the picture is enlarged</string>
     <string name="features">Zenkai мүмкіндіктері</string>
     <string name="features_sub">Everything in short</string>
-    <string name="features_text">Screen recording\n• Quality at the phone’s limit: screen resolution, the highest frame rate, the encoder’s whole bitrate, H.265, H.264 or AV1 when the phone has it\n• A half-minute phone check: a table of the quality each encoder really holds\n• If an encoder refuses, the recording takes a simpler quality by itself and goes on in a new part\n• Turning, folding and changing the resolution do not break the recording\n• Resolutions from 240p to 4K, picture formats 9:16, 16:9, 1:1, 4:3, 21:9 and more, your own size\n• Bitrate up to the encoder’s limit or your own, VBR, CBR and CQ modes, constant frame rate for editing\n• Crash protection: if the phone switches off, the recording is kept almost whole, and the finished video is an ordinary MP4 that opens everywhere\n• When very hot, lowers the bitrate instead of breaking the recording; can be switched off\n\nSound\n• App sound, the microphone or both: in one track or two, each with its own volume, microphone noise suppression\n• AAC-LC or HE-AAC, up to 48 kHz and 320 kbit/s\n• Choice of microphone: built-in, wired or USB\n\nWhile recording\n• Time, FPS or file size in the island and by the clock\n• Pause, stop and screenshot from the notification, a tile or by shaking\n• A panel over other apps: the microphone and app sound can be switched off and on while recording\n• A button over other apps, the camera on screen, a countdown before the start\n• Drawing: pen, line, arrow, rectangle, oval, undo and redo\n• Marks of moments, with the button on the panel or a screenshot; later jump to them or cut a clip around one\n• A logo and text go only into the video, not onto the screen\n\nAfter recording\n• Lossless trimming and joining\n• A GIF from a piece of up to 15 seconds\n• Search, order and favourites in the list of recordings\n• Full details: how even the frames are, bitrate, codec, colours, sound and what happened while recording\n• A report to sort out a failure: you see the text before sending, it has no names of files or apps\n• Diagnostics: the phone’s encoders, permissions and the last recordings\n• Screenshots in PNG, JPEG or WebP\n\nFor everyone\n• Phones and tablets, Android 8–17; battery and autostart hints for the phone’s firmware\n• Free: no ads, analytics or background network; internet is used only for GitHub Releases updates\n• Three app icons (one adapts to wallpaper colours), light/dark/black themes, and 25 built-in languages</string>
+    <string name="features_text">Экранды жазу\n• Телефон шегіндегі сапа: H.265, H.264, AV1 және Android 13+ жүйесінде 10-bit HDR (HLG)\n• Қысқаша кодер сынағы және бұрылу кезінде үзілмейтін жазу\n• 240p–4K ажыратымдылық, 9:16, 16:9, 1:1, 4:3, 21:9 форматтары\n• Апаттық қорғаныс (fMP4) және қызу кезінде битрейтті жұмсақ төмендету\n\nДыбыс\n• Қолданба дыбысы, микрофон немесе екеуі де бір не екі жолақпен, AAC-LC/HE-AAC 48 кГц 320 кбит/с\n\nЖазу кезінде\n• Аралшадағы уақыт/FPS, қалқымалы панель, камера, сурет салу, белгілер, логотип және мәтін\n\nЖазудан кейін\n• Сапасын жоғалтпай және дәл қию, біріктіру, GIF, толық файл мәліметтері, PNG/JPEG/WebP скриншоттар\n\nБарлығына\n• Android 8–17, жарнамасыз және трекерсіз, 25 кіріктірілген тіл</string>
     <string name="saving_title">Saving the video</string>
-    <string name="inner_silent">No app sound for 20 seconds: nothing is playing or the app does not allow recording. Android also gives no sound from app clones, a second space or a work profile</string>
+    <string name="inner_silent">20 секунд бойы қолданба дыбысы жоқ: ештеңе ойнап тұрған жоқ немесе қолданба дыбыс жазуға тыйым салған. Клон және жұмыс профилінен дыбыс жазылмайды</string>
     <string name="inner_volume">App sound volume</string>
     <string name="mic_clean">Microphone noise suppression</string>
     <string name="mic_clean_sub">Built into the phone: removes noise and hum around the voice</string>
@@ -458,7 +458,7 @@
     <string name="folder_gone">The chosen folder cannot be used: recording into the default one</string>
     <string name="cfr_failed">The strict frame grid did not start on this phone: recording what the screen gives</string>
     <string name="err_write">The file could not be written any more: the recording was stopped, what was recorded is saved. Check the free space</string>
-    <string name="magic_whole_tip">To have the button on the screen but not in the video, choose one app in Android’s window. Android cannot do this when the whole screen is recorded</string>
+    <string name="magic_whole_tip">Батырма экранда көрініп, бірақ видеоға түспеуі үшін Android терезесінде бір қолданбаны таңдаңыз. Бүкіл экранды жазғанда бұл мүмкін емес</string>
     <string name="draw_outside">One app is being recorded: the drawing will not be in the video</string>
     <string name="app_hidden">The recorded app is hidden, the video shows a still picture</string>
     <string name="mic_call">A call has the microphone, the recording has silence. Your voice comes back after the call</string>
@@ -499,7 +499,7 @@
     <string name="ev_sound_failed">The sound encoder failed</string>
     <string name="ev_no_frames">No new pictures for 60 seconds</string>
     <string name="ev_overload">The encoder is too slow for the strict grid, some slots are empty</string>
-    <string name="ev_rates">The screen gave %3$s frames a second (average %1$s, least %2$s; counted over the whole screen, not only the game). Share of time: near 30 — %4$s%%, near 60 — %5$s%%, near 90 — %6$s%%, near 120 — %7$s%%, above — %8$s%%</string>
+    <string name="ev_rates">Экран секундына %3$s кадр берді (орташа %1$s, ең төмені %2$s). Уақыт үлесі: 30 маңында — %4$s%%, 60 — %5$s%%, 90 — %6$s%%, 120 — %7$s%%, жоғары — %8$s%%</string>
     <string name="ev_repeats">Repeated frames: %1$s%%, empty slots: %2$s</string>
     <string name="st_lock">by the system when the screen was locked</string>
     <string name="st_write">the file could not be written any more</string>
@@ -518,7 +518,7 @@
     <string name="lock_note">Android itself stops the recording when the screen locks. The pause works only if the screen goes off without locking</string>
     <string name="shake_none">The motion sensor does not answer: there is none, or sensors are switched off for this app</string>
     <string name="cam_refused">Android did not give the camera during the recording. The recording goes on without it</string>
-    <string name="mic_refused">Android did not give the microphone in the background. Recording without it — start from the app itself to have your voice</string>
+    <string name="mic_refused">Android фон режимінде микрофонға рұқсат бермеді. Дауыссыз жазылуда — дауыспен жазу үшін қолданбаның ішінен бастаңыз</string>
     <string name="copy">Copy</string>
     <string name="copied">Copied</string>
     <string name="later">Later</string>
@@ -580,7 +580,7 @@
     <string name="tap_to_start">Tap to start recording</string>
     <string name="tap_to_start_text">The phone did not let the permission window open from the background.</string>
     <string name="test_honest">This is a short check. How a long recording holds is shown in the video’s Details</string>
-    <string name="test_offer">In half a minute the app learns what quality this phone holds and fits “Stability” and “Maximum” to it. Nothing is recorded or sent.</string>
+    <string name="test_offer">Жарты минутта қолданба телефонның нақты мүмкіндігін тексеріп, «Тұрақтылық» пен «Максимум» режимдерін баптайды. Ештеңе жіберілмейді.</string>
     <string name="test_go">Check</string>
     <string name="test_again">Check again</string>
     <string name="tip_recents">The app was closed from recents or stopped in settings. Lock its card, and “Clear all” will leave it alone.</string>
@@ -648,7 +648,7 @@
     <!-- 1.5.0: from the 1.2 line -->
     <string name="prof_save">Space saving</string>
     <string name="prof_save_sub">720p, 30 FPS, optimal bitrate and the better codec — for long recordings, the file grows slowly</string>
-    <string name="hot_can_lower">The phone is very hot. So that the recording does not break off, you can turn on “Lower the bitrate when hot”: Settings, “Video quality”</string>
+    <string name="hot_can_lower">Телефон қатты қызды. Жазу үзілмеуі үшін «Қызғанда битрейтті төмендету» опциясын қосыңыз: Баптаулар → Видео</string>
     <string name="mark">Mark</string>
     <string name="mark_done">Marked at %1$s</string>
     <string name="marks_n">Marks: %1$d</string>
@@ -660,7 +660,7 @@
     <string name="tiles_done">Tiles in quick settings: %1$d of 2</string>
     <string name="per_hour">About %1$s per hour of recording</string>
     <string name="heat_save">Lower the bitrate when hot</string>
-    <string name="heat_save_sub">Before the phone overheats, the bitrate goes down step by step and comes back when it cools, so the recording does not break off. You are told at once. Off: the quality stays, but Android may end the recording</string>
+    <string name="heat_save_sub">Қатты қызудан бұрын битрейт біртіндеп төмендеп, салқындаған соң қайта көтеріледі. Өшірулі болса сапа сақталады, бірақ Android жазуды тоқтатуы мүмкін</string>
     <string name="mic_device">Microphone</string>
     <string name="mic_auto">As the phone chooses</string>
     <string name="mic_gone">The chosen microphone is not connected now</string>

@@ -21,7 +21,7 @@
 | Хранилище и восстановление после сбоя | Файловая система / SAF + `RecoveryJournal` | MediaStore / SAF + `RecoveryJournal` | MediaStore / SAF + `RecoveryJournal` | MediaStore / SAF + `RecoveryJournal` |
 | Плавающий островок (`SYSTEM_ALERT_WINDOW`) | Да | Да | Да | Да |
 | Системные Live Updates (`POST_PROMOTED_NOTIFICATIONS`) | Нет | Нет | Нет | Да |
-| Встроенный выбор языка (20 языков + RTL) | Да (`LocaleHelper`) | Да (`LocaleHelper`) | Да (`LocaleHelper` + `LocaleManager`) | Да (`LocaleHelper` + `LocaleManager`) |
+| Встроенный выбор языка (25 языков + RTL) | Да (`LocaleHelper`) | Да (`LocaleHelper`) | Да (`LocaleHelper` + `LocaleManager`) | Да (`LocaleHelper` + `LocaleManager`) |
 
 ## Платформенные ограничения Android (не зависят от Zenkai)
 

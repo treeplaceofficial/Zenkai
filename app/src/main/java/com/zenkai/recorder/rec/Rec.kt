@@ -58,6 +58,8 @@ data class RecState(
     val innerOff: Boolean = false,
     /** Moments marked in this recording. */
     val marks: Int = 0,
+    /** True when the active recording sink is actually fragmented MP4 (fMP4) after fallback checks. */
+    val fmp4Active: Boolean = false,
 ) {
     val canStart get() = phase == Phase.IDLE
     val busy get() = phase != Phase.IDLE

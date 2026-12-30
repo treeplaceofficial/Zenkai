@@ -6,11 +6,14 @@ import kotlin.concurrent.withLock
 /**
  * Bounded, thread-safe FIFO queue decoupling MediaCodec output callbacks from disk I/O and fd.sync().
  *
- * Backpressure policy when full:
- * - Audio samples are never dropped (small bandwidth, dropping causes audible glitches/desync).
- * - Video non-keyframes are dropped first (oldest first) to preserve GOP continuity and audio sync.
- * - Video keyframes are only dropped if no non-keyframe video sample exists in the queue.
- * - Overflow callbacks are rate-limited so a burst never spams the caller.
+ * Documented backpressure policy when [maxBytes] or [maxItems] is reached:
+ * 1. Oldest video non-keyframes are dropped first to preserve GOP continuity and audio sync.
+ * 2. Oldest video keyframes are dropped next if no non-keyframe video sample remains.
+ * 3. Hard memory-cap fallback: if only audio samples remain (e.g. stalled storage) and the hard
+ *    memory/item ceiling would otherwise be breached, oldest audio samples are evicted so the
+ *    process never OOMs. Video and audio drops are tracked separately via [droppedVideoSamples]
+ *    and [droppedAudioSamples].
+ * 4. Overflow callbacks are rate-limited so a burst never spams the caller.
  */
 internal class SampleQueue(
     private val maxBytes: Long = DEFAULT_MAX_BYTES,

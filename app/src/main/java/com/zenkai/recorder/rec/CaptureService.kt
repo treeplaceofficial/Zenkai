@@ -797,7 +797,7 @@ class CaptureService : LifecycleService() {
             val still = Trial.noFrames || (e is CodecEngine && s.phase == Phase.RECORDING && e.freshAt > 0 && SystemClock.elapsedRealtime() - maxOf(e.freshAt, s.startedAt) > 60_000)
             if (still && !frozenSaid && pm.isInteractive && (!Trial.noFrames || ticks > 60)) { frozenSaid = true; askFrozen(); log.event("no_frames") }
             if (!still && frozenSaid) { frozenSaid = false; getSystemService(NotificationManager::class.java).cancel(NID_FROZEN) }
-            Rec.set(null) { it.copy(fps = fps, repeats = repeats, hot = hot, micBusy = busy != 0, micWhy = busy, bytes = (e as? CodecEngine)?.fileBytes ?: it.bytes) }
+            Rec.set(null) { it.copy(fps = fps, repeats = repeats, hot = hot, micBusy = busy != 0, micWhy = busy, bytes = (e as? CodecEngine)?.fileBytes ?: it.bytes, fmp4Active = (e as? CodecEngine)?.isFragmentedActive == true) }
             val note = "$fps|$repeats|$hot|$busy|${s.phase}"
             if (note != lastNote && (fps < 0 || System.currentTimeMillis() / 1000 % 2 == 0L || hot || busy != 0 || p.islandShow >= 2)) { lastNote = note; notify(recNotification()) }
         }

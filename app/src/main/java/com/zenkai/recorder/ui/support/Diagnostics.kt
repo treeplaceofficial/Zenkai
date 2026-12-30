@@ -5,20 +5,26 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.hardware.display.DisplayManager
-import android.media.MediaCodecInfo
-import android.media.MediaCodecList
 import android.os.Build
 import android.view.Display
-import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,8 +33,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
@@ -37,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import com.zenkai.recorder.App
 import com.zenkai.recorder.BuildConfig
 import com.zenkai.recorder.R
+import com.zenkai.recorder.core.DeviceModelNames
 import com.zenkai.recorder.core.Prefs
 import com.zenkai.recorder.core.Scrub
 import com.zenkai.recorder.core.Session
@@ -45,11 +54,12 @@ import com.zenkai.recorder.media.Storage
 import com.zenkai.recorder.overlay.Overlay
 import com.zenkai.recorder.rec.Reports
 import com.zenkai.recorder.rec.engine.AudioCapture
+import com.zenkai.recorder.rec.engine.DeviceCapabilitiesRepository
 import com.zenkai.recorder.rec.engine.PhoneTest
 import com.zenkai.recorder.rec.engine.Quality
-import com.zenkai.recorder.ui.codecName
 import com.zenkai.recorder.ui.Header
 import com.zenkai.recorder.ui.TopBar
+import com.zenkai.recorder.ui.codecName
 import com.zenkai.recorder.ui.fmtDate
 import com.zenkai.recorder.ui.fmtDur
 import com.zenkai.recorder.ui.fmtSize
@@ -57,17 +67,50 @@ import com.zenkai.recorder.ui.openIntent
 import java.util.Locale
 
 /**
- * «Диагностика»: what this phone really offers a recorder, what is allowed, and short reports of the last
- * recordings. Everything is read on the phone; it leaves only when the person taps «Поделиться».
+ * Human-first Diagnostics («Что держит телефон»):
+ * 1. Readiness (permissions, battery, storage) at the very top
+ * 2. Device (marketing name + screen + refresh rate)
+ * 3. Codecs & actual container protection (fMP4 vs classic MP4, non-breaking `\u00A0✓`)
+ * 4. Audio (deduplicated human-readable microphone summary)
+ * 5. Collapsible Technical Details (raw model code, encoder names, LTPO modes, sessions)
+ *
+ * Full report is still included when the user explicitly taps Share (without local filenames).
  */
 object Diagnostics {
-    class Part(val title: String, val lines: List<String>)
+    class Part(val title: String, val lines: List<String>, val technical: Boolean = false)
 
     private fun mbps(bps: Int) = String.format(Locale.US, "%.0f", bps / 1e6)
 
-    private fun encoders(ctx: Context, sw: Int, sh: Int, hz: Int): List<String> {
+    private fun humanEncoders(ctx: Context, sw: Int, sh: Int, hz: Int, p: Prefs): List<String> {
         val out = ArrayList<String>()
-        val capsList = com.zenkai.recorder.rec.engine.DeviceCapabilitiesRepository.inspectEncoders(sw, sh, hz)
+        val capsList = DeviceCapabilitiesRepository.inspectEncoders(sw, sh, hz)
+        val byCodec = capsList.groupBy { it.codecName }
+        for (label in listOf("H.265", "H.264", "AV1")) {
+            val found = byCodec[label].orEmpty()
+            val best = found.firstOrNull { it.hardware } ?: found.firstOrNull()
+            if (best == null) {
+                out += "$label — " + ctx.getString(R.string.d_none)
+                continue
+            }
+            val kind = ctx.getString(if (best.hardware) R.string.d_hw else R.string.d_sw)
+            val hdr = if (best.tenBit) " · 10-bit" else ""
+            val check = if (best.hardware) "\u00A0✓" else ""
+            out += "$label ($kind) — ${best.maxSupportedWidth}×${best.maxSupportedHeight}, ${best.maxFpsAtScreen}\u00A0FPS$hdr$check"
+        }
+        // ZK-02: transparent container protection level based on actual active configuration.
+        val activeCodecAv1 = !p.codecAuto && p.av1
+        val fmp4 = p.safeFile && p.engine == 0 && !activeCodecAv1
+        out += if (fmp4) {
+            "fMP4\u00A0✓ — " + ctx.getString(R.string.safe_file_sub)
+        } else {
+            "Classic MP4 — " + ctx.getString(R.string.safe_file) + ": " + ctx.getString(R.string.off)
+        }
+        return out
+    }
+
+    private fun rawEncoders(ctx: Context, sw: Int, sh: Int, hz: Int): List<String> {
+        val out = ArrayList<String>()
+        val capsList = DeviceCapabilitiesRepository.inspectEncoders(sw, sh, hz)
         val byCodec = capsList.groupBy { it.codecName }
         for (label in listOf("H.265", "H.264", "AV1")) {
             val found = byCodec[label].orEmpty()
@@ -92,38 +135,78 @@ object Diagnostics {
         val d = dm.getDisplay(Display.DEFAULT_DISPLAY)
         val (sw, sh) = com.zenkai.recorder.ui.screenSize(ctx).let { it.w to it.h }
         val rates = runCatching { d.supportedModes.map { it.refreshRate.toInt() }.distinct().sortedDescending() }.getOrDefault(emptyList())
-        val res = mutableListOf<Part>()
-        res += Part(ctx.getString(R.string.d_device), listOf(
-            "Zenkai ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
-            "${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
-            Build.DISPLAY,
-            ctx.getString(R.string.d_screen, sw, sh, ctx.resources.displayMetrics.densityDpi, rates.joinToString("/")),
-        ))
         val hz = Quality.displayHz(ctx, p)
-        res += Part(ctx.getString(R.string.d_video), encoders(ctx, sw, sh, hz) + ctx.getString(R.string.phone_table).let { title ->
-            // The phone check's own figures, when it was run on this system.
-            val runs = PhoneTest.of(p, hz).runs
-            title + ": " + if (runs.isEmpty()) ctx.getString(R.string.phone_none) else runs.joinToString("") { "\n   ${codecName(it.mime)} ${it.w}×${it.h}: ${it.fps} FPS" }
-        })
-        val inputs = AudioCapture.inputs(ctx)
-        res += Part(ctx.getString(R.string.d_audio), listOf(
-            ctx.getString(if (Build.VERSION.SDK_INT >= 29) R.string.d_inner_yes else R.string.d_inner_no),
-            ctx.getString(R.string.d_mics, if (inputs.isEmpty()) "—" else inputs.joinToString { (it.product.ifBlank { it.address }).ifBlank { "#" + it.type } }),
-            ctx.getString(if (AudioCapture.hasRaw(ctx)) R.string.d_raw_yes else R.string.d_raw_no),
-        ))
+        val maxHz = rates.firstOrNull() ?: hz
+        val res = mutableListOf<Part>()
+
+        // 1. Readiness at the very top
         fun has(perm: String) = ctx.checkSelfPermission(perm) == PackageManager.PERMISSION_GRANTED
-        val yes = ctx.getString(R.string.granted); val no = ctx.getString(R.string.not_granted)
+        val yes = ctx.getString(R.string.granted)
+        val no = ctx.getString(R.string.not_granted)
         val pm = ctx.getSystemService(android.os.PowerManager::class.java)
-        res += Part(ctx.getString(R.string.s_access), listOfNotNull(
-            if (Build.VERSION.SDK_INT >= 33) ctx.getString(R.string.p_notif) + ": " + (if (has(Manifest.permission.POST_NOTIFICATIONS)) yes else no) else null,
-            ctx.getString(R.string.p_mic) + ": " + (if (has(Manifest.permission.RECORD_AUDIO)) yes else no),
-            ctx.getString(R.string.p_cam) + ": " + (if (has(Manifest.permission.CAMERA)) yes else no),
-            ctx.getString(R.string.p_overlay) + ": " + (if (Overlay.can(ctx)) yes else no),
-            ctx.getString(R.string.d_battery) + ": " + ctx.getString(if (pm.isIgnoringBatteryOptimizations(ctx.packageName)) R.string.d_battery_free else R.string.d_battery_limited),
-            ctx.getString(R.string.d_free, fmtSize(ctx, Storage.free())),
-        ))
+        res += Part(
+            ctx.getString(R.string.s_access),
+            listOfNotNull(
+                if (Build.VERSION.SDK_INT >= 33) ctx.getString(R.string.p_notif) + ": " + (if (has(Manifest.permission.POST_NOTIFICATIONS)) "$yes\u00A0✓" else no) else null,
+                ctx.getString(R.string.p_mic) + ": " + (if (has(Manifest.permission.RECORD_AUDIO)) "$yes\u00A0✓" else no),
+                ctx.getString(R.string.p_cam) + ": " + (if (has(Manifest.permission.CAMERA)) "$yes\u00A0✓" else no),
+                ctx.getString(R.string.p_overlay) + ": " + (if (Overlay.can(ctx)) "$yes\u00A0✓" else no),
+                ctx.getString(R.string.d_battery) + ": " + ctx.getString(if (pm.isIgnoringBatteryOptimizations(ctx.packageName)) R.string.d_battery_free else R.string.d_battery_limited),
+                ctx.getString(R.string.d_free, fmtSize(ctx, Storage.free())),
+            ),
+        )
+
+        // 2. Human-readable device overview
+        val humanModel = DeviceModelNames.humanName()
+        res += Part(
+            ctx.getString(R.string.d_device),
+            listOf(
+                "$humanModel · Android ${Build.VERSION.RELEASE}",
+                "Zenkai ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+                "${sw}×${sh} · ${maxHz}\u00A0Hz",
+            ),
+        )
+
+        // 3. Human-readable codecs & container protection
+        res += Part(ctx.getString(R.string.d_video), humanEncoders(ctx, sw, sh, hz, p))
+
+        // 4. Clean audio summary (deduplicated mic count instead of raw model code duplicates)
+        val inputs = AudioCapture.inputs(ctx)
+        val micSummary = when {
+            inputs.isEmpty() -> "—"
+            inputs.all { it.product.equals(Build.MODEL, ignoreCase = true) || it.product.isBlank() } -> "${inputs.size}"
+            else -> inputs.map { it.product.ifBlank { it.address }.ifBlank { "#${it.type}" } }.distinct().joinToString()
+        }
+        res += Part(
+            ctx.getString(R.string.d_audio),
+            listOf(
+                ctx.getString(if (Build.VERSION.SDK_INT >= 29) R.string.d_inner_yes else R.string.d_inner_no),
+                ctx.getString(R.string.d_mics, micSummary),
+                ctx.getString(if (AudioCapture.hasRaw(ctx)) R.string.d_raw_yes else R.string.d_raw_no),
+            ),
+        )
+
+        // 5. Collapsible technical details (always included in shared text report)
+        val techLines = buildList {
+            add("${DeviceModelNames.rawIdentifier()} · API ${Build.VERSION.SDK_INT}")
+            add(Build.DISPLAY)
+            add(ctx.getString(R.string.d_screen, sw, sh, ctx.resources.displayMetrics.densityDpi, rates.joinToString("/")))
+            addAll(rawEncoders(ctx, sw, sh, hz))
+            val runs = PhoneTest.of(p, hz).runs
+            add(
+                ctx.getString(R.string.phone_table) + ": " +
+                    if (runs.isEmpty()) ctx.getString(R.string.phone_none)
+                    else runs.joinToString("") { "\n   ${codecName(it.mime)} ${it.w}×${it.h}: ${it.fps}\u00A0FPS" },
+            )
+        }
+        res += Part(ctx.getString(R.string.d_device) + " · Technical", techLines, technical = true)
+
         val list = Sessions.list(ctx).take(10)
-        res += Part(ctx.getString(R.string.d_sessions), if (list.isEmpty()) listOf(ctx.getString(R.string.d_no_sessions)) else list.map { session(ctx, it, names) })
+        res += Part(
+            ctx.getString(R.string.d_sessions),
+            if (list.isEmpty()) listOf(ctx.getString(R.string.d_no_sessions)) else list.map { session(ctx, it, names) },
+            technical = true,
+        )
         return res
     }
 
@@ -160,6 +243,9 @@ object Diagnostics {
 fun DiagnosticsScreen(onClose: () -> Unit) {
     val ctx = LocalContext.current
     val parts = remember { Diagnostics.parts(ctx) }
+    val summaryParts = remember(parts) { parts.filterNot { it.technical } }
+    val technicalParts = remember(parts) { parts.filter { it.technical } }
+    var showTechnical by remember { mutableStateOf(false) }
     val isRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     com.zenkai.recorder.ui.ZenkaiFullScreenOverlay(onDismissRequest = onClose) {
         var backProgress by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
@@ -196,12 +282,59 @@ fun DiagnosticsScreen(onClose: () -> Unit) {
                         openIntent(ctx, Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Diagnostics.text(Diagnostics.parts(ctx, names = false))), null))
                     }) { Icon(Icons.Rounded.Share, stringResource(R.string.d_share)) }
                 }
-                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
-                    Text(stringResource(R.string.d_intro), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp))
-                    for (part in parts) {
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .animateContentSize(
+                            animationSpec = spring(
+                                dampingRatio = Spring.DampingRatioNoBouncy,
+                                stiffness = Spring.StiffnessMediumLow,
+                            ),
+                        )
+                        .padding(bottom = 24.dp),
+                ) {
+                    Text(
+                        stringResource(R.string.d_intro),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+                    )
+                    for (part in summaryParts) {
                         Header(part.title)
-                        for (line in part.lines) Text(line, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 5.dp))
+                        for (line in part.lines) {
+                            Text(line, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 5.dp))
+                        }
+                    }
+                    if (technicalParts.isNotEmpty()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { showTechnical = !showTechnical }
+                                .padding(horizontal = 20.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = if (showTechnical) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(R.string.d_sessions) + " / Technical",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                        if (showTechnical) {
+                            for (part in technicalParts) {
+                                Header(part.title)
+                                for (line in part.lines) {
+                                    Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp))
+                                }
+                            }
+                        }
                     }
                 }
             }

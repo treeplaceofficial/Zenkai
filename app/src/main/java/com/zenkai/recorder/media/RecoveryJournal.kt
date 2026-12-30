@@ -1,14 +1,22 @@
 package com.zenkai.recorder.media
 
 import android.content.Context
+import android.util.Log
 import java.io.File
+import java.io.FileDescriptor
+import java.io.FileOutputStream
+import java.nio.channels.FileChannel
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.nio.file.StandardOpenOption
 
 /**
  * Durable journal of recordings currently being written or finalized across all storage backends
  * (MediaStore, SAF tree, and Android 8-9 direct files).
  *
- * Uses a plain percent-escaped line format with atomic temp-file replacement so it has no
- * Android/JSON runtime dependencies and is directly testable on the JVM.
+ * Uses a plain percent-escaped line format with strict full-file validation, atomic temp-file
+ * replacement for both `.bak` and primary files, explicit `fd.sync()` durability tracking,
+ * and parent-directory fsync where supported.
  */
 object RecoveryJournal {
     enum class State { RECORDING, FINALIZING, QUARANTINED }
@@ -24,6 +32,17 @@ object RecoveryJournal {
         val partIndex: Int = 1,
     )
 
+    /** Structured parse result distinguishing clean files from partially corrupted ones. */
+    data class ParseResult(
+        val entries: List<Entry>,
+        val corruptedLines: Int,
+        val hasHeader: Boolean,
+    ) {
+        val isFullyValid: Boolean
+            get() = corruptedLines == 0 && (hasHeader || entries.isNotEmpty())
+    }
+
+    private const val TAG = "RecoveryJournal"
     private const val FILE_NAME = "recovery_journal.txt"
     private const val HEADER = "#ZENKAI_JOURNAL_V1"
 
@@ -50,25 +69,36 @@ object RecoveryJournal {
     /**
      * File-backed journal store. Separated from [Context] for deterministic unit testing.
      */
-    internal class Store(private val file: File) {
+    internal class Store(
+        private val file: File,
+        private val syncFd: (FileDescriptor) -> Unit = { it.sync() },
+    ) {
         private val backupFile: File get() = File(file.parentFile, "${file.name}.bak")
+        private val corruptCopyFile: File get() = File(file.parentFile, "${file.name}.corrupt")
+
+        /** False if the most recent `fd.sync()` failed (durability could not be confirmed). */
+        @Volatile
+        var lastSyncDurable: Boolean = true
+            private set
 
         fun list(): List<Entry> {
-            val primary = readValid(file)
-            if (primary != null) return primary
-            return readValid(backupFile) ?: emptyList()
+            val primary = readDetailed(file)
+            if (primary != null && primary.isFullyValid) return primary.entries
+
+            val backup = readDetailed(backupFile)
+            if (backup != null && backup.isFullyValid) {
+                if (primary != null && primary.corruptedLines > 0) {
+                    runCatching { file.copyTo(corruptCopyFile, overwrite = true) }
+                }
+                return backup.entries
+            }
+            return primary?.entries ?: backup?.entries ?: emptyList()
         }
 
-        private fun readValid(target: File): List<Entry>? {
+        private fun readDetailed(target: File): ParseResult? {
             if (!target.exists() || target.length() == 0L) return null
             val text = runCatching { target.readText(Charsets.UTF_8) }.getOrNull() ?: return null
-            val hasHeader = text.lineSequence().firstOrNull()?.trim() == HEADER
-            val parsed = parse(text)
-            // A journal with the valid V1 header and 0 entries is legitimately empty (do NOT fall back to .bak).
-            if (hasHeader) return parsed
-            // Legacy/headerless file: treat non-blank text yielding 0 entries as corrupt so .bak can recover.
-            if (parsed.isEmpty() && text.isNotBlank()) return null
-            return parsed
+            return parseDetailed(text)
         }
 
         fun upsert(entry: Entry) {
@@ -102,50 +132,87 @@ object RecoveryJournal {
         fun pendingBefore(beforeSec: Long): List<Entry> =
             list().filter { it.startedAtSec < beforeSec && it.state != State.QUARANTINED }
 
-        private fun writeSynced(target: File, bytes: ByteArray) {
-            java.io.FileOutputStream(target).use { fos ->
+        /** Writes [bytes] to [target], flushes, and explicitly tracks `fd.sync()` durability. */
+        private fun writeSynced(target: File, bytes: ByteArray): Boolean {
+            var synced = true
+            FileOutputStream(target).use { fos ->
                 fos.write(bytes)
                 fos.flush()
-                runCatching { fos.fd.sync() }
+                try {
+                    syncFd(fos.fd)
+                } catch (t: Throwable) {
+                    synced = false
+                    lastSyncDurable = false
+                    runCatching { Log.e(TAG, "fd.sync failed for ${target.name}", t) }
+                }
             }
+            return synced
         }
 
-        private fun save(entries: List<Entry>) {
-            file.parentFile?.mkdirs()
-            val tmp = File(file.parentFile, "${file.name}.tmp")
-            val bodyBytes = format(entries).toByteArray(Charsets.UTF_8)
-            // 1. Preserve last known-good non-empty journal in .bak before touching primary file.
-            if (entries.isNotEmpty() && file.exists() && file.length() > 0L) {
-                runCatching { writeSynced(backupFile, file.readBytes()) }
-            }
-            // 2. Write and fsync temp file (always non-empty due to HEADER).
-            writeSynced(tmp, bodyBytes)
-            // 3. Prefer atomic move; fall back safely while backup stays intact.
+        private fun atomicReplace(tmp: File, dest: File, fallbackBytes: ByteArray): Boolean {
             val moved = runCatching {
-                java.nio.file.Files.move(
+                Files.move(
                     tmp.toPath(),
-                    file.toPath(),
-                    java.nio.file.StandardCopyOption.REPLACE_EXISTING,
-                    java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+                    dest.toPath(),
+                    StandardCopyOption.REPLACE_EXISTING,
+                    StandardCopyOption.ATOMIC_MOVE,
                 )
                 true
             }.getOrElse {
-                tmp.renameTo(file) || runCatching {
-                    java.nio.file.Files.move(
+                tmp.renameTo(dest) || runCatching {
+                    Files.move(
                         tmp.toPath(),
-                        file.toPath(),
-                        java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                        dest.toPath(),
+                        StandardCopyOption.REPLACE_EXISTING,
                     )
                     true
                 }.getOrDefault(false)
             }
             if (!moved) {
-                writeSynced(file, bodyBytes)
+                writeSynced(dest, fallbackBytes)
                 runCatching { tmp.delete() }
             }
-            // 4. When journal is genuinely empty, remove stale .bak so completed entries can never resurrect.
+            fsyncParentDir(dest.parentFile)
+            return moved
+        }
+
+        private fun fsyncParentDir(dir: File?) {
+            if (dir == null || !dir.isDirectory) return
+            runCatching {
+                FileChannel.open(dir.toPath(), StandardOpenOption.READ).use { ch ->
+                    ch.force(true)
+                }
+            }
+        }
+
+        private fun save(entries: List<Entry>) {
+            file.parentFile?.mkdirs()
+            lastSyncDurable = true
+            val bodyBytes = format(entries).toByteArray(Charsets.UTF_8)
+
+            // 1. Preserve last KNOWN-GOOD primary in .bak via temp+atomic replace.
+            //    NEVER overwrite .bak if primary is corrupted or partially truncated.
+            if (entries.isNotEmpty() && file.exists() && file.length() > 0L) {
+                val primaryState = readDetailed(file)
+                if (primaryState != null && primaryState.isFullyValid) {
+                    val primaryBytes = runCatching { file.readBytes() }.getOrNull()
+                    if (primaryBytes != null && primaryBytes.isNotEmpty()) {
+                        val bakTmp = File(file.parentFile, "${backupFile.name}.tmp")
+                        writeSynced(bakTmp, primaryBytes)
+                        atomicReplace(bakTmp, backupFile, primaryBytes)
+                    }
+                }
+            }
+
+            // 2. Write and fsync primary temp file, then atomically replace primary.
+            val tmp = File(file.parentFile, "${file.name}.tmp")
+            writeSynced(tmp, bodyBytes)
+            atomicReplace(tmp, file, bodyBytes)
+
+            // 3. When journal is genuinely empty, remove stale .bak so completed entries can never resurrect.
             if (entries.isEmpty() && backupFile.exists()) {
                 runCatching { backupFile.delete() }
+                fsyncParentDir(file.parentFile)
             }
         }
     }
@@ -164,18 +231,39 @@ object RecoveryJournal {
         }
     }
 
-    internal fun parse(text: String): List<Entry> {
+    internal fun parseDetailed(text: String): ParseResult {
         val out = ArrayList<Entry>()
+        var corrupted = 0
+        var hasHeader = false
+        var firstNonBlankSeen = false
         for (raw in text.lineSequence()) {
-            if (raw.isBlank() || raw.startsWith('#')) continue
+            if (raw.isBlank()) continue
+            if (!firstNonBlankSeen) {
+                firstNonBlankSeen = true
+                if (raw.trim() == HEADER) {
+                    hasHeader = true
+                    continue
+                }
+            }
+            if (raw.startsWith('#')) {
+                // Unexpected comment line after header -> treat as corrupted line.
+                corrupted++
+                continue
+            }
             val parts = raw.split('|')
-            if (parts.size < 8) continue
-            val where = runCatching { Item.Where.valueOf(parts[3]) }.getOrNull() ?: continue
-            val started = parts[5].toLongOrNull() ?: continue
-            val state = runCatching { State.valueOf(parts[6]) }.getOrNull() ?: continue
-            val partIdx = parts[7].toIntOrNull() ?: continue
+            if (parts.size != 8) {
+                corrupted++
+                continue
+            }
+            val where = runCatching { Item.Where.valueOf(parts[3]) }.getOrNull()
+            val started = parts[5].toLongOrNull()
+            val state = runCatching { State.valueOf(parts[6]) }.getOrNull()
+            val partIdx = parts[7].toIntOrNull()
             val uri = unesc(parts[1])
-            if (uri.isEmpty()) continue
+            if (where == null || started == null || state == null || partIdx == null || uri.isEmpty()) {
+                corrupted++
+                continue
+            }
             out += Entry(
                 sessionId = unesc(parts[0]),
                 uri = uri,
@@ -187,8 +275,10 @@ object RecoveryJournal {
                 partIndex = partIdx,
             )
         }
-        return out
+        return ParseResult(entries = out, corruptedLines = corrupted, hasHeader = hasHeader)
     }
+
+    internal fun parse(text: String): List<Entry> = parseDetailed(text).entries
 
     private fun esc(s: String): String = buildString(s.length) {
         for (c in s) {

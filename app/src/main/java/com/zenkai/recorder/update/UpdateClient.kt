@@ -21,6 +21,13 @@ object UpdateClient {
     private const val CONNECT_TIMEOUT_MS = 12_000
     private const val READ_TIMEOUT_MS = 25_000
 
+    private val activeDownloadConn = java.util.concurrent.atomic.AtomicReference<HttpURLConnection?>(null)
+
+    /** Immediately tears down any in-flight APK download socket so `cancel()` never stalls on read timeout. */
+    fun abortActiveDownload() {
+        runCatching { activeDownloadConn.getAndSet(null)?.disconnect() }
+    }
+
     /** Parses a GitHub Releases JSON array and selects the newest stable (non-draft, non-prerelease) APK release. */
     fun parseLatestStableRelease(jsonText: String): ReleaseInfo? {
         val arr = JSONArray(jsonText)
@@ -35,6 +42,9 @@ object UpdateClient {
             val apkAsset = pickApkAsset(assets) ?: continue
             val downloadUrl = apkAsset.optString("browser_download_url").trim()
             if (!UpdateSecurity.isAllowedUrl(downloadUrl)) continue
+            val manifestAsset = pickManifestAsset(assets)
+            val manifestUrl = manifestAsset?.optString("browser_download_url")?.trim()
+                ?.takeIf { UpdateSecurity.isAllowedUrl(it) }
             val body = rel.optString("body", "").trim()
             return ReleaseInfo(
                 tagName = tag,
@@ -47,6 +57,7 @@ object UpdateClient {
                 assetSize = apkAsset.optLong("size", -1L),
                 expectedSha256 = UpdateSecurity.parseSha256Digest(apkAsset.optString("digest", "")),
                 advertisedVersionCode = UpdateSecurity.parseAdvertisedVersionCode(body),
+                manifestUrl = manifestUrl,
             )
         }
         return null
@@ -59,6 +70,18 @@ object UpdateClient {
             val name = a.optString("name").trim()
             if (!name.endsWith(".apk", ignoreCase = true)) continue
             if (name.contains("debug", ignoreCase = true) || name.contains("unsigned", ignoreCase = true)) continue
+            if (name.startsWith("Zenkai-", ignoreCase = true)) return a
+            if (fallback == null) fallback = a
+        }
+        return fallback
+    }
+
+    private fun pickManifestAsset(assets: JSONArray): JSONObject? {
+        var fallback: JSONObject? = null
+        for (j in 0 until assets.length()) {
+            val a = assets.optJSONObject(j) ?: continue
+            val name = a.optString("name").trim()
+            if (!name.endsWith(".manifest.json", ignoreCase = true)) continue
             if (name.startsWith("Zenkai-", ignoreCase = true)) return a
             if (fallback == null) fallback = a
         }
@@ -84,7 +107,7 @@ object UpdateClient {
     }
 
     /**
-     * Downloads the release APK into a private `.part` file with real byte progress and cancellation,
+     * Downloads the release APK into a private `.part` file with real byte progress and immediate cancellation,
      * then atomically renames to [destFile] only after the stream completes within size limits.
      */
     fun downloadApk(
@@ -99,8 +122,11 @@ object UpdateClient {
         destFile.parentFile?.mkdirs()
         part.delete()
         destFile.delete()
+        if (cancelled()) throw Cancelled()
         val conn = openSafeConnection(release.downloadUrl, userAgent, accept = "application/octet-stream")
+        activeDownloadConn.set(conn)
         try {
+            if (cancelled()) throw Cancelled()
             val code = conn.responseCode
             if (code !in 200..299) throw HttpError(code)
             val headerLen = conn.contentLengthLong
@@ -118,7 +144,12 @@ object UpdateClient {
                     var lastReport = 0L
                     while (true) {
                         if (cancelled()) throw Cancelled()
-                        val n = input.read(buf)
+                        val n = try {
+                            input.read(buf)
+                        } catch (io: IOException) {
+                            if (cancelled()) throw Cancelled()
+                            throw io
+                        }
                         if (n < 0) break
                         downloaded += n
                         if (downloaded > UpdateSecurity.MAX_APK_BYTES) throw TooLarge(downloaded)
@@ -144,9 +175,11 @@ object UpdateClient {
         } catch (e: Throwable) {
             part.delete()
             destFile.delete()
+            if (cancelled() && e !is Cancelled) throw Cancelled()
             throw e
         } finally {
-            conn.disconnect()
+            activeDownloadConn.compareAndSet(conn, null)
+            runCatching { conn.disconnect() }
         }
     }
 

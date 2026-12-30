@@ -178,7 +178,7 @@ bash scripts/verify_apk.sh --mode debug app/build/outputs/apk/debug/app-debug.ap
 
 - **Архитектура:** [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 - **Совместимость с Android:** [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)
-- **Локализация (20 языков и RTL):** [`docs/LOCALIZATION.md`](docs/LOCALIZATION.md)
+- **Локализация (25 языков и RTL):** [`docs/LOCALIZATION.md`](docs/LOCALIZATION.md)
 - **Тестирование:** [`docs/TESTING.md`](docs/TESTING.md)
 - **Выпуск версий:** [`docs/RELEASING.md`](docs/RELEASING.md)
 - **Безопасность:** [`SECURITY.md`](SECURITY.md)
@@ -195,7 +195,7 @@ bash scripts/verify_apk.sh --mode debug app/build/outputs/apk/debug/app-debug.ap
 | Участник | Роль и вклад |
 | :--- | :--- |
 | **Raitorinkus** ([`@treeplaceofficial`](https://github.com/treeplaceofficial)) | Автор проекта, владелец репозитория, продуктовое направление, архитектура требований, тестирование на реальных устройствах и управление релизами |
-| **Antigravity** *(Google DeepMind)* | ИИ-инженерный контрибьютор: аудит надёжности (P0/P1), `RecoveryJournal`, `SampleQueue`, `Mux`/`CaptureService`, локализация на 20 языков, MD3 + Glass UI и оптимизация 120 Гц, CI/CD и безопасность GitHub |
+| **Antigravity** *(Google DeepMind)* | ИИ-инженерный контрибьютор: аудит надёжности (P0/P1), `RecoveryJournal`, `SampleQueue`, `Mux`/`CaptureService`, локализация на 25 языков, MD3 + Glass UI и оптимизация 120 Гц, CI/CD и безопасность GitHub |
 | **Claude** *(Anthropic)* | ИИ-инженерный контрибьютор: ранний прототип, разработка базовых компонентов и итерации кодовой базы |
 
 ---
