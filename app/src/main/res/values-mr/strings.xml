@@ -121,7 +121,7 @@
     <string name="dynamic">वॉलपेपरचे रंग</string>
     <string name="dynamic_hint">ॲप वॉलपेपरवरून रंग घेते (Material You). बंद असल्यास — निळा</string>
     <string name="language">भाषा</string>
-    <string name="language_hint">ॲपची भाषा निवडा (20 अंगभूत भाषा)</string>
+    <string name="language_hint">ॲपची भाषा निवडा (25 अंगभूत भाषा)</string>
     <string name="granted">परवानगी दिली</string>
     <string name="not_granted">परवानगी नाही — परवानगी देण्यासाठी टॅप करा</string>
     <string name="p_notif">सूचना</string>
@@ -184,7 +184,7 @@
     <string name="prof_stable">स्थिरता</string>
     <string name="prof_balance">संतुलन</string>
     <string name="prof_max">या फोनसाठी कमाल</string>
-    <string name="prof_own_sub">हाताने निवडलेली मूल्ये</string>
+    <string name="prof_own_sub">तुमची सानुकूल व्हिडिओ सेटिंग्ज — जतन केली जातात आणि परत आल्यावर आपोआप पुनर्संचयित होतात</string>
     <string name="prof_stable_sub">1080p, 60 FPS, H.264 — लांब रेकॉर्डिंग आणि मंद फोनसाठी</string>
     <string name="prof_balance_sub">स्क्रीन रिझोल्यूशन, 60 FPS, इष्टतम बिटरेट</string>
     <string name="prof_max_sub">या फोनच्या कमाल मर्यादेवर: स्क्रीन रिझोल्यूशन, सर्वोच्च फ्रेम दर, एन्कोडरचा पूर्ण बिटरेट, सर्वोत्तम कोडेक</string>
@@ -390,7 +390,7 @@
     <string name="res_up_header">स्क्रीनपेक्षा जास्त: चित्र मोठे केले जाते</string>
     <string name="features">Zenkai काय करू शकते</string>
     <string name="features_sub">सर्व काही थोडक्यात</string>
-    <string name="features_text">स्क्रीन रेकॉर्डिंग\n• फोनच्या कमाल क्षमतेवर गुणवत्ता: स्क्रीन रिझोल्यूशन, सर्वोच्च फ्रेम दर, एन्कोडरचा पूर्ण बिटरेट, फोनमध्ये असल्यास H.265, H.264 किंवा AV1\n• अर्ध्या मिनिटाची फोन तपासणी: प्रत्येक एन्कोडर प्रत्यक्षात कोणती गुणवत्ता टिकवतो याचा तक्ता\n• एन्कोडरने नकार दिल्यास रेकॉर्डिंग स्वतःच साधी गुणवत्ता निवडते आणि नवीन भागात सुरू राहते\n• फोन फिरवणे, फोल्ड करणे किंवा रिझोल्यूशन बदलल्याने रेकॉर्डिंग खंडित होत नाही\n• 240p ते 4K रिझोल्यूशन, 9:16, 16:9, 1:1, 4:3, 21:9 इत्यादी चित्र प्रमाण आणि स्वतःचा आकार\n• एन्कोडरच्या मर्यादेपर्यंत किंवा स्वतःचा बिटरेट, VBR, CBR आणि CQ मोड, एडिटिंगसाठी स्थिर फ्रेम दर\n• क्रॅश संरक्षण: फोन बंद पडला तरी रेकॉर्डिंग जवळपास पूर्ण जतन राहते आणि तयार व्हिडिओ सर्वत्र चालणारा सामान्य MP4 असतो\n• खूप गरम झाल्यावर रेकॉर्डिंग थांबवण्याऐवजी बिटरेट कमी करते; हे बंद करता येते\n\nध्वनी\n• ॲपचा आवाज, मायक्रोफोन किंवा दोन्ही: एका किंवा दोन ट्रॅकमध्ये, प्रत्येकाचा स्वतंत्र आवाज आणि मायक्रोफोन गोंगाट कमी करण्यासह\n• AAC-LC किंवा HE-AAC, 48 kHz आणि 320 kbit/s पर्यंत\n• मायक्रोफोन निवड: अंगभूत, वायर्ड किंवा USB\n\nरेकॉर्डिंग दरम्यान\n• आयलंडमध्ये आणि घड्याळाजवळ वेळ, FPS किंवा फाइल आकार\n• सूचना, टाइल किंवा फोन हलवून विराम, थांबवणे आणि स्क्रीनशॉट\n• इतर ॲप्सवर पॅनेल: रेकॉर्डिंग सुरू असताना मायक्रोफोन आणि ॲपचा आवाज बंद किंवा सुरू करता येतो\n• इतर ॲप्सवर बटण, स्क्रीनवर कॅमेरा, सुरुवातीपूर्वी काउंटडाउन\n• रेखाटन: पेन, रेषा, बाण, आयत, लंबवर्तुळ, पूर्ववत आणि पुन्हा करा\n• क्षणांच्या खुणा, पॅनेलच्या बटणाने किंवा स्क्रीनशॉटने; नंतर त्यांच्यावर जा किंवा त्यांच्याभोवती क्लिप कापा\n• लोगो आणि मजकूर फक्त व्हिडिओत जातात, स्क्रीनवर नाही\n\nरेकॉर्डिंगनंतर\n• गुणवत्ता न गमावता ट्रिम करणे आणि जोडणे\n• 15 सेकंदांपर्यंतच्या भागातून GIF\n• रेकॉर्डिंग यादीत शोध, क्रम आणि आवडते\n• संपूर्ण तपशील: फ्रेम्स किती एकसमान आहेत, बिटरेट, कोडेक, रंग, ध्वनी आणि रेकॉर्डिंग दरम्यान काय घडले\n• बिघाड समजून घेण्यासाठी अहवाल: पाठवण्यापूर्वी तुम्ही मजकूर पाहू शकता, त्यात फायली किंवा ॲप्सची नावे नसतात\n• निदान: फोनचे एन्कोडर, परवानग्या आणि शेवटची रेकॉर्डिंग्ज\n• PNG, JPEG किंवा WebP मध्ये स्क्रीनशॉट्स\n\nसर्वांसाठी\n• फोन आणि टॅबलेट, Android 8–17; फोनच्या फर्मवेअरनुसार बॅटरी आणि ऑटोस्टार्ट सूचना\n• मोफत: जाहिराती, अ‍ॅनालिटिक्स किंवा बॅकग्राउंड नेटवर्क नाही; इंटरनेट फक्त GitHub Releases अपडेटसाठी\n• तीन अ‍ॅप आयकॉन (एक वॉलपेपरचा रंग घेतो), लाइट/डार्क/ब्लॅक थीम आणि 20 अंगभूत भाषा</string>
+    <string name="features_text" formatted="false">स्क्रीन रेकॉर्डिंग\n• फोनच्या हार्डवेअर मर्यादेपर्यंत गुणवत्ता: मूळ स्क्रीन रिझोल्यूशन, 120 FPS पर्यंत, H.265, H.264 किंवा हार्डवेअर AV1\n• अर्ध्या मिनिटाची फोन चाचणी: प्रत्येक एन्कोडर प्रत्यक्षात किती टिकतो ते मोजते\n• स्मार्ट फॉलबॅक: एन्कोडर अयशस्वी झाल्यास रेकॉर्डिंग न गमावता हलक्या पातळीवर नवीन भागात सुरू राहते\n• स्क्रीन फिरवल्यास, फोल्ड केल्यास किंवा रिझोल्यूशन बदलल्यास रेकॉर्डिंग खंडित होत नाही\n• 240p ते 4K, 12 प्रमाणे, कस्टम आकार आणि कायमस्वरूपी «स्वतःचे» प्रोफाइल\n• एन्कोडर मर्यादेपर्यंत किंवा कस्टम बिटरेट, VBR/CBR/CQ मोड आणि एडिटिंगसाठी CFR\n• क्रॅश-सुरक्षित fMP4: अचानक वीज गेल्यासही जवळजवळ संपूर्ण व्हिडिओ सामान्य MP4 म्हणून सुरक्षित राहतो\n• सौम्य उष्णता संरक्षण: अतिगरम होण्यापूर्वी बिटरेट हळूहळू कमी करते\n\nआवाज\n• ॲपचा आवाज, मायक्रोफोन किंवा दोन्ही — एका ट्रॅकमध्ये किंवा दोन वेगळ्या ऑडिओ ट्रॅकमध्ये\n• स्टुडिओ DSP: बोलताना ॲप आवाज आपोआप कमी (~−10 dB), नॉइज गेट आणि सॉफ्ट लिमिटर\n• रेकॉर्डिंगदरम्यान लाइव्ह माइक/ॲप व्हॉल्यूम स्लायडर आणि सुरू करण्यापूर्वी लाइव्ह VU मीटर\n• 48 kHz व 320 kbps पर्यंत AAC-LC किंवा HE-AAC; इनबिल्ट, वायर्ड किंवा USB माइक निवडा\n\nरेकॉर्डिंगदरम्यान\n• लाइव्ह वेव्हफॉर्म, टाइमर, FPS/कोडेक आणि ऑडिओ बॅलन्ससह Zenkai Dynamic Island\n• सिस्टम नोटिफिकेशन, Android 16+ Live Updates, क्विक सेटिंग्ज टाइल आणि हलवून थांबवणे\n• फेसकॅम, स्क्रीनवर ड्रॉइंग (पेन, रेषा, बाण, आयत, अंडाकृती, अनडू/रीडू) आणि टाइमस्टॅम्प खुणा\n• लोगो आणि मजकूर थेट व्हिडिओत जोडले जातात, स्क्रीन झाकत नाहीत\n\nरेकॉर्डिंगनंतर\n• री-एन्कोडशिवाय जलद ट्रिम, अचूक ट्रिम, मर्ज, M4A ऑडिओ एक्सपोर्ट, फ्रेम कॅप्चर आणि GIF\n• न्यूट्रल ग्लास टाइमलाइन, फ्रेम-बाय-फ्रेम स्टेपिंग, ऑडिओ ट्रॅक बदल आणि संपूर्ण तपशीलासह अंगभूत प्लेअर\n• बॅकग्राउंड परवानग्या व बॅटरीसाठी इंटरॲक्टिव्ह OEM तयारी विझार्ड\n\nसर्वांसाठी\n• फोन व टॅबलेट, Android 8–17; जाहिराती, ॲनालिटिक्स किंवा खात्याशिवाय 100% ऑफलाइन कोर\n• लाइट, डार्क, AMOLED आणि Material You थीम, ॲडॅप्टिव्ह आयकन आणि 25 अंगभूत भाषा</string>
     <string name="saving_title">व्हिडिओ जतन करत आहे</string>
     <string name="inner_silent">20 सेकंदांपासून ॲपचा आवाज नाही: काहीही वाजत नाही किंवा ॲप रेकॉर्डिंगला परवानगी देत नाही. Android ॲप क्लोन, सेकंड स्पेस किंवा वर्क प्रोफाइलमधूनही आवाज देत नाही</string>
     <string name="inner_volume">ॲपचा आवाज पातळी</string>
@@ -603,7 +603,7 @@
     <string name="h2_bitrate_mode">परिवर्तनीय जागा वाचवतो, स्थिर क्वचितच लागतो: एडिटिंग आणि स्ट्रीमिंगसाठी</string>
     <string name="h2_name_format">फाइलच्या नावात तारीख आणि वेळ</string>
     <string name="h2_source">व्हिडिओमध्ये काय ऐकू येईल</string>
-    <string name="h2_mic_volume">100% च्या वर आवाज मोठा होतो, आणि गोंगाटही वाढतो</string>
+    <string name="h2_mic_volume" formatted="false">100% च्या वर आवाज मोठा होतो, आणि गोंगाटही वाढतो</string>
     <string name="h2_inner_volume">व्हिडिओमध्ये ॲप्सचा आवाज किती मोठा असावा; फोनवर काहीही बदलत नाही</string>
     <string name="h2_audio_codec">AAC-LC अधिक चांगला ऐकू येतो, HE-AAC कमी जागा घेतो</string>
     <string name="h2_sample_rate">48 kHz हा फोनचा स्वतःचा ध्वनी दर आहे; कमी केल्यास थोडी जागा वाचते</string>
@@ -700,6 +700,7 @@
     <string name="d_battery_limited">सिस्टमद्वारे मर्यादित</string>
     <string name="d_free">रिकामे: %1$s</string>
     <string name="d_sessions">शेवटची रेकॉर्डिंग्ज</string>
+    <string name="d_technical">तांत्रिक तपशील</string>
     <string name="d_no_sessions">अद्याप कोणतेही अहवाल नाहीत: पुढील रेकॉर्डिंगनंतर दिसतील</string>
     <string name="d_fps">%2$d पैकी सरासरी %1$.1f FPS (किमान %3$s)</string>
     <string name="d_tracks">ध्वनी ट्रॅक: %1$d</string>
@@ -848,28 +849,28 @@
         <item quantity="one">%1$d स्क्रीनशॉट हटवायचा का? हे पूर्ववत करता येणार नाही.</item>
         <item quantity="other">%1$d स्क्रीनशॉट हटवायचे का? हे पूर्ववत करता येणार नाही.</item>
     </plurals>
-    <string name="br_max_codec">Maximum for %1$s (%2$s Mbit/s)</string>
-    <string name="br_over_codec">Above %1$s limit (%2$s Mbit/s)</string>
-    <string name="phone_block_summary">Summary</string>
-    <string name="phone_block_video">Video codecs</string>
-    <string name="phone_block_audio">Audio</string>
-    <string name="phone_block_ready">Readiness and system</string>
-    <string name="exit_self">Closed normally</string>
-    <string name="exit_signaled">Stopped by system signal</string>
-    <string name="exit_low_memory">Stopped due to low memory</string>
-    <string name="exit_crash">App crashed</string>
-    <string name="exit_native_crash">Native component crashed</string>
-    <string name="exit_anr">App stopped responding (ANR)</string>
-    <string name="exit_init_fail">Initialization failed</string>
-    <string name="exit_perm_change">Stopped after permission change</string>
-    <string name="exit_excessive_res">Stopped for excessive resource usage</string>
-    <string name="exit_user_requested">Closed by user</string>
-    <string name="exit_user_stopped">Force-stopped by user</string>
-    <string name="exit_dep_died">Required system service stopped</string>
-    <string name="exit_other">Stopped by the system</string>
-    <string name="exit_freezer">Frozen in background by the system</string>
-    <string name="exit_pkg_state">App state changed</string>
-    <string name="exit_pkg_updated">App was updated</string>
+    <string name="br_max_codec">%1$s साठी कमाल (%2$s Mbit/s)</string>
+    <string name="br_over_codec">%1$s मर्यादेपेक्षा जास्त (%2$s Mbit/s)</string>
+    <string name="phone_block_summary">सारांश</string>
+    <string name="phone_block_video">व्हिडिओ कोडेक</string>
+    <string name="phone_block_audio">ऑडिओ</string>
+    <string name="phone_block_ready">तयारी आणि सिस्टम</string>
+    <string name="exit_self">सामान्यपणे बंद झाले</string>
+    <string name="exit_signaled">सिस्टम सिग्नलने थांबवले</string>
+    <string name="exit_low_memory">कमी मेमरीमुळे थांबवले</string>
+    <string name="exit_crash">ॲप क्रॅश झाले</string>
+    <string name="exit_native_crash">नेटिव्ह घटक क्रॅश झाला</string>
+    <string name="exit_anr">ॲप प्रतिसाद देत नाही (ANR)</string>
+    <string name="exit_init_fail">सुरुवात अयशस्वी झाली</string>
+    <string name="exit_perm_change">परवानगी बदलल्यानंतर थांबवले</string>
+    <string name="exit_excessive_res">अतिरिक्त संसाधन वापरामुळे थांबवले</string>
+    <string name="exit_user_requested">वापरकर्त्याने बंद केले</string>
+    <string name="exit_user_stopped">वापरकर्त्याने जबरदस्तीने थांबवले</string>
+    <string name="exit_dep_died">आवश्यक सिस्टम सेवा बंद झाली</string>
+    <string name="exit_other">सिस्टमद्वारे थांबवले</string>
+    <string name="exit_freezer">सिस्टमने बॅकग्राउंडमध्ये गोठवले</string>
+    <string name="exit_pkg_state">ॲपची स्थिती बदलली</string>
+    <string name="exit_pkg_updated">ॲप अपडेट केले</string>
     <string name="audio_ducking">ऑटो-डकिंग</string>
     <string name="audio_ducking_sub">मायक्रोफोनवर बोलताना ॲपचा आवाज हळुवार कमी करतो</string>
     <string name="mic_gate">नॉईज गेट आणि सॉफ्ट लिमिटर</string>

@@ -1,0 +1,119 @@
+name: Emulator Matrix
+
+# On-demand multi-API real Android Emulator smoke verification (Android 10 / 13 / 15) on KVM.
+# Installs the debug APK on booted AOSP emulators, launches MainActivity, rotates portrait <-> landscape,
+# exercises navigation and UI rendering, and fails immediately on any crash or ANR.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    name: Build debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          packages: 'platform-tools platforms;android-37.0 build-tools;37.0.0'
+          log-accepted-android-sdk-licenses: false
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
+      - name: Assemble debug APK
+        run: ./gradlew --no-daemon assembleDebug
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: zenkai-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 3
+
+  emulator-smoke:
+    name: Android API ${{ matrix.api-level }} (${{ matrix.label }})
+    needs: build-apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api-level: 29
+            label: Android 10
+            target: default
+            arch: x86_64
+          - api-level: 33
+            label: Android 13
+            target: default
+            arch: x86_64
+          - api-level: 35
+            label: Android 15
+            target: default
+            arch: x86_64
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: zenkai-debug-apk
+          path: dist
+      - name: Enable KVM group perms
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Boot emulator & run Zenkai UI smoke test
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
+          profile: pixel_6
+          ram-size: 2048M
+          heap-size: 512M
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: false
+          script: |
+            set -euo pipefail
+            PKG="com.zenkai.recorder.debug"
+            adb wait-for-device
+            adb logcat -c
+            adb install -r -g dist/app-debug.apk
+
+            echo "=== Launch MainActivity (Portrait) ==="
+            adb shell settings put system accelerometer_rotation 0
+            adb shell settings put system user_rotation 0
+            adb shell am start -W -n "$PKG/com.zenkai.recorder.ui.MainActivity"
+            sleep 4
+            PID=$(adb shell pidof "$PKG" | tr -d '\r')
+            echo "Running PID (portrait): $PID"
+            [ -n "$PID" ] || { echo "::error::App failed to stay running in portrait"; exit 1; }
+
+            echo "=== Rotate to Landscape ==="
+            adb shell settings put system user_rotation 1
+            sleep 3
+            PID2=$(adb shell pidof "$PKG" | tr -d '\r')
+            echo "Running PID (landscape): $PID2"
+            [ -n "$PID2" ] || { echo "::error::App crashed after rotating to landscape"; exit 1; }
+
+            echo "=== Rotate back to Portrait & exercise UI ==="
+            adb shell settings put system user_rotation 0
+            sleep 2
+            adb shell monkey -p "$PKG" --throttle 150 --ignore-security-exceptions -v 60 || true
+            sleep 2
+            adb shell am start -W -n "$PKG/com.zenkai.recorder.ui.MainActivity"
+            sleep 2
+            PID3=$(adb shell pidof "$PKG" | tr -d '\r')
+            [ -n "$PID3" ] || { echo "::error::App not alive after UI exercise"; exit 1; }
+
+            echo "=== Inspect logcat for FATAL EXCEPTION / ANR ==="
+            adb logcat -d > emulator_logcat.txt
+            if grep -E "FATAL EXCEPTION|ANR in $PKG" emulator_logcat.txt; then
+              echo "::error::Detected crash or ANR on API ${{ matrix.api-level }}"
+              exit 1
+            fi
+            echo "SUCCESS: Zenkai ran cleanly on Android API ${{ matrix.api-level }} (${{ matrix.label }}) with 0 crashes and 0 ANRs."

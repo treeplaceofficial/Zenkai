@@ -240,7 +240,7 @@ object Diagnostics {
                     else runs.joinToString("") { "\n   ${codecName(it.mime)} ${it.w}×${it.h}: ${it.fps}\u00A0FPS" },
             )
         }
-        res += Part(ctx.getString(R.string.d_device) + " · Technical", techLines, technical = true)
+        res += Part(ctx.getString(R.string.d_device) + " · " + ctx.getString(R.string.d_technical), techLines, technical = true)
 
         val list = Sessions.list(ctx).take(10)
         res += Part(
@@ -445,7 +445,7 @@ fun DiagnosticsScreen(onClose: () -> Unit) {
                             )
                             Spacer(Modifier.width(10.dp))
                             Text(
-                                text = stringResource(R.string.d_sessions) + " / Technical",
+                                text = stringResource(R.string.d_sessions) + " · " + stringResource(R.string.d_technical),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.primary,
                             )

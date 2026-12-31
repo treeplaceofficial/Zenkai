@@ -121,7 +121,7 @@
     <string name="dynamic">Colori sfondo</string>
     <string name="dynamic_hint">L\'app adotta i colori dello sfondo (Material You). Disattivato — blu</string>
     <string name="language">Lingua</string>
-    <string name="language_hint">Scegli la lingua dell\'app (20 lingue integrate)</string>
+    <string name="language_hint">Scegli la lingua dell\'app (25 lingue integrate)</string>
     <string name="granted">Consentita</string>
     <string name="not_granted">Non consentita — tocca per consentire</string>
     <string name="p_notif">Notifiche</string>
@@ -184,7 +184,7 @@
     <string name="prof_stable">Stabilità</string>
     <string name="prof_balance">Bilanciato</string>
     <string name="prof_max">Massimo per questo telefono</string>
-    <string name="prof_own_sub">Valori scelti manualmente</string>
+    <string name="prof_own_sub">Le tue impostazioni video manuali — salvate e ripristinate ogni volta che torni qui</string>
     <string name="prof_stable_sub">1080p, 60 FPS, H.264 — per registrazioni lunghe e telefoni più lenti</string>
     <string name="prof_balance_sub">Risoluzione dello schermo, 60 FPS, bitrate ottimale</string>
     <string name="prof_max_sub">Tutto al limite di questo telefono: risoluzione dello schermo, frequenza fotogrammi più alta, intero bitrate dell\'encoder, miglior codec</string>
@@ -390,7 +390,7 @@
     <string name="res_up_header">Oltre lo schermo: l\'immagine viene ingrandita</string>
     <string name="features">Cosa sa fare Zenkai</string>
     <string name="features_sub">Tutto in breve</string>
-    <string name="features_text">Registrazione schermo\n• Qualità al limite del telefono: risoluzione dello schermo, massima frequenza fotogrammi, intero bitrate dell\'encoder, H.265, H.264 o AV1 se il telefono lo supporta\n• Test del telefono in mezzo minuto: una tabella della qualità che ogni encoder regge davvero\n• Se un encoder rifiuta, la registrazione passa automaticamente a una qualità più semplice e continua in una nuova parte\n• Rotazione, piegatura e cambio di risoluzione non interrompono la registrazione\n• Risoluzioni da 240p a 4K, formati immagine 9:16, 16:9, 1:1, 4:3, 21:9 e altri, più dimensione personalizzata\n• Bitrate fino al limite dell\'encoder o personalizzato, modalità VBR, CBR e CQ, frequenza fotogrammi costante per il montaggio\n• Protezione da arresti anomali: se il telefono si spegne, la registrazione resta quasi integra e il video finale è un normale MP4 leggibile ovunque\n• Quando scalda molto, abbassa il bitrate invece di interrompere la registrazione; disattivabile\n\nAudio\n• Audio delle app, microfono o entrambi: in una o due tracce, ciascuna con il proprio volume, riduzione del rumore del microfono\n• AAC-LC o HE-AAC, fino a 48 kHz e 320 kbit/s\n• Scelta del microfono: integrato, con cavo o USB\n\nDurante la registrazione\n• Tempo, FPS o dimensione file nell\'isola e accanto all\'orologio\n• Pausa, stop e screenshot da notifica, riquadro rapido o scuotendo il telefono\n• Pannello sopra altre app: microfono e audio app possono essere attivati e disattivati durante la registrazione\n• Pulsante sopra altre app, fotocamera su schermo, conto alla rovescia prima dell\'avvio\n• Disegno: penna, linea, freccia, rettangolo, ovale, annulla e ripeti\n• Segnalibri dei momenti, dal pulsante sul pannello o con uno screenshot; poi salta subito lì o ritaglia una clip intorno\n• Logo e testo vanno solo nel video, non sullo schermo\n\nDopo la registrazione\n• Taglio e unione senza perdita di qualità\n• GIF da un estratto fino a 15 secondi\n• Ricerca, ordinamento e preferiti nell\'elenco registrazioni\n• Dettagli completi: regolarità dei fotogrammi, bitrate, codec, colori, audio e cosa è successo durante la registrazione\n• Rapporto per analizzare un errore: vedi il testo prima di inviarlo, non contiene nomi di file o app\n• Diagnostica: encoder del telefono, autorizzazioni e ultime registrazioni\n• Screenshot in PNG, JPEG o WebP\n\nPer tutti\n• Telefoni e tablet, Android 8–17; consigli su batteria e avvio automatico per il firmware del telefono\n• Gratis: niente pubblicità, analisi o rete in background; internet è usato solo per gli aggiornamenti da GitHub Releases\n• Tre icone (una segue i colori dello sfondo), temi chiaro/scuro/nero e 20 lingue integrate</string>
+    <string name="features_text" formatted="false">Registrazione schermo\n• Qualità al limite dell\'hardware: risoluzione nativa dello schermo, fino a 120 FPS, H.265, H.264 o AV1 hardware\n• Test del telefono in 30 secondi: misura ciò che ogni encoder regge davvero\n• Fallback adattivo: se un encoder rifiuta, la registrazione scende di un livello e continua in una nuova parte\n• Rotazione, piegatura o cambio di risoluzione non interrompono la registrazione\n• Risoluzioni da 240p a 4K, 12 proporzioni, dimensioni libere e profilo «Personale» salvato in modo permanente\n• Bitrate fino al limite dell\'encoder o manuale, modalità VBR, CBR, CQ e CFR per il montaggio\n• Protezione fMP4 anti-crash: anche in caso di spegnimento improvviso resta quasi tutto il video in MP4 standard\n• Protezione termica graduale che abbassa il bitrate prima del surriscaldamento\n\nAudio\n• Audio app, microfono o entrambi — uniti in una traccia o separati in due tracce audio\n• DSP studio: attenuazione automatica (~−10 dB mentre parli), noise gate e limiter morbido\n• Cursori volume microfono e app in diretta durante la registrazione e VU-meter live prima dell\'avvio\n• AAC-LC o HE-AAC fino a 48 kHz e 320 kbps; scelta tra microfono integrato, cablato o USB\n\nDurante la registrazione\n• Zenkai Dynamic Island con forma d\'onda, timer, FPS/codec e bilanciamento audio live\n• Notifica di sistema, Live Updates di Android 16+, riquadri rapidi e arresto scuotendo il telefono\n• Fotocamera flottante, disegno su schermo (penna, linea, freccia, rettangolo, ovale, annulla/ripeti) e marcatori\n• Logo e testo impressi direttamente nel video senza coprire lo schermo\n\nDopo la registrazione\n• Taglio rapido senza ricodifica, taglio preciso, unione lossless, esportazione audio M4A, fotogramma e GIF\n• Lettore integrato con barra temporale neutra, passo fotogramma, scelta traccia audio e diagnostica completa\n• Procedura guidata OEM interattiva per permessi in background e batteria\n\nPer tutti\n• Telefoni e tablet, Android 8–17; nucleo 100% offline senza pubblicità, tracciamento né account\n• Temi chiaro, scuro, AMOLED e Material You, icone adattive e 25 lingue integrate</string>
     <string name="saving_title">Salvataggio del video</string>
     <string name="inner_silent">Nessun audio dalle app per 20 secondi: non è in riproduzione nulla oppure l\'app vieta la registrazione. Android inoltre non fornisce audio da app clonate, secondo spazio o profilo di lavoro</string>
     <string name="inner_volume">Volume audio app</string>
@@ -603,7 +603,7 @@
     <string name="h2_bitrate_mode">Variabile risparmia spazio, costante serve di rado: per montaggio e streaming</string>
     <string name="h2_name_format">Data e ora nel nome del file</string>
     <string name="h2_source">Cosa si sentirà nel video</string>
-    <string name="h2_mic_volume">Oltre il 100% la voce è più forte, ma anche il rumore</string>
+    <string name="h2_mic_volume" formatted="false">Oltre il 100% la voce è più forte, ma anche il rumore</string>
     <string name="h2_inner_volume">Quanto sono forti le app nel video; sul telefono non cambia nulla</string>
     <string name="h2_audio_codec">AAC-LC suona meglio, HE-AAC occupa meno spazio</string>
     <string name="h2_sample_rate">48 kHz è l\'audio nativo del telefono; più basso risparmia un po\' di spazio</string>
@@ -700,6 +700,7 @@
     <string name="d_battery_limited">limitata dal sistema</string>
     <string name="d_free">Libero: %1$s</string>
     <string name="d_sessions">Ultime registrazioni</string>
+    <string name="d_technical">Dettagli tecnici</string>
     <string name="d_no_sessions">Nessun rapporto ancora: compariranno dopo la prossima registrazione</string>
     <string name="d_fps">%1$.1f FPS in media su %2$d (minimo %3$s)</string>
     <string name="d_tracks">tracce audio: %1$d</string>
@@ -732,7 +733,7 @@
     <string name="err_grab">Impossibile salvare il fotogramma: %1$s</string>
     <string name="mic_test">Test microfono</string>
     <string name="mic_test_sub">Verifica il livello del segnale e il rilevamento del silenzio prima di registrare</string>
-    <string name="mic_test_start">Test</string>
+    <string name="mic_test_start">Prova</string>
     <string name="mic_test_stop">Ferma</string>
     <string name="mic_test_ok">Segnale OK (%1$d dB)</string>
     <string name="mic_test_clip">Distorsione — riduci guadagno (%1$d dB)</string>
@@ -848,28 +849,28 @@
         <item quantity="one">Eliminare %1$d screenshot? L\'operazione non può essere annullata.</item>
         <item quantity="other">Eliminare %1$d screenshot? L\'operazione non può essere annullata.</item>
     </plurals>
-    <string name="br_max_codec">Maximum for %1$s (%2$s Mbit/s)</string>
-    <string name="br_over_codec">Above %1$s limit (%2$s Mbit/s)</string>
-    <string name="phone_block_summary">Summary</string>
-    <string name="phone_block_video">Video codecs</string>
+    <string name="br_max_codec">Massimo per %1$s (%2$s Mbit/s)</string>
+    <string name="br_over_codec">Oltre il limite di %1$s (%2$s Mbit/s)</string>
+    <string name="phone_block_summary">Riepilogo</string>
+    <string name="phone_block_video">Codec video</string>
     <string name="phone_block_audio">Audio</string>
-    <string name="phone_block_ready">Readiness and system</string>
-    <string name="exit_self">Closed normally</string>
-    <string name="exit_signaled">Stopped by system signal</string>
-    <string name="exit_low_memory">Stopped due to low memory</string>
-    <string name="exit_crash">App crashed</string>
-    <string name="exit_native_crash">Native component crashed</string>
-    <string name="exit_anr">App stopped responding (ANR)</string>
-    <string name="exit_init_fail">Initialization failed</string>
-    <string name="exit_perm_change">Stopped after permission change</string>
-    <string name="exit_excessive_res">Stopped for excessive resource usage</string>
-    <string name="exit_user_requested">Closed by user</string>
-    <string name="exit_user_stopped">Force-stopped by user</string>
-    <string name="exit_dep_died">Required system service stopped</string>
-    <string name="exit_other">Stopped by the system</string>
-    <string name="exit_freezer">Frozen in background by the system</string>
-    <string name="exit_pkg_state">App state changed</string>
-    <string name="exit_pkg_updated">App was updated</string>
+    <string name="phone_block_ready">Stato e sistema</string>
+    <string name="exit_self">Chiusa normalmente</string>
+    <string name="exit_signaled">Arrestata da un segnale di sistema</string>
+    <string name="exit_low_memory">Arrestata per memoria insufficiente</string>
+    <string name="exit_crash">Arresto anomalo dell\'app</string>
+    <string name="exit_native_crash">Arresto anomalo componente nativo</string>
+    <string name="exit_anr">L\'app non risponde (ANR)</string>
+    <string name="exit_init_fail">Inizializzazione non riuscita</string>
+    <string name="exit_perm_change">Arrestata dopo modifica dei permessi</string>
+    <string name="exit_excessive_res">Arrestata per uso eccessivo di risorse</string>
+    <string name="exit_user_requested">Chiusa dall\'utente</string>
+    <string name="exit_user_stopped">Chiusura forzata dall\'utente</string>
+    <string name="exit_dep_died">Servizio di sistema richiesto interrotto</string>
+    <string name="exit_other">Arrestata dal sistema</string>
+    <string name="exit_freezer">Congelata in background dal sistema</string>
+    <string name="exit_pkg_state">Stato dell\'app modificato</string>
+    <string name="exit_pkg_updated">App aggiornata</string>
     <string name="audio_ducking">Attenuazione automatica</string>
     <string name="audio_ducking_sub">Abbassa dolcemente il suono delle app mentre parli al microfono</string>
     <string name="mic_gate">Noise gate e limiter morbido</string>

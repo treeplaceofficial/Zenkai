@@ -29,8 +29,10 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Check
@@ -218,29 +220,11 @@ internal fun ZenkaiCoreOverlay(
                 }
             }
 
-            // Close button top-end
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(16.dp)
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.10f))
-                    .clickable(onClick = onClose),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Close,
-                    contentDescription = stringResource(R.string.close),
-                    tint = Color.White,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-
-            // Centered interactive 3D collector card
+            // Centered interactive 3D collector card (scrollable on compact landscape screens)
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = 24.dp, vertical = 20.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -378,7 +362,7 @@ internal fun ZenkaiCoreOverlay(
                             Spacer(Modifier.height(6.dp))
 
                             Text(
-                                text = if (overdrive) "ZENKAI CORE · Raitorinkus" else "Raitorinkus · 2026",
+                                text = if (overdrive) "ZENKAI CORE · Raitorinkus" else "Raitorinkus · 2027",
                                 style = MaterialTheme.typography.bodySmall.copy(letterSpacing = 0.5.sp),
                                 color = Color.White.copy(alpha = 0.62f),
                                 textAlign = TextAlign.Center,
@@ -420,6 +404,25 @@ internal fun ZenkaiCoreOverlay(
                         }
                     }
                 }
+            }
+
+            // Close button top-end (rendered after card so it stays above in Z-order on compact screens)
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(16.dp)
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.12f))
+                    .clickable(onClick = onClose),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Close,
+                    contentDescription = stringResource(R.string.close),
+                    tint = Color.White,
+                    modifier = Modifier.size(20.dp),
+                )
             }
         }
     }

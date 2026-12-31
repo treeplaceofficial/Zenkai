@@ -121,7 +121,7 @@
     <string name="dynamic">وال پیپر کے رنگ</string>
     <string name="dynamic_hint">ایپ وال پیپر سے رنگ لیتی ہے (Material You)۔ بند ہونے پر — نیلا</string>
     <string name="language">زبان</string>
-    <string name="language_hint">ایپ کی زبان منتخب کریں (20 بلٹ ان زبانیں)</string>
+    <string name="language_hint">ایپ کی زبان منتخب کریں (25 بلٹ ان زبانیں)</string>
     <string name="granted">اجازت دی گئی</string>
     <string name="not_granted">اجازت نہیں دی گئی — اجازت کے لیے ٹیپ کریں</string>
     <string name="p_notif">اطلاعات</string>
@@ -184,7 +184,7 @@
     <string name="prof_stable">استحکام</string>
     <string name="prof_balance">متوازن</string>
     <string name="prof_max">اس فون کے لیے زیادہ سے زیادہ</string>
-    <string name="prof_own_sub">دستی طور پر منتخب کردہ اقدار</string>
+    <string name="prof_own_sub">آپ کی ذاتی ویڈیو سیٹنگز — محفوظ رہتی ہیں اور واپس آنے پر خودکار بحال ہو جاتی ہیں</string>
     <string name="prof_stable_sub">1080p، 60 FPS، H.264 — لمبی ریکارڈنگز اور سست فونز کے لیے</string>
     <string name="prof_balance_sub">اسکرین ریزولوشن، 60 FPS، بہترین بٹ ریٹ</string>
     <string name="prof_max_sub">اس فون کی آخری حد تک: اسکرین ریزولوشن، سب سے زیادہ فریم ریٹ، انکوڈر کا پورا بٹ ریٹ، اور بہترین کوڈیک</string>
@@ -390,7 +390,7 @@
     <string name="res_up_header">اسکرین سے زیادہ: تصویر بڑی کی جاتی ہے</string>
     <string name="features">Zenkai کیا کر سکتا ہے</string>
     <string name="features_sub">سب کچھ مختصراً</string>
-    <string name="features_text">اسکرین ریکارڈنگ\n• فون کی آخری حد تک معیار: اسکرین ریزولوشن، سب سے زیادہ فریم ریٹ، انکوڈر کا پورا بٹ ریٹ، H.265، H.264 یا AV1 اگر فون میں موجود ہو\n• آدھے منٹ میں فون کی جانچ: ہر انکوڈر کا حقیقی معیار دکھانے والا جدول\n• اگر انکوڈر انکار کر دے تو ریکارڈنگ خود بخود سادہ معیار اپنا کر نئے حصے میں جاری رہتی ہے\n• گھمانے، فولڈ کرنے یا ریزولوشن بدلنے سے ریکارڈنگ نہیں ٹوٹتی\n• 240p سے 4K تک ریزولوشنز، 9:16، 16:9، 1:1، 4:3، 21:9 اور دیگر فارمیٹس، یا اپنا سائز\n• انکوڈر کی حد تک یا اپنا بٹ ریٹ، VBR، CBR اور CQ موڈز، ایڈیٹنگ کے لیے مستقل فریم ریٹ\n• کریش سے تحفظ: فون بند ہو جائے تب بھی ریکارڈنگ تقریباً پوری محفوظ رہتی ہے، اور مکمل ویڈیو عام MP4 ہوتی ہے جو ہر جگہ چلتی ہے\n• بہت گرم ہونے پر ریکارڈنگ توڑنے کے بجائے بٹ ریٹ کم کرتا ہے؛ اسے بند بھی کیا جا سکتا ہے\n\nآواز\n• ایپ کی آواز، مائیکروفون یا دونوں: ایک یا دو ٹریکس میں، ہر ایک کا الگ والیوم، مائیکروفون شور میں کمی\n• AAC-LC یا HE-AAC، 48 کلوہرٹز اور 320 کلوبٹ/سیکنڈ تک\n• مائیکروفون کا انتخاب: بلٹ ان، تار والا یا USB\n\nریکارڈنگ کے دوران\n• آئی لینڈ اور گھڑی کے ساتھ وقت، FPS یا فائل کا سائز\n• اطلاع، کوئیک ٹائل یا فون ہلا کر توقف، روکنا اور اسکرین شاٹ\n• دوسری ایپس کے اوپر پینل: ریکارڈنگ کے دوران مائیکروفون اور ایپ کی آواز آن یا آف کریں\n• ایپس کے اوپر بٹن، اسکرین پر کیمرہ، شروع سے پہلے الٹی گنتی\n• ڈرائنگ: قلم، لکیر، تیر، مستطیل، بیضوی، واپس کریں اور دوبارہ کریں\n• اہم لمحات کے نشانات، پینل کے بٹن یا اسکرین شاٹ سے؛ بعد میں ان پر جائیں یا ان کے گرد کلپ کاٹیں\n• لوگو اور متن صرف ویڈیو میں آتے ہیں، اسکرین پر نہیں\n\nریکارڈنگ کے بعد\n• بغیر معیار کے نقصان کے کاٹنا اور جوڑنا\n• 15 سیکنڈ تک کے حصے سے GIF\n• ریکارڈنگز کی فہرست میں تلاش، ترتیب اور پسندیدہ\n• مکمل تفصیلات: فریمز کی یکسانیت، بٹ ریٹ، کوڈیک، رنگ، آواز اور ریکارڈنگ کے دوران کیا ہوا\n• خرابی سمجھنے کے لیے رپورٹ: بھیجنے سے پہلے پورا متن دیکھیں، اس میں فائلوں یا ایپس کے نام نہیں ہوتے\n• تشخیص: فون کے انکوڈرز، اجازتیں اور آخری ریکارڈنگز\n• PNG، JPEG یا WebP میں اسکرین شاٹس\n\nسب کے لیے\n• فونز اور ٹیبلیٹس، Android 8–17؛ فون کے فرم ویئر کے مطابق بیٹری اور آٹو اسٹارٹ کے اشارے\n• مفت: کوئی اشتہارات، اینالیٹکس یا پس منظر نیٹ ورک نہیں؛ انٹرنیٹ صرف GitHub Releases اپڈیٹس کے لیے\n• تین ایپ آئیکنز (ایک وال پیپر کے رنگ اپناتا ہے)، لائٹ/ڈارک/بلیک تھیمز اور 20 بلٹ ان زبانیں</string>
+    <string name="features_text" formatted="false">اسکرین ریکارڈنگ\n• فون کے ہارڈویئر کی حد تک کوالٹی: اصل اسکرین ریزولوشن، 120 FPS تک، H.265، H.264 یا ہارڈویئر AV1\n• آدھے منٹ کی فون جانچ: ہر انکوڈر کی حقیقی صلاحیت ماپتی ہے\n• اسمارٹ فال بیک: انکوڈر ناکام ہونے پر ریکارڈنگ ضائع کیے بغیر ہلکی سطح پر نئے حصے میں جاری رہتی ہے\n• اسکرین گھمانے، فولڈ کرنے یا ریزولوشن بدلنے پر ریکارڈنگ نہیں ٹوٹتی\n• 240p سے 4K تک، 12 تناسب، حسبِ منشا سائز اور مستقل «ذاتی» پروفائل\n• انکوڈر کی حد تک یا حسبِ منشا بٹ ریٹ، VBR/CBR/CQ موڈز اور ایڈیٹنگ کے لیے CFR\n• کریش سے محفوظ fMP4: اچانک فون بند ہونے پر بھی تقریباً پوری ویڈیو معیاری MP4 کے طور پر محفوظ رہتی ہے\n• نرم تھرمل تحفظ: زیادہ گرم ہونے سے پہلے بٹ ریٹ بتدریج کم کرتا ہے\n\nآواز\n• ایپ کی آواز، مائیکروفون یا دونوں — ایک ٹریک میں یا دو الگ آڈیو ٹریکس میں\n• اسٹوڈیو DSP: بولتے وقت ایپ آواز کی خودکار کمی (~−10 dB)، نوائز گیٹ اور سافٹ لمیٹر\n• ریکارڈنگ کے دوران لائیو مائیک اور ایپ والیوم کنٹرول اور آغاز سے پہلے لائیو VU میٹر\n• 48 kHz اور 320 kbps تک AAC-LC یا HE-AAC؛ بلٹ ان، وائرڈ یا USB مائیک کا انتخاب\n\nریکارڈنگ کے دوران\n• لائیو ویو فارم، ٹائمر، FPS/کوڈیک اور آڈیو بیلنس کے ساتھ Zenkai Dynamic Island\n• سسٹم نوٹیفکیشن، Android 16+ Live Updates، کوئک سیٹنگز ٹائل اور ہلا کر بند کرنا\n• فیس کیم، اسکرین پر ڈرائنگ (پین، لائن، تیر، مستطیل، بیضوی، ان ڈو/ری ڈو) اور ٹائم اسٹیمپ نشانات\n• لوگو اور متن براہِ راست ویڈیو میں شامل ہوتے ہیں، اسکرین کو نہیں ڈھانپتے\n\nریکارڈنگ کے بعد\n• ری انکوڈنگ کے بغیر تیز ٹرم، درست ٹرم، لاس لیس مرج، M4A آڈیو ایکسپورٹ، فریم کیپچر اور GIF\n• غیر جانبدار گلاس ٹائم لائن، فریم بائی فریم اسٹیپنگ، آڈیو ٹریک تبدیلی اور مکمل تفصیلات والا بلٹ ان پلیئر\n• بیک گراؤنڈ اجازتوں اور بیٹری کے لیے انٹرایکٹو OEM تیاری وزرڈ\n\nسب کے لیے\n• فون اور ٹیبلیٹ، Android 8–17؛ اشتہارات، اینالیٹکس یا اکاؤنٹ کے بغیر 100% آف لائن کور\n• لائٹ، ڈارک، AMOLED اور Material You تھیمز، ایڈاپٹیو آئیکنز اور 25 بلٹ ان زبانیں</string>
     <string name="saving_title">ویڈیو محفوظ کی جا رہی ہے</string>
     <string name="inner_silent">20 سیکنڈ سے ایپ کی کوئی آواز نہیں: یا کچھ چل نہیں رہا یا ایپ ریکارڈنگ کی اجازت نہیں دیتی۔ Android کلون ایپس، سیکنڈ اسپیس یا ورک پروفائل سے بھی آواز نہیں دیتا</string>
     <string name="inner_volume">ایپ کی آواز کا والیوم</string>
@@ -603,7 +603,7 @@
     <string name="h2_bitrate_mode">متغیر جگہ بچاتا ہے، مستقل شاذ و نادر ہی درکار ہوتا ہے: ایڈیٹنگ اور اسٹریمنگ کے لیے</string>
     <string name="h2_name_format">فائل کے نام میں تاریخ اور وقت</string>
     <string name="h2_source">ویڈیو میں کیا سنائی دے گا</string>
-    <string name="h2_mic_volume">100% سے اوپر آواز تیز ہوتی ہے اور ساتھ شور بھی</string>
+    <string name="h2_mic_volume" formatted="false">100% سے اوپر آواز تیز ہوتی ہے اور ساتھ شور بھی</string>
     <string name="h2_inner_volume">ویڈیو میں ایپس کی آواز کتنی تیز ہو؛ فون پر کچھ نہیں بدلتا</string>
     <string name="h2_audio_codec">AAC-LC بہتر آواز دیتا ہے، HE-AAC کم جگہ لیتا ہے</string>
     <string name="h2_sample_rate">48 کلوہرٹز فون کی اصل آواز ہے؛ کم کرنے سے تھوڑی جگہ بچتی ہے</string>
@@ -700,6 +700,7 @@
     <string name="d_battery_limited">سسٹم کی جانب سے محدود</string>
     <string name="d_free">خالی: %1$s</string>
     <string name="d_sessions">آخری ریکارڈنگز</string>
+    <string name="d_technical">تکنیکی تفصیلات</string>
     <string name="d_no_sessions">ابھی کوئی رپورٹس نہیں: اگلی ریکارڈنگ کے بعد ظاہر ہوں گی</string>
     <string name="d_fps">%2$d میں سے اوسطاً %1$.1f FPS (کم از کم %3$s)</string>
     <string name="d_tracks">آواز کے ٹریکس: %1$d</string>
@@ -848,28 +849,28 @@
         <item quantity="one">%1$d اسکرین شاٹ حذف کریں؟ یہ واپس نہیں ہو سکتا۔</item>
         <item quantity="other">%1$d اسکرین شاٹس حذف کریں؟ یہ واپس نہیں ہو سکتا۔</item>
     </plurals>
-    <string name="br_max_codec">Maximum for %1$s (%2$s Mbit/s)</string>
-    <string name="br_over_codec">Above %1$s limit (%2$s Mbit/s)</string>
-    <string name="phone_block_summary">Summary</string>
-    <string name="phone_block_video">Video codecs</string>
-    <string name="phone_block_audio">Audio</string>
-    <string name="phone_block_ready">Readiness and system</string>
-    <string name="exit_self">Closed normally</string>
-    <string name="exit_signaled">Stopped by system signal</string>
-    <string name="exit_low_memory">Stopped due to low memory</string>
-    <string name="exit_crash">App crashed</string>
-    <string name="exit_native_crash">Native component crashed</string>
-    <string name="exit_anr">App stopped responding (ANR)</string>
-    <string name="exit_init_fail">Initialization failed</string>
-    <string name="exit_perm_change">Stopped after permission change</string>
-    <string name="exit_excessive_res">Stopped for excessive resource usage</string>
-    <string name="exit_user_requested">Closed by user</string>
-    <string name="exit_user_stopped">Force-stopped by user</string>
-    <string name="exit_dep_died">Required system service stopped</string>
-    <string name="exit_other">Stopped by the system</string>
-    <string name="exit_freezer">Frozen in background by the system</string>
-    <string name="exit_pkg_state">App state changed</string>
-    <string name="exit_pkg_updated">App was updated</string>
+    <string name="br_max_codec">%1$s کے لیے زیادہ سے زیادہ (%2$s Mbit/s)</string>
+    <string name="br_over_codec">%1$s کی حد سے زیادہ (%2$s Mbit/s)</string>
+    <string name="phone_block_summary">خلاصہ</string>
+    <string name="phone_block_video">ویڈیو کوڈیکس</string>
+    <string name="phone_block_audio">آڈیو</string>
+    <string name="phone_block_ready">تیاری اور سسٹم</string>
+    <string name="exit_self">عام طور پر بند ہوا</string>
+    <string name="exit_signaled">سسٹم سگنل سے رکا</string>
+    <string name="exit_low_memory">کم میموری کی وجہ سے رکا</string>
+    <string name="exit_crash">ایپ کریش ہو گئی</string>
+    <string name="exit_native_crash">نیٹو جزو کریش ہو گیا</string>
+    <string name="exit_anr">ایپ نے جواب دینا بند کیا (ANR)</string>
+    <string name="exit_init_fail">آغاز ناکام رہا</string>
+    <string name="exit_perm_change">اجازت بدلنے کے بعد رکا</string>
+    <string name="exit_excessive_res">زیادہ وسائل کے استعمال کی وجہ سے رکا</string>
+    <string name="exit_user_requested">صارف نے بند کیا</string>
+    <string name="exit_user_stopped">صارف نے زبردستی بند کیا</string>
+    <string name="exit_dep_died">ضروری سسٹم سروس بند ہو گئی</string>
+    <string name="exit_other">سسٹم نے روک دیا</string>
+    <string name="exit_freezer">سسٹم نے بیک گراؤنڈ میں منجمد کیا</string>
+    <string name="exit_pkg_state">ایپ کی حالت بدل گئی</string>
+    <string name="exit_pkg_updated">ایپ اپ ڈیٹ ہو گئی</string>
     <string name="audio_ducking">خودکار آواز کمی</string>
     <string name="audio_ducking_sub">مائیکروفون میں بولتے وقت ایپ کی آواز کو نرمی سے کم کرتا ہے</string>
     <string name="mic_gate">نوائز گیٹ اور سافٹ لمیٹر</string>
