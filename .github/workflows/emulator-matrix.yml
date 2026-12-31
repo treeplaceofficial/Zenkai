@@ -57,6 +57,7 @@ jobs:
             target: default
             arch: x86_64
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           name: zenkai-debug-apk
@@ -77,43 +78,4 @@ jobs:
           heap-size: 512M
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: false
-          script: |
-            set -euo pipefail
-            PKG="com.zenkai.recorder.debug"
-            adb wait-for-device
-            adb logcat -c
-            adb install -r -g dist/app-debug.apk
-
-            echo "=== Launch MainActivity (Portrait) ==="
-            adb shell settings put system accelerometer_rotation 0
-            adb shell settings put system user_rotation 0
-            adb shell am start -W -n "$PKG/com.zenkai.recorder.ui.MainActivity"
-            sleep 4
-            PID=$(adb shell pidof "$PKG" | tr -d '\r')
-            echo "Running PID (portrait): $PID"
-            [ -n "$PID" ] || { echo "::error::App failed to stay running in portrait"; exit 1; }
-
-            echo "=== Rotate to Landscape ==="
-            adb shell settings put system user_rotation 1
-            sleep 3
-            PID2=$(adb shell pidof "$PKG" | tr -d '\r')
-            echo "Running PID (landscape): $PID2"
-            [ -n "$PID2" ] || { echo "::error::App crashed after rotating to landscape"; exit 1; }
-
-            echo "=== Rotate back to Portrait & exercise UI ==="
-            adb shell settings put system user_rotation 0
-            sleep 2
-            adb shell monkey -p "$PKG" --throttle 150 --ignore-security-exceptions -v 60 || true
-            sleep 2
-            adb shell am start -W -n "$PKG/com.zenkai.recorder.ui.MainActivity"
-            sleep 2
-            PID3=$(adb shell pidof "$PKG" | tr -d '\r')
-            [ -n "$PID3" ] || { echo "::error::App not alive after UI exercise"; exit 1; }
-
-            echo "=== Inspect logcat for FATAL EXCEPTION / ANR ==="
-            adb logcat -d > emulator_logcat.txt
-            if grep -E "FATAL EXCEPTION|ANR in $PKG" emulator_logcat.txt; then
-              echo "::error::Detected crash or ANR on API ${{ matrix.api-level }}"
-              exit 1
-            fi
-            echo "SUCCESS: Zenkai ran cleanly on Android API ${{ matrix.api-level }} (${{ matrix.label }}) with 0 crashes and 0 ANRs."
+          script: bash scripts/emulator_smoke.sh dist/app-debug.apk
