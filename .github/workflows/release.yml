@@ -193,7 +193,7 @@ jobs:
           fi
           notes=$(cat <<EOF
           **Канал / Channel**: $channel_note
-          **versionCode**: \`$code\`
+          versionCode: $code
           **Дата выпуска / Release date**: $date_utc
           **Поддержка Android**: Android 10–17 (основной диапазон), минимальная Android 8.0 (API 26)
           **APK SHA-256**: \`$sha\`
