@@ -23,15 +23,21 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -73,7 +79,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zenkai.recorder.ui.theme.ZenkaiDesignGrid
-import com.zenkai.recorder.ui.theme.balancedCutoutHorizontalPadding
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -464,9 +469,8 @@ private fun HostedDialog(host: ZenkaiOverlayHostState, entry: DialogOverlayEntry
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .balancedCutoutHorizontalPadding()
-            .imePadding()
-            .padding(horizontal = ZenkaiDesignGrid.ScreenPadding, vertical = 20.dp),
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .padding(horizontal = ZenkaiDesignGrid.ScreenPadding, vertical = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
         Box(
@@ -553,8 +557,9 @@ private fun HostedSheet(host: ZenkaiOverlayHostState, entry: SheetOverlayEntry) 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .balancedCutoutHorizontalPadding()
-            .imePadding(),
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top))
+            .imePadding()
+            .padding(top = 12.dp),
         contentAlignment = Alignment.BottomCenter,
     ) {
         Box(
@@ -610,12 +615,13 @@ private fun ZenkaiSheetSurface(content: @Composable ColumnScope.() -> Unit) {
     val light = ZenkaiGlassSurface.isLight(cs)
     val baseColor = ZenkaiGlassSurface.modalBaseColor(cs)
     val sheetInteraction = remember { MutableInteractionSource() }
-    val maxSheetHeight = (LocalConfiguration.current.screenHeightDp * 0.88f).dp
+    val maxSheetHeight = (LocalConfiguration.current.screenHeightDp * 0.86f).dp
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     Column(
         modifier = Modifier
-            .fillMaxWidth()
             .widthIn(max = ZenkaiDesignGrid.SheetMaxWidth)
+            .fillMaxWidth()
             .heightIn(max = maxSheetHeight)
             .animateContentSize(
                 animationSpec = spring(
@@ -634,9 +640,8 @@ private fun ZenkaiSheetSurface(content: @Composable ColumnScope.() -> Unit) {
             .background(ZenkaiGlassSurface.modalTopGloss(cs))
             .border(ZenkaiDesignGrid.BorderRegular, ZenkaiGlassSurface.modalBorder(cs), ZenkaiDesignGrid.SheetShape)
             .clickable(interactionSource = sheetInteraction, indication = null) {}
-            .navigationBarsPadding()
             .padding(horizontal = 20.dp)
-            .padding(top = 12.dp, bottom = ZenkaiDesignGrid.SheetBottomMargin),
+            .padding(top = 12.dp, bottom = navBottom + ZenkaiDesignGrid.SheetBottomMargin),
     ) {
         CompositionLocalProvider(LocalContentColor provides cs.onSurface) {
             // Unified 36x4dp drag handle inside the monolithic opaque surface.
@@ -677,8 +682,8 @@ internal fun ZenkaiGlassDialogCard(
 
     Column(
         modifier = Modifier
-            .fillMaxWidth()
             .widthIn(max = maxWidth)
+            .fillMaxWidth()
             .heightIn(max = maxHeight)
             .shadow(
                 elevation = if (light) 14.dp else 20.dp,

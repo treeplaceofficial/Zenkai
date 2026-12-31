@@ -17,7 +17,7 @@ Zenkai uses a detached, cryptographically signed update manifest (`Zenkai-<versi
   "formatVersion": 1,
   "applicationId": "com.zenkai.recorder",
   "versionName": "1.7.0",
-  "versionCode": 10922,
+  "versionCode": 10923,
   "apkName": "Zenkai-1.7.0.apk",
   "apkSha256": "<64-char lowercase hex>",
   "apkSize": 12345678,
