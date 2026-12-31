@@ -96,8 +96,20 @@ fun ShotsScreen(
             }) { Icon(Icons.Outlined.AddAPhoto, stringResource(R.string.screenshot)) }
         }
         val navBottom = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+        LaunchedEffect(shots, gridState) {
+            androidx.compose.runtime.snapshotFlow { gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
+                .collect { lastIdx ->
+                    if (shots.isNotEmpty()) {
+                        val from = lastIdx.coerceIn(0, shots.size)
+                        val to = (from + 12).coerceAtMost(shots.size)
+                        if (from < to) com.zenkai.recorder.media.Thumbs.prefetch(ctx, shots.subList(from, to), this)
+                    }
+                }
+        }
         LazyVerticalGrid(
             columns = GridCells.Adaptive(108.dp),
+            state = gridState,
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = if (wide) 32.dp else navBottom + com.zenkai.recorder.ui.FloatingDockBottomClearance),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),

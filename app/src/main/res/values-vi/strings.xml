@@ -887,4 +887,12 @@
     <string name="exit_freezer">Frozen in background by the system</string>
     <string name="exit_pkg_state">App state changed</string>
     <string name="exit_pkg_updated">App was updated</string>
+    <string name="audio_ducking">Tự động giảm âm nền</string>
+    <string name="audio_ducking_sub">Giảm mượt âm thanh ứng dụng khi bạn nói vào micrô</string>
+    <string name="mic_gate">Cổng lọc nhiễu &amp; giới hạn mềm</string>
+    <string name="mic_gate_sub">Cắt tiếng ồn nền khi tạm dừng và chống vỡ tiếng giọng nói</string>
+    <string name="oem_wizard_title">Sẵn sàng chạy nền</string>
+    <string name="oem_wizard_progress">Sẵn sàng %1$d/%2$d</string>
+    <string name="oem_wizard_all_ok">Tất cả cài đặt hệ thống đã kiểm tra đều sẵn sàng cho ghi hình dài.</string>
+    <string name="oem_wizard_fix_hint">Chạm vào mục nổi bật để mở cài đặt hệ thống rồi quay lại đây.</string>
 </resources>

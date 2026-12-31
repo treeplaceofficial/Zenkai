@@ -153,7 +153,6 @@ import java.util.Locale
 
 
 private const val HUD_AUTO_HIDE_MS = 3_500L
-private val PLAYBACK_SPEEDS = listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
 
 /** Synchronizes Android transient system bars with HUD visibility. */
 @Composable
@@ -773,60 +772,18 @@ private fun VideoPlayerContent(
                 .align(Alignment.Center)
                 .graphicsLayer { alpha = controlsAlpha },
         ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (!isPlaying) {
-                    TransportCircleButton(
-                        icon = Icons.Rounded.SkipPrevious,
-                        desc = stringResource(R.string.player_prev_frame),
-                        size = ZenkaiDesignGrid.MinTouchTarget,
-                        onClick = { stepFrame(-1) },
-                    )
-                }
-                TransportCircleButton(
-                    icon = Icons.Rounded.Replay5,
-                    desc = "-5s",
-                    size = ZenkaiDesignGrid.MinTouchTarget,
-                    onClick = { seekDelta(-5_000L) },
-                )
-                Surface(
-                    onClick = {
-                        hudTick++
-                        if (player.isPlaying) player.pause() else player.play()
-                    },
-                    shape = CircleShape,
-                    color = Color.Black.copy(alpha = 0.64f),
-                    modifier = Modifier.size(64.dp),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                            contentDescription = stringResource(if (isPlaying) R.string.pause else R.string.play),
-                            tint = Color.White,
-                            modifier = Modifier.size(36.dp),
-                        )
-                    }
-                }
-                TransportCircleButton(
-                    icon = Icons.Rounded.Forward5,
-                    desc = "+5s",
-                    size = ZenkaiDesignGrid.MinTouchTarget,
-                    onClick = { seekDelta(5_000L) },
-                )
-                if (!isPlaying) {
-                    TransportCircleButton(
-                        icon = Icons.Rounded.SkipNext,
-                        desc = stringResource(R.string.player_next_frame),
-                        size = ZenkaiDesignGrid.MinTouchTarget,
-                        onClick = { stepFrame(1) },
-                    )
-                }
-            }
+            ViewerCenterTransport(
+                isPlaying = isPlaying,
+                onStepFrame = { stepFrame(it) },
+                onSeekDelta = { seekDelta(it) },
+                onTogglePlay = {
+                    hudTick++
+                    if (player.isPlaying) player.pause() else player.play()
+                },
+            )
         }
 
-        // Bottom HUD (timeline + single horizontally scrollable toolbar, or compact trim panel)
+        // Bottom HUD (OEM-neutral timeline + single horizontally scrollable toolbar, or compact trim panel)
         AnimatedVisibility(
             visible = hudVisible || trimming,
             enter = fadeIn(),
@@ -898,248 +855,102 @@ private fun VideoPlayerContent(
                     },
                 )
             } else {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(Color.Transparent, Color.Black.copy(alpha = 0.84f)),
-                            ),
-                        )
-                        .navigationBarsPadding()
-                        .balancedCutoutHorizontalPadding()
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                ) {
-                    if (marks.isNotEmpty()) {
-                        LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.padding(bottom = 6.dp),
-                        ) {
-                            items(marks.size) { idx ->
-                                val m = marks[idx]
-                                FilterChip(
-                                    selected = false,
-                                    onClick = {
-                                        hudTick++
-                                        player.seekTo(m.coerceAtLeast(0L))
-                                        position = m.coerceAtLeast(0L)
-                                    },
-                                    label = { Text(fmtDur(m)) },
-                                    leadingIcon = { Icon(Icons.Outlined.Flag, null, Modifier.size(16.dp)) },
-                                )
+                ViewerBottomHud(
+                    position = position,
+                    duration = duration,
+                    isPlaying = isPlaying,
+                    busy = busy,
+                    speed = speed,
+                    speedMenuOpen = speedMenuOpen,
+                    muted = muted,
+                    repeatOne = repeatOne,
+                    cropMode = cropMode,
+                    marks = marks,
+                    audioGroups = audioGroups,
+                    trackMenuOpen = trackMenuOpen,
+                    onMarkSeek = { target ->
+                        hudTick++
+                        player.seekTo(target)
+                        position = target
+                    },
+                    onScrubStart = {
+                        hudTick++
+                        scrubbing = true
+                    },
+                    onScrub = { target ->
+                        hudTick++
+                        position = target
+                        player.seekTo(target)
+                    },
+                    onScrubEnd = {
+                        scrubbing = false
+                        hudTick++
+                    },
+                    onLock = { locked = true; hudVisible = true; hudTick++ },
+                    onSpeedMenuToggle = { open ->
+                        if (open) hudTick++
+                        speedMenuOpen = open
+                    },
+                    onSpeedSelect = { sp ->
+                        speed = sp
+                        player.setPlaybackSpeed(sp)
+                        speedMenuOpen = false
+                        hudTick++
+                    },
+                    onGrabFrame = {
+                        hudTick++
+                        busy = true
+                        player.pause()
+                        val pos = player.currentPosition
+                        scope.launch {
+                            val r = withContext(Dispatchers.IO) {
+                                runCatching { FrameGrab.save(ctx, App.app.settings.now(), item, pos) }
+                            }
+                            busy = false
+                            if (r.isSuccess) {
+                                Toast.makeText(ctx, R.string.grab_saved, Toast.LENGTH_SHORT).show()
+                                Lib.refresh(ctx)
+                            } else {
+                                Toast.makeText(ctx, res.getString(R.string.err_grab, r.exceptionOrNull()?.message ?: ""), Toast.LENGTH_LONG).show()
                             }
                         }
-                    }
-
-                    // Timeline strictly LTR (including RTL locales ar/ur/fa).
-                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                        val frac = if (duration > 0L) (position.toFloat() / duration.toFloat()).coerceIn(0f, 1f) else 0f
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = if (!isPlaying) fmtDurMs(position) else fmtDur(position),
-                                color = Color.White,
-                                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
-                            )
-                            Slider(
-                                value = frac,
-                                onValueChange = { v ->
-                                    hudTick++
-                                    scrubbing = true
-                                    val target = (v * duration).toLong()
-                                    position = target
-                                    player.seekTo(target)
-                                },
-                                onValueChangeFinished = {
-                                    scrubbing = false
-                                    hudTick++
-                                },
-                                colors = SliderDefaults.colors(
-                                    thumbColor = Color.White,
-                                    activeTrackColor = MaterialTheme.colorScheme.primary,
-                                    inactiveTrackColor = Color.White.copy(alpha = 0.28f),
-                                ),
-                                modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
-                            )
-                            Text(
-                                text = fmtDur(duration),
-                                color = Color.White.copy(alpha = 0.85f),
-                                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
-                            )
+                    },
+                    onStartTrim = { hudTick++; trimming = true; trimRange = 0f..1f },
+                    onToggleMute = {
+                        hudTick++
+                        muted = !muted
+                        player.volume = if (muted) 0f else 1f
+                    },
+                    onTrackMenuToggle = { open ->
+                        if (open) hudTick++
+                        trackMenuOpen = open
+                    },
+                    onSelectAudioTrack = { group ->
+                        muted = false
+                        player.volume = 1f
+                        player.trackSelectionParameters = player.trackSelectionParameters
+                            .buildUpon()
+                            .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, 0))
+                            .build()
+                        hudTick++
+                    },
+                    onToggleRepeat = {
+                        hudTick++
+                        repeatOne = !repeatOne
+                        player.repeatMode = if (repeatOne) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+                    },
+                    onToggleCrop = { hudTick++; cropMode = !cropMode },
+                    onToggleRotate = {
+                        hudTick++
+                        val act = activity ?: return@ViewerBottomHud
+                        val isLand = act.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+                        act.requestedOrientation = if (isLand) {
+                            ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                        } else {
+                            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                         }
-                    }
-
-                    // Single horizontally scrollable tool strip (buttons >= 48x48dp, single-line labels).
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        HudToolButton(
-                            icon = Icons.Rounded.LockOpen,
-                            label = stringResource(R.string.player_lock),
-                            onClick = { locked = true; hudVisible = true; hudTick++ },
-                        )
-                        Box {
-                            HudToolButton(
-                                icon = Icons.Rounded.Speed,
-                                label = formatSpeed(speed),
-                                active = speed != 1f,
-                                onClick = { hudTick++; speedMenuOpen = true },
-                            )
-                            ZenkaiGlassDropdownMenu(expanded = speedMenuOpen, onDismissRequest = { speedMenuOpen = false }) {
-                                PLAYBACK_SPEEDS.forEach { sp ->
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                formatSpeed(sp),
-                                                fontWeight = if (sp == speed) FontWeight.Bold else FontWeight.Normal,
-                                            )
-                                        },
-                                        onClick = {
-                                            speed = sp
-                                            player.setPlaybackSpeed(sp)
-                                            speedMenuOpen = false
-                                            hudTick++
-                                        },
-                                    )
-                                }
-                            }
-                        }
-                        HudToolButton(
-                            icon = Icons.Rounded.PhotoCamera,
-                            label = stringResource(R.string.player_frame),
-                            enabled = !busy && duration > 0L,
-                            onClick = {
-                                hudTick++
-                                busy = true
-                                player.pause()
-                                val pos = player.currentPosition
-                                scope.launch {
-                                    val r = withContext(Dispatchers.IO) {
-                                        runCatching { FrameGrab.save(ctx, App.app.settings.now(), item, pos) }
-                                    }
-                                    busy = false
-                                    if (r.isSuccess) {
-                                        Toast.makeText(ctx, R.string.grab_saved, Toast.LENGTH_SHORT).show()
-                                        Lib.refresh(ctx)
-                                    } else {
-                                        Toast.makeText(ctx, res.getString(R.string.err_grab, r.exceptionOrNull()?.message ?: ""), Toast.LENGTH_LONG).show()
-                                    }
-                                }
-                            },
-                        )
-                        HudToolButton(
-                            icon = Icons.Rounded.ContentCut,
-                            label = stringResource(R.string.trim),
-                            enabled = !busy && duration > 0L,
-                            onClick = { hudTick++; trimming = true; trimRange = 0f..1f },
-                        )
-                        // Audio tracks / Mute: only shown when the video actually contains audio track(s).
-                        if (audioGroups.isNotEmpty()) {
-                            Box {
-                                val hasMultiple = audioGroups.size > 1
-                                HudToolButton(
-                                    icon = if (muted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
-                                    label = if (muted) {
-                                        stringResource(R.string.player_muted)
-                                    } else if (hasMultiple) {
-                                        "${stringResource(R.string.player_sound)} (${audioGroups.size})"
-                                    } else {
-                                        stringResource(R.string.player_sound)
-                                    },
-                                    active = muted,
-                                    onClick = {
-                                        hudTick++
-                                        if (hasMultiple) {
-                                            trackMenuOpen = true
-                                        } else {
-                                            muted = !muted
-                                            player.volume = if (muted) 0f else 1f
-                                        }
-                                    },
-                                )
-                                if (hasMultiple) {
-                                    ZenkaiGlassDropdownMenu(expanded = trackMenuOpen, onDismissRequest = { trackMenuOpen = false }) {
-                                        DropdownMenuItem(
-                                            text = {
-                                                Text(
-                                                    stringResource(if (muted) R.string.player_sound else R.string.player_muted),
-                                                    fontWeight = if (muted) FontWeight.Bold else FontWeight.Normal,
-                                                )
-                                            },
-                                            onClick = {
-                                                muted = !muted
-                                                player.volume = if (muted) 0f else 1f
-                                                trackMenuOpen = false
-                                                hudTick++
-                                            },
-                                        )
-                                        audioGroups.forEachIndexed { idx, group ->
-                                            val fmt = group.getTrackFormat(0)
-                                            val label = fmt.label?.takeIf { it.isNotBlank() }
-                                                ?: fmt.language?.takeIf { it.isNotBlank() && it != "und" }
-                                                ?: "${stringResource(R.string.player_sound)} #${idx + 1}"
-                                            val selected = group.isSelected && !muted
-                                            DropdownMenuItem(
-                                                text = {
-                                                    Text(
-                                                        label,
-                                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                                                    )
-                                                },
-                                                onClick = {
-                                                    muted = false
-                                                    player.volume = 1f
-                                                    player.trackSelectionParameters = player.trackSelectionParameters
-                                                        .buildUpon()
-                                                        .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, 0))
-                                                        .build()
-                                                    trackMenuOpen = false
-                                                    hudTick++
-                                                },
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        HudToolButton(
-                            icon = if (repeatOne) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
-                            label = stringResource(R.string.player_repeat),
-                            active = repeatOne,
-                            onClick = {
-                                hudTick++
-                                repeatOne = !repeatOne
-                                player.repeatMode = if (repeatOne) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
-                            },
-                        )
-                        HudToolButton(
-                            icon = Icons.Rounded.AspectRatio,
-                            label = stringResource(if (cropMode) R.string.player_crop else R.string.player_fit),
-                            active = cropMode,
-                            onClick = { hudTick++; cropMode = !cropMode },
-                        )
-                        HudToolButton(
-                            icon = Icons.Rounded.ScreenRotation,
-                            label = stringResource(R.string.player_rotate),
-                            onClick = {
-                                hudTick++
-                                val act = activity ?: return@HudToolButton
-                                val isLand = act.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-                                act.requestedOrientation = if (isLand) {
-                                    ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
-                                } else {
-                                    ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-                                }
-                            },
-                        )
-                    }
-                }
+                    },
+                )
             }
         }
     }

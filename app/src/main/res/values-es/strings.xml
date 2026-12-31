@@ -887,4 +887,12 @@
     <string name="exit_freezer">Frozen in background by the system</string>
     <string name="exit_pkg_state">App state changed</string>
     <string name="exit_pkg_updated">La aplicación se actualizó</string>
+    <string name="audio_ducking">Atenuación automática</string>
+    <string name="audio_ducking_sub">Baja suavemente el sonido de la app mientras hablas por el micrófono</string>
+    <string name="mic_gate">Puerta de ruido y limitador suave</string>
+    <string name="mic_gate_sub">Reduce el ruido de fondo en pausas y evita la saturación de la voz</string>
+    <string name="oem_wizard_title">Preparación en segundo plano</string>
+    <string name="oem_wizard_progress">%1$d de %2$d listos</string>
+    <string name="oem_wizard_all_ok">Todos los ajustes del sistema revisados están listos para grabaciones largas.</string>
+    <string name="oem_wizard_fix_hint">Toca cualquier elemento destacado para abrir su ajuste del sistema y vuelve aquí.</string>
 </resources>

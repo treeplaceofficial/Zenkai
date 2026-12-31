@@ -241,4 +241,32 @@ class UiLayoutScreenshotTest {
         assertTrue("Dock must not clip past bottom at 1.5x fontScale", dockBounds.bottom <= rootBounds.bottom)
         rule.runOnIdle { saveSnapshot("dock_fontscale_150_ru", capturedView) }
     }
+
+    @Test
+    @Config(qualifiers = "ar-ldrtl-w390dp-h844dp-port-xhdpi")
+    fun videoTimelineBar_neutralLtrAcrossRtlLocale() {
+        var capturedView: android.view.View? = null
+        rule.setContent {
+            capturedView = LocalView.current
+            ZenkaiTheme(Prefs(theme = 2, dynamic = false, black = false)) {
+                Surface(Modifier.fillMaxSize(), color = androidx.compose.ui.graphics.Color.Black) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                        com.zenkai.recorder.ui.player.VideoTimelineBar(
+                            positionMs = 7_000L,
+                            durationMs = 32_000L,
+                            isPlaying = true,
+                            marks = listOf(12_000L, 24_000L),
+                            onScrubStart = {},
+                            onScrub = {},
+                            onScrubEnd = {},
+                        )
+                    }
+                }
+            }
+        }
+        rule.waitForIdle()
+        rule.onNodeWithText("00:07").assertIsDisplayed()
+        rule.onNodeWithText("00:32").assertIsDisplayed()
+        rule.runOnIdle { saveSnapshot("video_timeline_rtl_ar", capturedView) }
+    }
 }

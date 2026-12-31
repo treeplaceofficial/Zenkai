@@ -887,4 +887,12 @@
     <string name="exit_freezer">Frozen in background by the system</string>
     <string name="exit_pkg_state">App state changed</string>
     <string name="exit_pkg_updated">App was updated</string>
+    <string name="audio_ducking">Otomatik ses kısma</string>
+    <string name="audio_ducking_sub">Mikrofona konuşurken uygulama sesini yumuşakça kısar</string>
+    <string name="mic_gate">Gürültü kapısı ve yumuşak sınırlayıcı</string>
+    <string name="mic_gate_sub">Duraklamalarda ortam gürültüsünü keser ve ses patlamasını önler</string>
+    <string name="oem_wizard_title">Arka plan hazırlığı</string>
+    <string name="oem_wizard_progress">%2$d öğeden %1$d hazır</string>
+    <string name="oem_wizard_all_ok">Denetlenen tüm sistem ayarları uzun kayıtlar için hazır.</string>
+    <string name="oem_wizard_fix_hint">Sistem ayarını açmak için vurgulanan öğeye dokunun ve buraya geri dönün.</string>
 </resources>

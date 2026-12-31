@@ -239,9 +239,23 @@ fun VideosScreen(
                 }
             }
 
+            val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+            LaunchedEffect(shown, gridState) {
+                androidx.compose.runtime.snapshotFlow { gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
+                    .distinctUntilChanged()
+                    .collect { lastIdx ->
+                        if (shown.isNotEmpty()) {
+                            val from = (lastIdx - 1).coerceIn(0, shown.size)
+                            val to = (from + 10).coerceAtMost(shown.size)
+                            if (from < to) com.zenkai.recorder.media.Thumbs.prefetch(ctx, shown.subList(from, to), this)
+                        }
+                    }
+            }
+
             LazyVerticalGrid(
                 GridCells.Adaptive(380.dp),
                 Modifier.fillMaxSize(),
+                state = gridState,
                 contentPadding = PaddingValues(bottom = if (wide) 96.dp else navBottom + com.zenkai.recorder.ui.FloatingDockFabBottomClearance),
             ) {
                 if (!busy) {

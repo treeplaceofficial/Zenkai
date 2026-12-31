@@ -409,6 +409,30 @@ internal fun TrimOverlayPanel(
                     onValueChange = onRangeChange,
                     onValueChangeFinished = onRangeFinish,
                     enabled = !busy,
+                    startThumb = {
+                        Box(
+                            Modifier
+                                .size(18.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primary),
+                        )
+                    },
+                    endThumb = {
+                        Box(
+                            Modifier
+                                .size(18.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primary),
+                        )
+                    },
+                    track = { state ->
+                        SliderDefaults.Track(
+                            rangeSliderState = state,
+                            drawStopIndicator = null,
+                            thumbTrackGapSize = 0.dp,
+                            modifier = Modifier.height(5.dp),
+                        )
+                    },
                 )
             }
             if (busy) ZenkaiLinearProgressBar(progress = { busyProgress }, modifier = Modifier.padding(vertical = 6.dp))
@@ -441,3 +465,254 @@ internal fun TrimOverlayPanel(
         }
     }
 }
+
+private val VIEWER_PLAYBACK_SPEEDS = listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
+
+/** Center transport row: -1f (paused) · -5s · Play/Pause (64dp) · +5s · +1f (paused). */
+@Composable
+internal fun ViewerCenterTransport(
+    isPlaying: Boolean,
+    onStepFrame: (Int) -> Unit,
+    onSeekDelta: (Long) -> Unit,
+    onTogglePlay: () -> Unit,
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (!isPlaying) {
+            TransportCircleButton(
+                icon = Icons.Rounded.SkipPrevious,
+                desc = stringResource(R.string.player_prev_frame),
+                size = ZenkaiDesignGrid.MinTouchTarget,
+                onClick = { onStepFrame(-1) },
+            )
+        }
+        TransportCircleButton(
+            icon = Icons.Rounded.Replay5,
+            desc = "-5s",
+            size = ZenkaiDesignGrid.MinTouchTarget,
+            onClick = { onSeekDelta(-5_000L) },
+        )
+        Surface(
+            onClick = onTogglePlay,
+            shape = CircleShape,
+            color = Color.Black.copy(alpha = 0.64f),
+            modifier = Modifier.size(64.dp),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                    contentDescription = stringResource(if (isPlaying) R.string.pause else R.string.play),
+                    tint = Color.White,
+                    modifier = Modifier.size(36.dp),
+                )
+            }
+        }
+        TransportCircleButton(
+            icon = Icons.Rounded.Forward5,
+            desc = "+5s",
+            size = ZenkaiDesignGrid.MinTouchTarget,
+            onClick = { onSeekDelta(5_000L) },
+        )
+        if (!isPlaying) {
+            TransportCircleButton(
+                icon = Icons.Rounded.SkipNext,
+                desc = stringResource(R.string.player_next_frame),
+                size = ZenkaiDesignGrid.MinTouchTarget,
+                onClick = { onStepFrame(1) },
+            )
+        }
+    }
+}
+
+/** Bottom player HUD: moment marks, OEM-neutral VideoTimelineBar scrubber, and scrollable tool strip. */
+@Composable
+internal fun ViewerBottomHud(
+    position: Long,
+    duration: Long,
+    isPlaying: Boolean,
+    busy: Boolean,
+    speed: Float,
+    speedMenuOpen: Boolean,
+    muted: Boolean,
+    repeatOne: Boolean,
+    cropMode: Boolean,
+    marks: List<Long>,
+    audioGroups: List<Tracks.Group>,
+    trackMenuOpen: Boolean,
+    onMarkSeek: (Long) -> Unit,
+    onScrubStart: () -> Unit,
+    onScrub: (Long) -> Unit,
+    onScrubEnd: () -> Unit,
+    onLock: () -> Unit,
+    onSpeedMenuToggle: (Boolean) -> Unit,
+    onSpeedSelect: (Float) -> Unit,
+    onGrabFrame: () -> Unit,
+    onStartTrim: () -> Unit,
+    onToggleMute: () -> Unit,
+    onTrackMenuToggle: (Boolean) -> Unit,
+    onSelectAudioTrack: (Tracks.Group) -> Unit,
+    onToggleRepeat: () -> Unit,
+    onToggleCrop: () -> Unit,
+    onToggleRotate: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color.Transparent, Color.Black.copy(alpha = 0.84f)),
+                ),
+            )
+            .navigationBarsPadding()
+            .balancedCutoutHorizontalPadding()
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+    ) {
+        if (marks.isNotEmpty()) {
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(bottom = 4.dp),
+            ) {
+                items(marks.size) { idx ->
+                    val m = marks[idx]
+                    FilterChip(
+                        selected = false,
+                        onClick = { onMarkSeek(m.coerceAtLeast(0L)) },
+                        label = { Text(fmtDur(m)) },
+                        leadingIcon = { Icon(Icons.Outlined.Flag, null, Modifier.size(16.dp)) },
+                    )
+                }
+            }
+        }
+
+        VideoTimelineBar(
+            positionMs = position,
+            durationMs = duration,
+            isPlaying = isPlaying,
+            marks = marks,
+            onScrubStart = onScrubStart,
+            onScrub = onScrub,
+            onScrubEnd = onScrubEnd,
+            modifier = Modifier.padding(bottom = 10.dp),
+        )
+
+        // Single horizontally scrollable tool strip (buttons >= 48x48dp, single-line labels).
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            HudToolButton(
+                icon = Icons.Rounded.LockOpen,
+                label = stringResource(R.string.player_lock),
+                onClick = onLock,
+            )
+            Box {
+                HudToolButton(
+                    icon = Icons.Rounded.Speed,
+                    label = formatSpeed(speed),
+                    active = speed != 1f,
+                    onClick = { onSpeedMenuToggle(true) },
+                )
+                ZenkaiGlassDropdownMenu(expanded = speedMenuOpen, onDismissRequest = { onSpeedMenuToggle(false) }) {
+                    VIEWER_PLAYBACK_SPEEDS.forEach { sp ->
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    formatSpeed(sp),
+                                    fontWeight = if (sp == speed) FontWeight.Bold else FontWeight.Normal,
+                                )
+                            },
+                            onClick = { onSpeedSelect(sp) },
+                        )
+                    }
+                }
+            }
+            HudToolButton(
+                icon = Icons.Rounded.PhotoCamera,
+                label = stringResource(R.string.player_frame),
+                enabled = !busy && duration > 0L,
+                onClick = onGrabFrame,
+            )
+            HudToolButton(
+                icon = Icons.Rounded.ContentCut,
+                label = stringResource(R.string.trim),
+                enabled = !busy && duration > 0L,
+                onClick = onStartTrim,
+            )
+            if (audioGroups.isNotEmpty()) {
+                Box {
+                    val hasMultiple = audioGroups.size > 1
+                    HudToolButton(
+                        icon = if (muted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
+                        label = if (muted) {
+                            stringResource(R.string.player_muted)
+                        } else if (hasMultiple) {
+                            "${stringResource(R.string.player_sound)} (${audioGroups.size})"
+                        } else {
+                            stringResource(R.string.player_sound)
+                        },
+                        active = muted,
+                        onClick = { if (hasMultiple) onTrackMenuToggle(true) else onToggleMute() },
+                    )
+                    if (hasMultiple) {
+                        ZenkaiGlassDropdownMenu(expanded = trackMenuOpen, onDismissRequest = { onTrackMenuToggle(false) }) {
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        stringResource(if (muted) R.string.player_sound else R.string.player_muted),
+                                        fontWeight = if (muted) FontWeight.Bold else FontWeight.Normal,
+                                    )
+                                },
+                                onClick = {
+                                    onToggleMute()
+                                    onTrackMenuToggle(false)
+                                },
+                            )
+                            audioGroups.forEachIndexed { idx, group ->
+                                val fmt = group.getTrackFormat(0)
+                                val label = fmt.label?.takeIf { it.isNotBlank() }
+                                    ?: fmt.language?.takeIf { it.isNotBlank() && it != "und" }
+                                    ?: "${stringResource(R.string.player_sound)} #${idx + 1}"
+                                val selected = group.isSelected && !muted
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            label,
+                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                        )
+                                    },
+                                    onClick = {
+                                        onSelectAudioTrack(group)
+                                        onTrackMenuToggle(false)
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            HudToolButton(
+                icon = if (repeatOne) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
+                label = stringResource(R.string.player_repeat),
+                active = repeatOne,
+                onClick = onToggleRepeat,
+            )
+            HudToolButton(
+                icon = Icons.Rounded.AspectRatio,
+                label = stringResource(if (cropMode) R.string.player_crop else R.string.player_fit),
+                active = cropMode,
+                onClick = onToggleCrop,
+            )
+            HudToolButton(
+                icon = Icons.Rounded.ScreenRotation,
+                label = stringResource(R.string.player_rotate),
+                onClick = onToggleRotate,
+            )
+        }
+    }
+}
+

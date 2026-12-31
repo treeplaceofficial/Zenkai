@@ -887,4 +887,12 @@
     <string name="exit_freezer">Frozen in background by the system</string>
     <string name="exit_pkg_state">App state changed</string>
     <string name="exit_pkg_updated">App was updated</string>
+    <string name="audio_ducking">ऑटो-डकिंग</string>
+    <string name="audio_ducking_sub">मायक्रोफोनवर बोलताना ॲपचा आवाज हळुवार कमी करतो</string>
+    <string name="mic_gate">नॉईज गेट आणि सॉफ्ट लिमिटर</string>
+    <string name="mic_gate_sub">थांब्यांमध्ये खोलीचा आवाज कमी करतो आणि आवाज फाटणे टाळतो</string>
+    <string name="oem_wizard_title">बॅकग्राउंड तयारी</string>
+    <string name="oem_wizard_progress">%2$d पैकी %1$d तयार</string>
+    <string name="oem_wizard_all_ok">तपासलेल्या सर्व सिस्टम सेटिंग्ज दीर्घ रेकॉर्डिंगसाठी तयार आहेत.</string>
+    <string name="oem_wizard_fix_hint">सिस्टम सेटिंग उघडण्यासाठी हायलाइट केलेल्या आयटमवर टॅप करा आणि परत या.</string>
 </resources>

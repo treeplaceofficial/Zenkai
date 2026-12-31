@@ -899,4 +899,12 @@
     <string name="exit_freezer">Frozen in background by the system</string>
     <string name="exit_pkg_state">App state changed</string>
     <string name="exit_pkg_updated">تم تحديث التطبيق</string>
+    <string name="audio_ducking">خفض الصوت التلقائي</string>
+    <string name="audio_ducking_sub">يخفض صوت التطبيقات بسلاسة أثناء التحدث في الميكروفون</string>
+    <string name="mic_gate">بوابة الضوضاء والمحدد الناعم</string>
+    <string name="mic_gate_sub">يزيل ضوضاء الخلفية في فترات الصمت ويمنع تشوه الصوت العالي</string>
+    <string name="oem_wizard_title">جاهزية العمل في الخلفية</string>
+    <string name="oem_wizard_progress">%1$d من %2$d جاهز</string>
+    <string name="oem_wizard_all_ok">جميع إعدادات النظام التي تم فحصها جاهزة للتسجيل الطويل.</string>
+    <string name="oem_wizard_fix_hint">اضغط على أي عنصر مميز لفتح إعداد النظام الخاص به ثم عد إلى هنا.</string>
 </resources>

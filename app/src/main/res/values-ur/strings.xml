@@ -887,4 +887,12 @@
     <string name="exit_freezer">Frozen in background by the system</string>
     <string name="exit_pkg_state">App state changed</string>
     <string name="exit_pkg_updated">App was updated</string>
+    <string name="audio_ducking">خودکار آواز کمی</string>
+    <string name="audio_ducking_sub">مائیکروفون میں بولتے وقت ایپ کی آواز کو نرمی سے کم کرتا ہے</string>
+    <string name="mic_gate">نوائز گیٹ اور سافٹ لمیٹر</string>
+    <string name="mic_gate_sub">وقفوں میں کمرے کا شور کم کرتا ہے اور آواز کو پھٹنے سے بچاتا ہے</string>
+    <string name="oem_wizard_title">پس منظر کی تیاری</string>
+    <string name="oem_wizard_progress">%2$d میں سے %1$d تیار</string>
+    <string name="oem_wizard_all_ok">جانچی گئی تمام سسٹم سیٹنگز طویل ریکارڈنگ کے لیے تیار ہیں۔</string>
+    <string name="oem_wizard_fix_hint">سسٹم سیٹنگ کھولنے کے لیے کسی بھی نمایاں آئٹم پر ٹیپ کریں، پھر یہاں واپس آئیں۔</string>
 </resources>

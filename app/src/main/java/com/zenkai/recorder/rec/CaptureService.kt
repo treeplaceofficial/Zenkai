@@ -191,6 +191,7 @@ class CaptureService : LifecycleService() {
     private var seen: Boolean? = null
     private var hz = 60
     private var displayListener: DisplayManager.DisplayListener? = null
+    private var audioPrefsJob: Job? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
@@ -276,6 +277,12 @@ class CaptureService : LifecycleService() {
     }
 
     private fun record() {
+        audioPrefsJob?.cancel()
+        audioPrefsJob = lifecycleScope.launch {
+            App.app.settings.flow.collect { latest ->
+                (engine as? CodecEngine)?.sound?.syncLivePrefs(latest)
+            }
+        }
         startJob = lifecycleScope.launch {
             try {
                 val (sw, sh, d) = screen()
@@ -831,68 +838,11 @@ class CaptureService : LifecycleService() {
         runCatching { getSystemService(NotificationManager::class.java).notify(NID_FROZEN, n) }
     }
 
-    private fun trackOutput(o: Storage.Out, partIndex: Int = parts) {
-        com.zenkai.recorder.media.RecoveryJournal.track(
-            this,
-            com.zenkai.recorder.media.RecoveryJournal.Entry(
-                sessionId = sessionId,
-                uri = o.uri.toString(),
-                name = o.name,
-                where = o.where,
-                filePath = o.filePath,
-                startedAtSec = System.currentTimeMillis() / 1000,
-                state = com.zenkai.recorder.media.RecoveryJournal.State.RECORDING,
-                partIndex = partIndex,
-            )
-        )
-    }
+    private fun trackOutput(o: Storage.Out, partIndex: Int = parts) =
+        CaptureOutputManager.track(this, sessionId, o, partIndex)
 
-    /**
-     * Finalizes a recording output without ever silently deleting non-empty user data:
-     * - If playable (even if encoder stop timed out), patches duration if needed, remuxes to classic MP4, and commits.
-     * - If non-empty and unplayable, leaves the file intact on disk and marks it QUARANTINED in RecoveryJournal.
-     * - Only truly empty (0-byte) files are discarded.
-     */
-    private fun finalizeOutput(o: Storage.Out, ok: Boolean, writerAlive: Boolean = false, progress: (Float) -> Unit = {}): Uri? {
-        val origUri = o.uri.toString()
-        if (writerAlive) {
-            // mux-writer or encoder stop timed out and may still hold/write o.pfd:
-            // NEVER run MediaExtractor, Mp4Duration.patch, Storage.classic, commit, or discard concurrently.
-            Log.e(TAG, "skipping finalizeOutput while writer thread is still alive; leaving file quarantined for next-start recovery")
-            com.zenkai.recorder.media.RecoveryJournal.markState(this, origUri, com.zenkai.recorder.media.RecoveryJournal.State.QUARANTINED)
-            return null
-        }
-        com.zenkai.recorder.media.RecoveryJournal.markState(this, origUri, com.zenkai.recorder.media.RecoveryJournal.State.FINALIZING)
-        val playable = o.playable()
-        if (playable) {
-            if (!ok && com.zenkai.recorder.media.Remux.fragmented(o.pfd.fileDescriptor)) {
-                runCatching {
-                    val dur = com.zenkai.recorder.rec.engine.Mp4Duration.measure(o.pfd.fileDescriptor) + 33_000
-                    com.zenkai.recorder.rec.engine.Mp4Duration.patch(o.pfd.fileDescriptor, dur)
-                }
-            }
-            val finalOut = Storage.classic(this, p, o, progress)
-            val committed = runCatching { finalOut.commit() }.getOrNull()
-            if (committed != null) {
-                com.zenkai.recorder.media.RecoveryJournal.complete(this, origUri)
-                com.zenkai.recorder.media.RecoveryJournal.complete(this, finalOut.uri.toString())
-                return committed
-            }
-            // commit() failed: preserve file intact for recovery (abandonForRecovery works because done stays false on commit failure).
-            finalOut.abandonForRecovery()
-            com.zenkai.recorder.media.RecoveryJournal.markState(this, finalOut.uri.toString(), com.zenkai.recorder.media.RecoveryJournal.State.QUARANTINED)
-            return null
-        }
-        if (o.hasData()) {
-            Log.w(TAG, "unfinished recording has data (${o.statSize()} B) but is not playable: quarantined for recovery")
-            o.abandonForRecovery()
-            com.zenkai.recorder.media.RecoveryJournal.markState(this, origUri, com.zenkai.recorder.media.RecoveryJournal.State.QUARANTINED)
-            return null
-        }
-        o.discard()
-        com.zenkai.recorder.media.RecoveryJournal.complete(this, origUri)
-        return null
-    }
+    private fun finalizeOutput(o: Storage.Out, ok: Boolean, writerAlive: Boolean = false, progress: (Float) -> Unit = {}): Uri? =
+        CaptureOutputManager.finalize(this, p, o, ok, writerAlive, progress)
 
     /** The current file reached the size limit: the next one takes over without a pause. */
     private fun rotate(e: CodecEngine) {
@@ -1168,6 +1118,7 @@ class CaptureService : LifecycleService() {
     }
 
     private fun removeExtras() {
+        audioPrefsJob?.cancel(); audioPrefsJob = null
         displayListener?.let { getSystemService(DisplayManager::class.java).unregisterDisplayListener(it) }; displayListener = null
         runCatching { getSystemService(NotificationManager::class.java).cancel(NID_FROZEN) }
         countdown?.hide(); countdown = null
@@ -1254,123 +1205,23 @@ class CaptureService : LifecycleService() {
 
     // ---------------- notification ----------------
 
-    private fun open(): PendingIntent = PendingIntent.getActivity(
-        this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
-        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-    )
+    private fun open(): PendingIntent = CaptureNotifications.openApp(this)
 
-    private fun act(action: String, req: Int): PendingIntent =
-        PendingIntent.getService(this, req, Intent(this, CaptureService::class.java).setAction(action), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    private fun act(action: String, req: Int): PendingIntent = CaptureNotifications.serviceAction(this, action, req)
 
-    private fun notification(title: String, text: String?): Notification =
-        NotificationCompat.Builder(this, App.CH_REC)
-            .setSmallIcon(R.drawable.ic_stat_rec)
-            .setContentTitle(title)
-            .setContentText(text)
-            .setOngoing(true)
-            .setSilent(true)
-            .setOnlyAlertOnce(true)
-            .setContentIntent(open())
-            .setCategory(NotificationCompat.CATEGORY_SERVICE)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-            .addAction(R.drawable.ic_stop, getString(R.string.stop), act(ACTION_STOP, 1))
-            .build()
+    private fun notification(title: String, text: String?): Notification = CaptureNotifications.status(this, title, text)
 
-    private fun islandBadge(paused: Boolean): android.graphics.Bitmap {
-        val sz = 96
-        val bmp = android.graphics.Bitmap.createBitmap(sz, sz, android.graphics.Bitmap.Config.ARGB_8888)
-        val c = android.graphics.Canvas(bmp)
-        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-        // Sleek obsidian circular badge matching HyperOS / ColorOS dark-glass island aesthetic.
-        paint.color = 0xFF141519.toInt()
-        c.drawCircle(sz / 2f, sz / 2f, sz / 2f - 2f, paint)
-        paint.style = android.graphics.Paint.Style.STROKE
-        paint.strokeWidth = 2.5f
-        paint.color = 0x33FFFFFF
-        c.drawCircle(sz / 2f, sz / 2f, sz / 2f - 3f, paint)
-        paint.style = android.graphics.Paint.Style.FILL
-        if (paused) {
-            paint.color = 0xFFFFFFFF.toInt()
-            val barW = 10f
-            val barH = 32f
-            val top = (sz - barH) / 2f
-            c.drawRoundRect(sz / 2f - 14f, top, sz / 2f - 14f + barW, top + barH, 4f, 4f, paint)
-            c.drawRoundRect(sz / 2f + 4f, top, sz / 2f + 4f + barW, top + barH, 4f, 4f, paint)
-        } else {
-            paint.color = 0x38FF5A52
-            c.drawCircle(sz / 2f, sz / 2f, 24f, paint)
-            paint.color = 0xFFFF5A52.toInt()
-            c.drawCircle(sz / 2f, sz / 2f, 15f, paint)
-        }
-        return bmp
-    }
-
-    private fun recNotification(): Notification {
-        val s = Rec.state.value
-        val paused = s.phase == Phase.PAUSED
-        val b = NotificationCompat.Builder(this, App.CH_REC)
-            .setSmallIcon(if (paused) R.drawable.ic_pause else R.drawable.ic_dot)
-            .setLargeIcon(islandBadge(paused))
-            .setContentTitle(getString(if (paused) R.string.n_paused else R.string.n_recording))
-            .setContentText(when {
-                paused -> getString(R.string.n_paused_text, Rec.clock(s.elapsed()))
-                s.hidden -> getString(R.string.app_hidden)
-                s.micBusy -> getString(when (s.micWhy) { 2 -> R.string.mic_call; 3 -> R.string.mic_switched; else -> R.string.mic_busy_short })
-                s.hot -> getString(R.string.hot_short)
-                s.w > 0 -> "${s.w}×${s.h} · " + (if (s.fps >= 0) "${s.fps}/${s.fpsChosen} FPS" else "${s.fpsChosen} FPS") + " · ${s.codec}"
-                else -> getString(R.string.n_recording_text)
-            })
-            .setOngoing(true)
-            .setSilent(true)
-            .setOnlyAlertOnce(true)
-            .setContentIntent(open())
-            .setCategory(NotificationCompat.CATEGORY_SERVICE)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-            .setShowWhen(!paused) // on pause the time stands: it is in the text
-            .setWhen(System.currentTimeMillis() - s.elapsed())
-            .setUsesChronometer(!paused)
-            .setColor(0xFFE53935.toInt())
-        if (p.island) {
-            // A Live Update: a chip by the clock, the island on Xiaomi, Fluid Cloud on OPPO, Now Bar on Samsung.
-            b.setRequestPromotedOngoing(true)
-            val chip = when {
-                paused -> getString(R.string.chip_pause)
-                p.islandShow == 1 -> "REC"
-                p.islandShow == 2 && s.fps >= 0 -> "${s.fps} FPS"
-                p.islandShow == 3 -> com.zenkai.recorder.ui.fmtSize(this, s.bytes).replace(" ", "")
-                else -> null
-            }
-            if (chip != null) b.setShortCriticalText(chip.take(7))
-        }
-        if (engine !is RecorderEngine || Build.VERSION.SDK_INT >= 24) {
-            if (paused) b.addAction(R.drawable.ic_play, getString(R.string.resume), act(ACTION_RESUME, 2))
-            else b.addAction(R.drawable.ic_pause, getString(R.string.pause), act(ACTION_PAUSE, 3))
-        }
-        b.addAction(R.drawable.ic_shot, getString(R.string.screenshot), act(ACTION_SHOT, 4))
-        b.addAction(R.drawable.ic_stop, getString(R.string.stop), act(ACTION_STOP, 1))
-        return b.build()
-    }
+    private fun recNotification(): Notification = CaptureNotifications.recording(this, p, Rec.state.value)
 
     private var savingShown = -1
 
     private fun savingNotification(part: Float): Notification {
         val pct = (part * 100).toInt().coerceIn(0, 100)
         savingShown = pct
-        return NotificationCompat.Builder(this, App.CH_REC)
-            .setSmallIcon(R.drawable.ic_stat_rec)
-            .setContentTitle(getString(R.string.saving_title))
-            .setContentText(getString(R.string.saving_pct, pct))
-            .setProgress(100, pct, false)
-            .setOngoing(true)
-            .setOnlyAlertOnce(true)
-            .build()
+        return CaptureNotifications.saving(this, pct)
     }
 
-    private fun notify(n: Notification) {
-        runCatching { getSystemService(NotificationManager::class.java).notify(NID, n) }
-    }
+    private fun notify(n: Notification) = CaptureNotifications.notify(this, NID, n)
 
     private fun toast(msg: String) = main.post { Toast.makeText(this, msg, Toast.LENGTH_SHORT).show() }
 

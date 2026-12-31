@@ -115,11 +115,10 @@ fun fmtDur(ms: Long): String = com.zenkai.recorder.rec.Rec.clock(ms)
 @Composable
 fun Thumb(item: Item, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
-    val cached = remember(item.uri) { Thumbs.cached(item) }
-    val bmp by produceState<Bitmap?>(cached, item.uri) {
-        if (value == null) value = withContext(Dispatchers.IO) { Thumbs.load(ctx, item) }
+    val cached = remember(item.uri, item.date, item.size) { Thumbs.cachedImage(item) }
+    val img by produceState(cached, item.uri, item.date, item.size) {
+        if (value == null) value = Thumbs.loadEntry(ctx, item)?.image
     }
-    val img = remember(bmp) { bmp?.asImageBitmap() }
     val alpha by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (img != null) 1f else 0f,
         animationSpec = if (cached != null) androidx.compose.animation.core.snap() else tween(160),
@@ -128,7 +127,7 @@ fun Thumb(item: Item, modifier: Modifier = Modifier) {
     Box(modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
         if (img != null) {
             Image(
-                bitmap = img,
+                bitmap = img!!,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 filterQuality = androidx.compose.ui.graphics.FilterQuality.Medium,

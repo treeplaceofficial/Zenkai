@@ -186,7 +186,12 @@ internal fun Sound() {
             save { it.copy(audio = i + 1) }
             if (ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) perms.launch(arrayOf(Manifest.permission.RECORD_AUDIO))
         }
-        if (p.audio == Prefs.AUDIO_BOTH) SwitchRow(Icons.AutoMirrored.Outlined.CallSplit, stringResource(R.string.split), stringResource(R.string.split_sub), p.split) { v -> save { it.copy(split = v) } }
+        if (p.audio == Prefs.AUDIO_BOTH) {
+            SwitchRow(Icons.AutoMirrored.Outlined.CallSplit, stringResource(R.string.split), stringResource(R.string.split_sub), p.split) { v -> save { it.copy(split = v) } }
+            if (!p.split) {
+                SwitchRow(Icons.Outlined.GraphicEq, stringResource(R.string.audio_ducking), stringResource(R.string.audio_ducking_sub), p.audioDucking) { v -> save { it.copy(audioDucking = v) } }
+            }
+        }
     }
     if (p.needsMic || p.needsInner) {
         Header(stringResource(R.string.a_level))
@@ -207,6 +212,7 @@ internal fun Sound() {
             }
             if (p.needsMic) SliderRow(Icons.Outlined.Equalizer, stringResource(R.string.mic_volume), p.micBoost.toFloat(), 25f..300f, 10, { "${it.toInt()}%" }, hint = stringResource(R.string.h2_mic_volume)) { v -> save { it.copy(micBoost = v.toInt()) } }
             if (p.needsInner && Build.VERSION.SDK_INT >= 29) SliderRow(Icons.Outlined.Equalizer, stringResource(R.string.inner_volume), p.innerVolume.toFloat(), 0f..200f, 7, { "${it.toInt()}%" }, hint = stringResource(R.string.h2_inner_volume)) { v -> save { it.copy(innerVolume = v.toInt()) } }
+            if (p.needsMic) SwitchRow(Icons.Outlined.Shield, stringResource(R.string.mic_gate), stringResource(R.string.mic_gate_sub), p.micGate) { v -> save { it.copy(micGate = v) } }
             if (p.needsMic && remember { android.media.audiofx.NoiseSuppressor.isAvailable() }) SwitchRow(Icons.Outlined.Mic, stringResource(R.string.mic_clean), stringResource(R.string.mic_clean_sub), p.micClean) { v -> save { it.copy(micClean = v) } }
             if (p.needsMic) MicTestRow(p) {
                 if (ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {

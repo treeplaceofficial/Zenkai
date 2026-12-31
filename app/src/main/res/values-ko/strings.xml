@@ -886,4 +886,12 @@
     <string name="exit_freezer">Frozen in background by the system</string>
     <string name="exit_pkg_state">App state changed</string>
     <string name="exit_pkg_updated">App was updated</string>
+    <string name="audio_ducking">자동 덕킹</string>
+    <string name="audio_ducking_sub">마이크로 말할 때 앱 소리를 부드럽게 줄입니다</string>
+    <string name="mic_gate">노이즈 게이트 및 소프트 리미터</string>
+    <string name="mic_gate_sub">말하지 않을 때 주변 소음을 줄이고 음성 클리핑을 방지합니다</string>
+    <string name="oem_wizard_title">백그라운드 준비 상태</string>
+    <string name="oem_wizard_progress">%2$d개 중 %1$d개 준비됨</string>
+    <string name="oem_wizard_all_ok">확인된 모든 시스템 설정이 장시간 녹화에 적합합니다.</string>
+    <string name="oem_wizard_fix_hint">강조된 항목을 눌러 시스템 설정을 연 뒤 여기로 돌아오세요.</string>
 </resources>

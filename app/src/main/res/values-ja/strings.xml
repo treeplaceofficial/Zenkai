@@ -886,4 +886,12 @@
     <string name="exit_freezer">Frozen in background by the system</string>
     <string name="exit_pkg_state">App state changed</string>
     <string name="exit_pkg_updated">App was updated</string>
+    <string name="audio_ducking">オートダッキング</string>
+    <string name="audio_ducking_sub">マイクで話している間、アプリ音声を滑らかに下げます</string>
+    <string name="mic_gate">ノイズゲートとソフトリミッター</string>
+    <string name="mic_gate_sub">無音時の環境音を抑え、大音量時の音割れを防ぎます</string>
+    <string name="oem_wizard_title">バックグラウンド準備状況</string>
+    <string name="oem_wizard_progress">%2$d項目中 %1$d項目準備完了</string>
+    <string name="oem_wizard_all_ok">確認済みのシステム設定はすべて長時間録画に対応しています。</string>
+    <string name="oem_wizard_fix_hint">強調された項目をタップしてシステム設定を開き、ここへ戻ってください。</string>
 </resources>

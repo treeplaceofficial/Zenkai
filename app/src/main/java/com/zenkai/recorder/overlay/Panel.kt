@@ -2,6 +2,7 @@ package com.zenkai.recorder.overlay
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -13,13 +14,17 @@ import android.view.View
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
+import com.zenkai.recorder.App
 import com.zenkai.recorder.R
 import com.zenkai.recorder.rec.CaptureService
 import com.zenkai.recorder.rec.Phase
 import com.zenkai.recorder.rec.Rec
+import kotlinx.coroutines.launch
 
 /**
  * Zenkai Dynamic Island — Variant C (Dynamic Recording):
@@ -180,6 +185,13 @@ class Panel(
         visibility = View.GONE
     }
 
+    // Live audio balance mixer shown inside expanded drawer when mic or app audio is active
+    private val mixBox = LinearLayout(ctx).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(0, d(8f), 0, 0)
+        visibility = View.GONE
+    }
+
     private val cardBg: GradientDrawable = Overlay.round(BG, d(26f).toFloat(), d(1f), RIM)
     private val root = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
@@ -190,6 +202,7 @@ class Panel(
         addView(alertBanner, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = d(8f) })
         addView(controlsRow, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = d(12f) })
         addView(toolsRow, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        addView(mixBox, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         setOnTouchListener { _, e -> if (e.actionMasked == MotionEvent.ACTION_OUTSIDE) { close(); true } else false }
     }
 
@@ -231,6 +244,48 @@ class Panel(
         else -> B(on, onDesc, INK, ON, 0) { send(act) }
     }
 
+    private fun mixSliderRow(iconRes: Int, descRes: Int, minPct: Int, maxPct: Int, initialPct: Int, onChanged: (Int) -> Unit): View {
+        val row = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(d(2f), d(3f), d(2f), d(3f))
+        }
+        val iv = ImageView(ctx).apply {
+            setImageResource(iconRes)
+            setColorFilter(0xCCFFFFFF.toInt())
+            contentDescription = ctx.getString(descRes)
+        }
+        val pct = TextView(ctx).apply {
+            text = "$initialPct%"
+            setTextColor(0xD9FFFFFF.toInt())
+            textSize = 11f
+            fontFeatureSettings = "tnum"
+            gravity = Gravity.END
+            isSingleLine = true
+        }
+        val steps = ((maxPct - minPct) / 5).coerceAtLeast(1)
+        val bar = SeekBar(ctx).apply {
+            max = steps
+            progress = ((initialPct - minPct) / 5).coerceIn(0, steps)
+            thumbTintList = ColorStateList.valueOf(Color.WHITE)
+            progressTintList = ColorStateList.valueOf(Color.WHITE)
+            progressBackgroundTintList = ColorStateList.valueOf(0x38FFFFFF)
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(seekBar: SeekBar?, p: Int, fromUser: Boolean) {
+                    val value = (minPct + p * 5).coerceIn(minPct, maxPct)
+                    pct.text = "$value%"
+                    if (fromUser) onChanged(value)
+                }
+                override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+                override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+            })
+        }
+        row.addView(iv, LinearLayout.LayoutParams(d(16f), d(16f)).apply { marginEnd = d(6f) })
+        row.addView(bar, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(pct, LinearLayout.LayoutParams(d(38f), LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = d(4f) })
+        return row
+    }
+
     private fun fill() {
         val s = Rec.state.value
         val paused = s.phase == Phase.PAUSED
@@ -241,9 +296,15 @@ class Panel(
             B(R.drawable.ic_more, R.string.more, if (showTools) INK else Color.WHITE, if (showTools) ON else GLASS, if (showTools) 0 else GLASS_RIM) {
                 showTools = !showTools
                 toolsRow.visibility = if (showTools) View.VISIBLE else View.GONE
+                val showMix = showTools && (s.hasMic || s.hasInner)
+                mixBox.visibility = if (showMix) View.VISIBLE else View.GONE
                 if (showTools) {
                     toolsRow.alpha = 0f
                     toolsRow.animate().alpha(1f).setDuration(150).start()
+                    if (showMix) {
+                        mixBox.alpha = 0f
+                        mixBox.animate().alpha(1f).setDuration(150).start()
+                    }
                 }
                 drawn = ""
                 fill()
@@ -261,7 +322,7 @@ class Panel(
                 Toast.makeText(ctx, R.string.island_hidden_toast, Toast.LENGTH_SHORT).show()
             },
         )
-        val now = "${showTools}:" + (primary + tools).joinToString { "${it.icon}:${it.bg}" }
+        val now = "${showTools}:${s.hasInner}:${s.hasMic}:" + (primary + tools).joinToString { "${it.icon}:${it.bg}" }
         if (now == drawn) return
         drawn = now
 
@@ -274,6 +335,19 @@ class Panel(
         tools.forEachIndexed { idx, b ->
             toolsRow.addView(button(b, d(36f), startMargin = if (idx == 0) 0 else d(8f)))
         }
+        mixBox.removeAllViews()
+        val curPrefs = App.app.settings.state.value
+        if (s.hasInner) {
+            mixBox.addView(mixSliderRow(R.drawable.ic_sound, R.string.inner_volume, 0, 200, curPrefs.innerVolume) { v ->
+                App.app.scope.launch { App.app.settings.update { it.copy(innerVolume = v) } }
+            })
+        }
+        if (s.hasMic) {
+            mixBox.addView(mixSliderRow(R.drawable.ic_mic, R.string.mic_volume, 25, 300, curPrefs.micBoost) { v ->
+                App.app.scope.launch { App.app.settings.update { it.copy(micBoost = v) } }
+            })
+        }
+        mixBox.visibility = if (showTools && (s.hasMic || s.hasInner)) View.VISIBLE else View.GONE
     }
 
     private fun button(b: B, size: Int, startMargin: Int) =

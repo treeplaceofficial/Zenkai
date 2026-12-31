@@ -888,4 +888,12 @@
     <string name="exit_freezer">Frozen in background by the system</string>
     <string name="exit_pkg_state">App state changed</string>
     <string name="exit_pkg_updated">App was updated</string>
+    <string name="audio_ducking">Автобәсеңдету</string>
+    <string name="audio_ducking_sub">Микрофонға сөйлегенде қолданба дыбысын жұмсақ төмендетеді</string>
+    <string name="mic_gate">Шу шегі және жұмсақ лимитер</string>
+    <string name="mic_gate_sub">Үзілістегі фондық шуды азайтады және дауыстың жарылуынан қорғайды</string>
+    <string name="oem_wizard_title">Фондық жазуға дайындық</string>
+    <string name="oem_wizard_progress">%2$d ішінен %1$d дайын</string>
+    <string name="oem_wizard_all_ok">Тексерілген жүйелік баптаулардың барлығы ұзақ жазуға дайын.</string>
+    <string name="oem_wizard_fix_hint">Жүйелік баптауды ашу үшін белгіленген тармақты түртіңіз, содан кейін осында оралыңыз.</string>
 </resources>

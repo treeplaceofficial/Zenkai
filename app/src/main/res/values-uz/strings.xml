@@ -888,4 +888,12 @@
     <string name="exit_freezer">Frozen in background by the system</string>
     <string name="exit_pkg_state">App state changed</string>
     <string name="exit_pkg_updated">App was updated</string>
+    <string name="audio_ducking">Avto-pasaytirish</string>
+    <string name="audio_ducking_sub">Mikrofonga gapirganingizda ilova ovozini yumshoq pasaytiradi</string>
+    <string name="mic_gate">Shovqin chegarasi va yumshoq limiter</string>
+    <string name="mic_gate_sub">Tanaffuslarda fon shovqinini kamaytiradi va ovoz buzilishining oldini oladi</string>
+    <string name="oem_wizard_title">Fon rejimiga tayyorlik</string>
+    <string name="oem_wizard_progress">%2$d tadan %1$d tasi tayyor</string>
+    <string name="oem_wizard_all_ok">Tekshirilgan barcha tizim sozlamalari uzoq yozish uchun tayyor.</string>
+    <string name="oem_wizard_fix_hint">Tizim sozlamasini ochish uchun ajratilgan bandni bosing, so\'ng bu yerga qayting.</string>
 </resources>

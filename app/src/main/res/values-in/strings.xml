@@ -887,4 +887,12 @@
     <string name="exit_freezer">Frozen in background by the system</string>
     <string name="exit_pkg_state">App state changed</string>
     <string name="exit_pkg_updated">App was updated</string>
+    <string name="audio_ducking">Auto-ducking</string>
+    <string name="audio_ducking_sub">Menurunkan suara aplikasi secara halus saat Anda berbicara ke mikrofon</string>
+    <string name="mic_gate">Noise gate &amp; soft limiter</string>
+    <string name="mic_gate_sub">Mengurangi dengung ruangan saat jeda dan mencegah suara pecah</string>
+    <string name="oem_wizard_title">Kesiapan latar belakang</string>
+    <string name="oem_wizard_progress">%1$d dari %2$d siap</string>
+    <string name="oem_wizard_all_ok">Semua pengaturan sistem yang diperiksa sudah siap untuk rekaman panjang.</string>
+    <string name="oem_wizard_fix_hint">Ketuk item yang ditandai untuk membuka pengaturan sistemnya, lalu kembali ke sini.</string>
 </resources>

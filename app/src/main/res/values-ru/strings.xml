@@ -893,4 +893,12 @@
     <string name="exit_freezer">Заморожено системой в фоне</string>
     <string name="exit_pkg_state">Изменилось состояние приложения</string>
     <string name="exit_pkg_updated">Приложение было обновлено</string>
+    <string name="audio_ducking">Автоприглушение</string>
+    <string name="audio_ducking_sub">Плавно приглушает звук приложений, пока вы говорите в микрофон</string>
+    <string name="mic_gate">Шумопорог и мягкий лимитер</string>
+    <string name="mic_gate_sub">Убирает фоновый шум в паузах и защищает голос от перегруза</string>
+    <string name="oem_wizard_title">Готовность к фоновой записи</string>
+    <string name="oem_wizard_progress">%1$d из %2$d готово</string>
+    <string name="oem_wizard_all_ok">Все проверенные системные настройки готовы к длительной записи.</string>
+    <string name="oem_wizard_fix_hint">Нажмите на выделенный пункт, чтобы открыть системную настройку, и вернитесь сюда.</string>
 </resources>
