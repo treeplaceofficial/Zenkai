@@ -28,6 +28,11 @@ object Phone {
 
     val found: Firmware.Found get() = known ?: Firmware.detect(Firmware.Signs(emptySet(), emptyMap(), "", ""))
 
+    @androidx.annotation.VisibleForTesting
+    internal fun setDetectedForTest(override: Firmware.Found?) {
+        known = override
+    }
+
     /** "Android 17 · HyperOS 3 · Xiaomi 24129PN74G". */
     val line: String get() {
         val f = found

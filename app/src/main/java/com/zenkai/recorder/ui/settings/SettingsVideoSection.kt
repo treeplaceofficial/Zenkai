@@ -261,7 +261,17 @@ internal fun Video() {
             save { it.copy(customW = w, customH = h, aspect = Quality.CUSTOM) }
         } else Toast.makeText(ctx, R.string.custom_size_bad, Toast.LENGTH_SHORT).show()
     }
-    if (brEdit) TextDialog(stringResource(R.string.br_custom), if (p.bitrate > 0) (p.bitrate / 1000).toString() else "", number = true, hint = stringResource(R.string.br_custom_hint), onDismiss = { brEdit = false }) { v ->
+    if (brEdit) TextDialog(
+        stringResource(R.string.br_custom),
+        when {
+            p.bitrate <= 0 -> ""
+            p.bitrate % 1000 == 0 -> (p.bitrate / 1000).toString()
+            else -> String.format(Locale.US, "%.1f", p.bitrate / 1000.0)
+        },
+        number = true,
+        hint = stringResource(R.string.br_custom_hint),
+        onDismiss = { brEdit = false },
+    ) { v ->
         brEdit = false
         v.trim().replace(',', '.').toDoubleOrNull()?.let { m -> own { it.copy(bitrate = (m * 1000).toInt().coerceIn(500, 400_000)) } }
     }

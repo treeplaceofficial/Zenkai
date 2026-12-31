@@ -696,7 +696,14 @@ class CaptureService : LifecycleService() {
                         ScreenRule.Act.NOTHING -> {}
                     }
                 }
-            }.also { registerReceiver(it, IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_SCREEN_ON) }) }
+            }.also {
+                androidx.core.content.ContextCompat.registerReceiver(
+                    this,
+                    it,
+                    IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_SCREEN_ON) },
+                    androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
+                )
+            }
         }
         if (p.shakeStop) {
             val sm = getSystemService(SensorManager::class.java)
