@@ -161,7 +161,6 @@
     <string name="h_shots">لقطة الشاشة</string>
     <string name="h_between">بين التسجيلات</string>
     <string name="h_help">المساعدة</string>
-    <string name="current">الحالي: %1$s</string>
     <string name="engine_inner">الطريقة الكاملة وحدها تسجّل صوت التطبيقات — وتُستخدم تلقائياً لهذه التسجيلات</string>
     <string name="magic">الزر العائم</string>
     <string name="magic_sub">المظهر والحجم والإيماءات</string>
@@ -227,7 +226,6 @@
     <string name="title_videos">الفيديوهات</string>
     <string name="chosen">المحدّد: %1$d</string>
     <string name="select_all">تحديد الكل</string>
-    <string name="delete_ask">هل تريد حذف الملفات المحدّدة (%1$d)؟ لا يمكن التراجع عن ذلك.</string>
     <string name="more">المزيد</string>
     <string name="info">التفاصيل</string>
     <string name="empty_videos_hint">انقر على زر التسجيل للبدء.</string>
@@ -273,12 +271,11 @@
     <string name="err_join">تعذّر الدمج: %1$s</string>
     <string name="support">الدعم</string>
     <string name="app_title">Zenkai — مسجّل الشاشة</string>
-    <string name="version_n">الإصدار %1$s</string>
     <string name="share_app">مشاركة هذا التطبيق</string>
     <string name="err_share_app">تعذّر تجهيز الملف</string>
     <string name="privacy">الخصوصية</string>
     <string name="privacy_sub">مجاني، بدون إعلانات أو تحليلات أو اتصال خلفي بالإنترنت</string>
-    <string name="privacy_text">تطبيق Zenkai مجاني تماماً: بدون إعلانات أو مشتريات أو اشتراكات. لا يجمع تحليلات ولا يشغّل خدمات شبكة في الخلفية. يُستخدم الإنترنت فقط للتحقق من إصدارات GitHub الرسمية عند فتح تبويب الدعم (مع تخزين مؤقت) أو عند الضغط على التحقق/التنزيل. تبقى التسجيلات ولقطات الشاشة على هاتفك فقط.</string>
+    <string name="privacy_text">تطبيق Zenkai مجاني بالكامل: بلا إعلانات أو مشتريات أو اشتراكات. لا يجمع أي تحليلات ولا يشغّل خدمات شبكة في الخلفية. يُستخدم الإنترنت فقط للتحقق من الإصدارات الرسمية على GitHub Releases وتنزيل التحديثات الموثّقة عند الضغط على «تنزيل». تبقى التسجيلات ولقطات الشاشة على هاتفك فقط. يعمل الميكروفون والكاميرا أثناء التسجيل فقط عندما تفعّلهما، ويظهر إشعار بذلك دائماً.</string>
     <string name="no_errors">لا توجد أخطاء حتى الآن</string>
     <string name="reset_sub">تبقى التسجيلات</string>
     <string name="fps_screen">%1$d إطار/ث — تعرض الشاشة %2$d هرتز كحد أقصى، ولن تكون هناك إطارات جديدة أكثر</string>
@@ -407,11 +404,13 @@
     <string name="xiaomi_go">تسجيل</string>
     <string name="theme_t">المظهر</string>
     <string name="icon_adaptive">متكيّفة</string>
+    <string name="icon_gold">ذهبي</string>
+    <string name="core_apply_icon">تطبيق الأيقونة الذهبية</string>
+    <string name="core_icon_active">الأيقونة الذهبية مفعّلة</string>
     <string name="icon_adaptive_hint">تأخذ الأيقونة المتكيّفة ألوان الخلفية والمظهر (Android 12 والأحدث)؛ وعلى الهواتف الأقدم تكون قرمزية</string>
     <string name="saving_pct">جارٍ إنشاء ملف MP4 عادي — %1$d%%</string>
     <string name="fps_top">%1$d إطار/ث — الحد الأقصى للهاتف</string>
     <string name="fps_up_header">أعلى من قدرات هذا الهاتف</string>
-    <string name="br_up_header">أعلى من حد المرمّز (%1$s ميجابت/ث): لن يقبله الهاتف</string>
     <string name="codec_av1">AV1 — أصغر حجماً، ويعمل في تطبيقات أقل</string>
     <string name="codec_av1_no">AV1</string>
     <string name="codec_no_header">لا يوجد مرمّز عتادي في هذا الهاتف</string>
@@ -426,10 +425,6 @@
     <string name="i_even_no">المعدل متغيّر</string>
     <string name="i_even_off">%1$s · انحراف بأكثر من 10%%: %2$s%%</string>
     <string name="i_part_read">تمت قراءة البداية، %1$s</string>
-    <string name="i_lengths">أطوال المسارات</string>
-    <string name="i_len_video">الفيديو %1$s ث</string>
-    <string name="i_len_audio">الصوت %1$s ث، الفارق %2$s مللي ثانية</string>
-    <string name="i_len_audio_n">الصوت %1$d: %2$s ث، الفارق %3$s مللي ثانية</string>
     <string name="rp_copy">نسخ التقرير</string>
     <string name="rp_copied">تم نسخ التقرير</string>
     <string name="rp_settings">إعدادات التسجيل</string>
@@ -471,7 +466,6 @@
     <string name="frozen_stop">إيقاف وحفظ</string>
     <string name="stopped_lock">أوقف النظام التسجيل عند قفل الشاشة</string>
     <string name="stopped_system">أوقف Android التسجيل: عبر زره في شريط الحالة، أو تطبيق آخر يلتقط الشاشة، أو حماية الهاتف نفسه</string>
-    <string name="fps_repeats">تكرار %1$d%%</string>
     <string name="ev_heat_up">برد الهاتف: تم رفع معدل البت إلى %1$s ميجابت/ث</string>
     <string name="ev_rung">مستوى البدء %1$s: %2$s</string>
     <string name="ev_refused">لم يبدأ: %1$s، %2$s (%3$s)</string>
@@ -559,7 +553,6 @@
     <string name="phone_got">يرمّز حتى %1$d إطاراً في الثانية</string>
     <string name="phone_no">لم يبدأ</string>
     <string name="phone_none">غير مفحوص</string>
-    <string name="phone_screen">الشاشة: %1$d هرتز — لا توجد إطارات جديدة أكثر من ذلك</string>
     <string name="rd_exit">كيف انتهى آخر تشغيل</string>
     <string name="rd_file">الكتابة إلى المعرض</string>
     <string name="rd_file_no">فشل</string>
@@ -655,8 +648,6 @@
     <string name="mark">علامة</string>
     <string name="mark_done">تم وضع علامة عند %1$s</string>
     <string name="marks_n">العلامات: %1$d</string>
-    <string name="marks_title">العلامات</string>
-    <string name="mark_clip">مقطع حول العلامة</string>
     <string name="tiles_add">مربعات الإعدادات السريعة</string>
     <string name="tiles_add_sub">أضف «تسجيل الشاشة» و«لقطة شاشة» إلى الإعدادات السريعة</string>
     <string name="tiles_manual">افتح الإعدادات السريعة، انقر على القلم واسحب مربعات Zenkai إلى الداخل</string>
@@ -722,7 +713,6 @@
     <string name="redo">إعادة</string>
     <string name="gif_saved">تم حفظ GIF في لقطات الشاشة</string>
     <string name="err_gif">تعذّر إنشاء GIF: %1$s</string>
-    <string name="gif_hint">GIF — من مقطع حتى 15 ثانية، 10 إطارات في الثانية، بدون علامة مائية</string>
     <string name="h2_mic_device">يسجّل من الميكروفون الذي تختاره؛ وإذا فُصل، يختار الهاتف غيره</string>
     <string name="screen_off">عند إطفاء الشاشة</string>
     <string name="dark_go">متابعة التسجيل</string>
@@ -742,13 +732,8 @@
     <string name="c_start">قبل التسجيل</string>
     <string name="s_back">العمل في الخلفية</string>
     <string name="m_live">أثناء التسجيل</string>
-    <string name="grab_frame">إطار</string>
     <string name="grab_saved">تم حفظ الإطار في لقطات الشاشة</string>
     <string name="err_grab">تعذّر حفظ الإطار: %1$s</string>
-    <string name="extract_audio">الصوت</string>
-    <string name="audio_saved">تم حفظ الصوت في Music/Zenkai</string>
-    <string name="audio_none_in_video">لا يحتوي هذا التسجيل على مسار صوتي</string>
-    <string name="err_audio_extract">تعذّر استخراج الصوت: %1$s</string>
     <string name="mic_test">فحص الميكروفون</string>
     <string name="mic_test_sub">تحقّق من مستوى الإشارة واكتشاف الصمت قبل التسجيل</string>
     <string name="mic_test_start">اختبار</string>
@@ -760,11 +745,9 @@
     <string name="open_with">فتح في تطبيق آخر</string>
     <string name="updates_title">التحديثات</string>
     <string name="updates_sub">إصدارات موثّقة من GitHub الرسمي</string>
-    <string name="upd_installed">المُثبّت: %1$s (البناء %2$d)</string>
     <string name="upd_idle_hint">تُستخدم الشبكة فقط عند فتح قسم التحديثات في الدعم أو التنزيل من GitHub. لا يوجد فحص في الخلفية.</string>
     <string name="upd_checking">جارٍ التحقق من GitHub Releases…</string>
     <string name="upd_up_to_date">لديك أحدث إصدار</string>
-    <string name="upd_latest_info">أحدث إصدار مستقر: %1$s (%2$s)</string>
     <string name="upd_available">يتوفر تحديث: %1$s</string>
     <string name="upd_unconfirmed_code">سيتم التحقق من التوافق ورقم البناء بعد التنزيل.</string>
     <string name="upd_downloading">جارٍ تنزيل %1$s…</string>
@@ -778,7 +761,6 @@
     <string name="upd_check_btn">التحقق من التحديثات</string>
     <string name="upd_download_btn">تنزيل التحديث</string>
     <string name="upd_install_btn">تثبيت</string>
-    <string name="upd_open_github">فتح GitHub Releases</string>
     <string name="upd_err_network">تعذّر الوصول إلى GitHub. تحقّق من اتصالك بالإنترنت.</string>
     <string name="upd_err_rate_limit">تم بلوغ حد طلبات GitHub. حاول مرة أخرى لاحقاً.</string>
     <string name="upd_err_not_found">لم يُعثر على مستودع الإصدارات الرسمي.</string>
@@ -802,7 +784,6 @@
     <string name="perms_summary">تم منح %1$d من %2$d</string>
     <string name="hub_bg_sub">تحسين البطارية، توفير الطاقة، التشغيل التلقائي للنظام</string>
     <string name="bg_summary_warn">يحتاج إلى انتباه</string>
-    <string name="bg_summary_check">تحقّق يدوياً</string>
     <string name="hub_about">حول Zenkai</string>
     <string name="upd_hub_value">v%1$s · فحص</string>
     <string name="upd_retry_btn">إعادة المحاولة</string>

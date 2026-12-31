@@ -1,4 +1,4 @@
-# Локализация Zenkai (20 встроенных языков)
+# Локализация Zenkai (25 встроенных языков)
 
 Все переводы хранятся в репозитории вместе с исходным кодом и вшиваются непосредственно в APK. Zenkai **не загружает языковые пакеты из интернета**.
 
@@ -26,14 +26,19 @@
 | `ko` | `values-ko/strings.xml` | 한국어 | LTR |
 | `vi` | `values-vi/strings.xml` | Tiếng Việt | LTR |
 | `th` | `values-th/strings.xml` | ไทย | LTR |
+| `nl` | `values-nl/strings.xml` | Nederlands | LTR |
+| `fa` | `values-fa/strings.xml` | فارسی | **RTL** |
+| `kk` | `values-kk/strings.xml` | Қазақша | LTR |
+| `uz` | `values-uz/strings.xml` | Oʻzbekcha | LTR |
+| `pl` | `values-pl/strings.xml` | Polski | LTR |
 
 > Для индонезийского языка используется каталог `values-in` (квалификатор `"in"` в `localeFilters`), чтобы обеспечить совместимость на Android 8–17.
 
 ## Как работает выбор языка
 
-1. При первом запуске [`LocaleHelper`](../app/src/main/java/com/zenkai/recorder/core/LocaleHelper.kt) использует системный язык Android, если он входит в список 20 поддерживаемых (иначе — английский `en`).
+1. При первом запуске [`LocaleHelper`](../app/src/main/java/com/zenkai/recorder/core/LocaleHelper.kt) использует системный язык Android, если он входит в список 25 поддерживаемых (иначе — английский `en`).
 2. Пользователь может выбрать любой язык вручную в «Настройки → Внешний вид → Язык» (работает на Android 8–17). Выбор сохраняется локально в `SharedPreferences`, применяется в `attachBaseContext` (`App`, `MainActivity`, `CaptureService`, `BubbleService`) и синхронизируется с `LocaleManager` на Android 13+.
-3. Для арабского (`ar`) и урду (`ur`) автоматически применяется RTL-компоновка (`android:supportsRtl="true"`).
+3. Для арабского (`ar`), персидского (`fa`) и урду (`ur`) автоматически применяется RTL-компоновка (`android:supportsRtl="true"`).
 
 ## Правила добавления и проверки переводов
 

@@ -161,7 +161,6 @@
     <string name="h_shots">Tangkapan layar</string>
     <string name="h_between">Di antara perekaman</string>
     <string name="h_help">Bantuan</string>
-    <string name="current">Saat ini: %1$s</string>
     <string name="engine_inner">Hanya metode penuh yang merekam suara aplikasi — metode ini digunakan otomatis untuk perekaman tersebut</string>
     <string name="magic">Tombol mengambang</string>
     <string name="magic_sub">Tampilan, ukuran, dan gestur</string>
@@ -227,7 +226,6 @@
     <string name="title_videos">Video</string>
     <string name="chosen">Dipilih: %1$d</string>
     <string name="select_all">Pilih semua</string>
-    <string name="delete_ask">Hapus file yang dipilih (%1$d)? Tindakan ini tidak dapat dibatalkan.</string>
     <string name="more">Lainnya</string>
     <string name="info">Detail</string>
     <string name="empty_videos_hint">Ketuk tombol rekam untuk memulai.</string>
@@ -273,12 +271,11 @@
     <string name="err_join">Tidak dapat menggabungkan: %1$s</string>
     <string name="support">Dukungan</string>
     <string name="app_title">Zenkai — perekam layar</string>
-    <string name="version_n">Versi %1$s</string>
     <string name="share_app">Bagikan aplikasi ini</string>
     <string name="err_share_app">Tidak dapat menyiapkan file</string>
     <string name="privacy">Privasi</string>
     <string name="privacy_sub">Gratis, tanpa iklan, analitik, atau jaringan latar belakang</string>
-    <string name="privacy_text">Zenkai sepenuhnya gratis: tanpa iklan, pembelian, atau langganan. Tidak mengumpulkan analitik dan tidak menjalankan layanan jaringan latar belakang. Internet hanya digunakan untuk memeriksa GitHub Releases saat membuka tab Dukungan (dengan cache) atau mengunduh pembaruan. Rekaman dan tangkapan layar tetap di ponsel Anda.</string>
+    <string name="privacy_text">Zenkai sepenuhnya gratis: tanpa iklan, pembelian, atau langganan. Tidak mengumpulkan analitik dan tidak menjalankan layanan jaringan latar belakang. Internet hanya digunakan untuk memeriksa versi baru di GitHub Releases resmi dan mengunduh pembaruan terverifikasi saat Anda mengetuk «Unduh». Rekaman dan tangkapan layar tetap di ponsel Anda. Mikrofon dan kamera hanya bekerja saat merekam bila Anda mengaktifkannya, dan notifikasi selalu ditampilkan.</string>
     <string name="no_errors">Belum ada kesalahan sejauh ini</string>
     <string name="reset_sub">Rekaman tetap tersimpan</string>
     <string name="fps_screen">%1$d FPS — layar hanya menampilkan hingga %2$d Hz, tidak akan ada frame baru lebih dari itu</string>
@@ -403,11 +400,13 @@
     <string name="xiaomi_go">Rekam</string>
     <string name="theme_t">Tema</string>
     <string name="icon_adaptive">Adaptif</string>
+    <string name="icon_gold">Emas</string>
+    <string name="core_apply_icon">Terapkan ikon emas</string>
+    <string name="core_icon_active">Ikon emas aktif</string>
     <string name="icon_adaptive_hint">Adaptif mengambil warna dari wallpaper dan tema (Android 12 ke atas); pada ponsel lama berwarna merah tua</string>
     <string name="saving_pct">Membuat MP4 biasa — %1$d%%</string>
     <string name="fps_top">%1$d FPS — maksimum ponsel</string>
     <string name="fps_up_header">Melebihi kemampuan ponsel ini</string>
-    <string name="br_up_header">Di atas batas encoder (%1$s Mbit/s): ponsel tidak akan menerimanya</string>
     <string name="codec_av1">AV1 — lebih kecil lagi, diputar di lebih sedikit aplikasi</string>
     <string name="codec_av1_no">AV1</string>
     <string name="codec_no_header">Tidak ada encoder perangkat keras di ponsel ini</string>
@@ -422,10 +421,6 @@
     <string name="i_even_no">Laju bervariasi</string>
     <string name="i_even_off">%1$s · meleset lebih dari 10%%: %2$s%%</string>
     <string name="i_part_read">bagian awal dibaca, %1$s</string>
-    <string name="i_lengths">Panjang trek</string>
-    <string name="i_len_video">video %1$s dtk</string>
-    <string name="i_len_audio">suara %1$s dtk, selisih %2$s md</string>
-    <string name="i_len_audio_n">suara %1$d: %2$s dtk, selisih %3$s md</string>
     <string name="rp_copy">Salin laporan</string>
     <string name="rp_copied">Laporan disalin</string>
     <string name="rp_settings">PENGATURAN PEREKAMAN</string>
@@ -467,7 +462,6 @@
     <string name="frozen_stop">Berhenti dan simpan</string>
     <string name="stopped_lock">Sistem menghentikan perekaman saat layar dikunci</string>
     <string name="stopped_system">Android menghentikan perekaman: melalui tombol di bilah status, aplikasi perekam lain, atau perlindungan ponsel sendiri</string>
-    <string name="fps_repeats">pengulangan %1$d%%</string>
     <string name="ev_heat_up">Ponsel sudah dingin: bitrate dinaikkan ke %1$s Mbit/s</string>
     <string name="ev_rung">Tingkat awal %1$s: %2$s</string>
     <string name="ev_refused">Tidak dimulai: %1$s, %2$s (%3$s)</string>
@@ -555,7 +549,6 @@
     <string name="phone_got">Mengodekan hingga %1$d frame per detik</string>
     <string name="phone_no">Tidak dimulai</string>
     <string name="phone_none">Belum diuji</string>
-    <string name="phone_screen">Layar: %1$d Hz — tidak ada frame baru lebih dari itu</string>
     <string name="rd_exit">Akhir sesi terakhir</string>
     <string name="rd_file">Menulis file ke galeri</string>
     <string name="rd_file_no">gagal</string>
@@ -651,8 +644,6 @@
     <string name="mark">Tanda</string>
     <string name="mark_done">Ditandai pada %1$s</string>
     <string name="marks_n">Tanda: %1$d</string>
-    <string name="marks_title">Tanda</string>
-    <string name="mark_clip">Klip di sekitar tanda</string>
     <string name="tiles_add">Ubin pengaturan cepat</string>
     <string name="tiles_add_sub">Tambahkan «Rekam layar» dan «Tangkapan layar» ke pengaturan cepat</string>
     <string name="tiles_manual">Buka pengaturan cepat, ketuk ikon pensil, lalu seret ubin Zenkai ke dalam</string>
@@ -718,7 +709,6 @@
     <string name="redo">Ulangi</string>
     <string name="gif_saved">GIF disimpan ke Tangkapan layar</string>
     <string name="err_gif">Tidak dapat membuat GIF: %1$s</string>
-    <string name="gif_hint">GIF — dari potongan hingga 15 detik, 10 frame per detik, tanpa watermark</string>
     <string name="h2_mic_device">Merekam dari mikrofon yang Anda pilih; jika dicabut, ponsel memilih yang lain</string>
     <string name="screen_off">Saat layar mati</string>
     <string name="dark_go">Tetap merekam</string>
@@ -738,13 +728,8 @@
     <string name="c_start">Sebelum merekam</string>
     <string name="s_back">Berjalan di latar belakang</string>
     <string name="m_live">Saat merekam</string>
-    <string name="grab_frame">Frame</string>
     <string name="grab_saved">Frame disimpan ke Tangkapan layar</string>
     <string name="err_grab">Tidak dapat menyimpan frame: %1$s</string>
-    <string name="extract_audio">Audio</string>
-    <string name="audio_saved">Audio disimpan ke Music/Zenkai</string>
-    <string name="audio_none_in_video">Rekaman ini tidak memiliki trek audio</string>
-    <string name="err_audio_extract">Tidak dapat mengekstrak audio: %1$s</string>
     <string name="mic_test">Uji mikrofon</string>
     <string name="mic_test_sub">Periksa tingkat sinyal dan deteksi keheningan sebelum merekam</string>
     <string name="mic_test_start">Uji</string>
@@ -756,11 +741,9 @@
     <string name="open_with">Buka di aplikasi lain</string>
     <string name="updates_title">Pembaruan</string>
     <string name="updates_sub">Rilis terverifikasi dari GitHub resmi</string>
-    <string name="upd_installed">Terpasang: %1$s (build %2$d)</string>
     <string name="upd_idle_hint">Jaringan hanya digunakan saat membuka bagian pembaruan di Dukungan atau mengunduh dari GitHub. Tanpa pemeriksaan latar belakang.</string>
     <string name="upd_checking">Memeriksa GitHub Releases…</string>
     <string name="upd_up_to_date">Anda menggunakan versi terbaru</string>
-    <string name="upd_latest_info">Stabil terbaru: %1$s (%2$s)</string>
     <string name="upd_available">Pembaruan tersedia: %1$s</string>
     <string name="upd_unconfirmed_code">Kompatibilitas dan nomor build akan diverifikasi setelah diunduh.</string>
     <string name="upd_downloading">Mengunduh %1$s…</string>
@@ -774,7 +757,6 @@
     <string name="upd_check_btn">Periksa pembaruan</string>
     <string name="upd_download_btn">Unduh pembaruan</string>
     <string name="upd_install_btn">Pasang</string>
-    <string name="upd_open_github">Buka GitHub Releases</string>
     <string name="upd_err_network">Tidak dapat menghubungi GitHub. Periksa koneksi internet Anda.</string>
     <string name="upd_err_rate_limit">Batas permintaan GitHub tercapai. Coba lagi nanti.</string>
     <string name="upd_err_not_found">Repositori rilis resmi tidak ditemukan.</string>
@@ -798,7 +780,6 @@
     <string name="perms_summary">%1$d dari %2$d diizinkan</string>
     <string name="hub_bg_sub">Optimalisasi baterai, penghemat daya, mulai otomatis OEM</string>
     <string name="bg_summary_warn">Perlu perhatian</string>
-    <string name="bg_summary_check">Periksa manual</string>
     <string name="hub_about">Tentang Zenkai</string>
     <string name="upd_hub_value">v%1$s · Periksa</string>
     <string name="upd_retry_btn">Coba lagi</string>

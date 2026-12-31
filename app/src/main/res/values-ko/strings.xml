@@ -161,7 +161,6 @@
     <string name="h_shots">스크린샷</string>
     <string name="h_between">녹화 대기 중</string>
     <string name="h_help">도움말</string>
-    <string name="current">현재: %1$s</string>
     <string name="engine_inner">앱 소리는 전체 방식에서만 녹음할 수 있으며, 해당 녹화 시 자동으로 사용됩니다</string>
     <string name="magic">플로팅 버튼</string>
     <string name="magic_sub">모양, 크기 및 제스처</string>
@@ -227,7 +226,6 @@
     <string name="title_videos">동영상</string>
     <string name="chosen">선택됨: %1$d</string>
     <string name="select_all">모두 선택</string>
-    <string name="delete_ask">선택한 파일 %1$d개를 삭제할까요? 이 작업은 되돌릴 수 없습니다.</string>
     <string name="more">더보기</string>
     <string name="info">상세 정보</string>
     <string name="empty_videos_hint">녹화 버튼을 탭하여 시작하세요.</string>
@@ -273,12 +271,11 @@
     <string name="err_join">합칠 수 없습니다: %1$s</string>
     <string name="support">지원</string>
     <string name="app_title">Zenkai — 화면 녹화</string>
-    <string name="version_n">버전 %1$s</string>
     <string name="share_app">이 앱 공유</string>
     <string name="err_share_app">파일을 준비할 수 없습니다</string>
     <string name="privacy">개인정보 보호</string>
     <string name="privacy_sub">무료, 광고·분석·백그라운드 통신 없음</string>
-    <string name="privacy_text">Zenkai는 광고, 인앱 결제, 구독이 없는 완전 무료 앱입니다. 분석 데이터를 수집하지 않으며 백그라운드 네트워크 서비스를 실행하지 않습니다. 인터넷은 지원 탭을 열 때(캐시 적용) 또는 공식 GitHub Releases에서 업데이트를 확인·다운로드할 때만 사용됩니다.</string>
+    <string name="privacy_text">Zenkai는 광고, 결제, 구독이 없는 완전 무료 앱입니다. 분석 데이터를 수집하지 않으며 백그라운드 네트워크 서비스를 실행하지 않습니다. 인터넷은 공식 GitHub Releases의 새 버전 확인과 사용자가 «다운로드»를 눌렀을 때 검증된 업데이트를 내려받는 용도로만 사용됩니다. 녹화 영상과 스크린샷은 기기에만 저장됩니다. 마이크와 카메라는 사용자가 켠 녹화 중에만 작동하며 항상 알림이 표시됩니다.</string>
     <string name="no_errors">지금까지 오류 없음</string>
     <string name="reset_sub">녹화된 파일은 유지됩니다</string>
     <string name="fps_screen">%1$d FPS — 화면 최대 주사율이 %2$d Hz이므로 그 이상의 새 프레임이 생성되지 않습니다</string>
@@ -402,11 +399,13 @@
     <string name="xiaomi_go">녹화</string>
     <string name="theme_t">테마</string>
     <string name="icon_adaptive">어댑티브</string>
+    <string name="icon_gold">골드</string>
+    <string name="core_apply_icon">골드 아이콘 적용</string>
+    <string name="core_icon_active">골드 아이콘 사용 중</string>
     <string name="icon_adaptive_hint">어댑티브 아이콘은 배경화면과 테마 색상을 따릅니다 (Android 12 이상). 이전 버전에서는 크림슨 색상으로 표시됩니다</string>
     <string name="saving_pct">일반 MP4로 변환 중 — %1$d%%</string>
     <string name="fps_top">%1$d FPS — 이 기기 최대치</string>
     <string name="fps_up_header">이 기기 한계 초과</string>
-    <string name="br_up_header">인코더 한계(%1$s Mbit/s) 초과: 기기에서 지원하지 않음</string>
     <string name="codec_av1">AV1 — 더 작은 용량, 지원하는 앱이 적음</string>
     <string name="codec_av1_no">AV1</string>
     <string name="codec_no_header">이 기기에 하드웨어 인코더 없음</string>
@@ -421,10 +420,6 @@
     <string name="i_even_no">프레임 속도 변동 있음</string>
     <string name="i_even_off">%1$s · 10%% 초과 편차: %2$s%%</string>
     <string name="i_part_read">앞부분만 읽음, %1$s</string>
-    <string name="i_lengths">트랙 길이</string>
-    <string name="i_len_video">동영상 %1$s초</string>
-    <string name="i_len_audio">오디오 %1$s초, 차이 %2$s ms</string>
-    <string name="i_len_audio_n">오디오 %1$d: %2$s초, 차이 %3$s ms</string>
     <string name="rp_copy">보고서 복사</string>
     <string name="rp_copied">보고서가 복사되었습니다</string>
     <string name="rp_settings">녹화 설정</string>
@@ -466,7 +461,6 @@
     <string name="frozen_stop">중지 및 저장</string>
     <string name="stopped_lock">화면이 잠기면서 시스템이 녹화를 중지했습니다</string>
     <string name="stopped_system">Android가 녹화를 중지했습니다: 상태 표시줄의 중지 버튼, 다른 캡처 앱 또는 기기 자체 보호 기능 때문입니다</string>
-    <string name="fps_repeats">반복 %1$d%%</string>
     <string name="ev_heat_up">기기 온도 안정화: 비트레이트를 %1$s Mbit/s로 복원</string>
     <string name="ev_rung">시작 단계 %1$s: %2$s</string>
     <string name="ev_refused">시작 실패: %1$s, %2$s (%3$s)</string>
@@ -554,7 +548,6 @@
     <string name="phone_got">초당 최대 %1$d 프레임 인코딩 가능</string>
     <string name="phone_no">시작하지 못함</string>
     <string name="phone_none">점검 안 됨</string>
-    <string name="phone_screen">화면: %1$d Hz — 그 이상의 새 프레임은 생성되지 않음</string>
     <string name="rd_exit">마지막 실행 종료 방식</string>
     <string name="rd_file">갤러리에 파일 쓰기</string>
     <string name="rd_file_no">실패</string>
@@ -650,8 +643,6 @@
     <string name="mark">마커</string>
     <string name="mark_done">%1$s에 표시됨</string>
     <string name="marks_n">마커: %1$d개</string>
-    <string name="marks_title">마커</string>
-    <string name="mark_clip">마커 주변 자르기</string>
     <string name="tiles_add">빠른 설정 타일</string>
     <string name="tiles_add_sub">빠른 설정에 “화면 녹화”와 “스크린샷” 추가</string>
     <string name="tiles_manual">빠른 설정을 열고 연필 아이콘을 탭한 뒤 Zenkai 타일을 끌어다 놓으세요</string>
@@ -717,7 +708,6 @@
     <string name="redo">다시 실행</string>
     <string name="gif_saved">GIF가 스크린샷에 저장되었습니다</string>
     <string name="err_gif">GIF를 만들 수 없습니다: %1$s</string>
-    <string name="gif_hint">GIF — 최대 15초 구간, 초당 10프레임, 워터마크 없음</string>
     <string name="h2_mic_device">선택한 마이크로 녹음하며, 연결이 해제되면 기기가 다른 마이크를 선택합니다</string>
     <string name="screen_off">화면이 꺼질 때</string>
     <string name="dark_go">계속 녹화</string>
@@ -737,13 +727,8 @@
     <string name="c_start">녹화 전</string>
     <string name="s_back">백그라운드 실행</string>
     <string name="m_live">녹화 중</string>
-    <string name="grab_frame">프레임</string>
     <string name="grab_saved">프레임이 스크린샷에 저장되었습니다</string>
     <string name="err_grab">프레임을 저장할 수 없습니다: %1$s</string>
-    <string name="extract_audio">오디오</string>
-    <string name="audio_saved">오디오가 Music/Zenkai에 저장되었습니다</string>
-    <string name="audio_none_in_video">이 녹화에는 오디오 트랙이 없습니다</string>
-    <string name="err_audio_extract">오디오를 추출할 수 없습니다: %1$s</string>
     <string name="mic_test">마이크 점검</string>
     <string name="mic_test_sub">녹화 전 신호 레벨과 무음 감지를 확인합니다</string>
     <string name="mic_test_start">테스트</string>
@@ -755,11 +740,9 @@
     <string name="open_with">다른 앱으로 열기</string>
     <string name="updates_title">업데이트</string>
     <string name="updates_sub">공식 GitHub의 검증된 릴리스</string>
-    <string name="upd_installed">설치됨: %1$s (빌드 %2$d)</string>
     <string name="upd_idle_hint">네트워크는 지원 탭의 업데이트 섹션을 열거나 GitHub에서 다운로드할 때만 사용됩니다. 백그라운드 폴링은 없습니다.</string>
     <string name="upd_checking">GitHub Releases 확인 중…</string>
     <string name="upd_up_to_date">최신 버전을 사용 중입니다</string>
-    <string name="upd_latest_info">최신 안정 버전: %1$s (%2$s)</string>
     <string name="upd_available">업데이트 가능: %1$s</string>
     <string name="upd_unconfirmed_code">호환성과 빌드 번호는 다운로드 후 검증됩니다.</string>
     <string name="upd_downloading">%1$s 다운로드 중…</string>
@@ -773,7 +756,6 @@
     <string name="upd_check_btn">업데이트 확인</string>
     <string name="upd_download_btn">업데이트 다운로드</string>
     <string name="upd_install_btn">설치</string>
-    <string name="upd_open_github">GitHub Releases 열기</string>
     <string name="upd_err_network">GitHub에 연결할 수 없습니다. 인터넷 연결을 확인하세요.</string>
     <string name="upd_err_rate_limit">GitHub 요청 한도에 도달했습니다. 나중에 다시 시도하세요.</string>
     <string name="upd_err_not_found">공식 릴리스 저장소를 찾을 수 없습니다.</string>
@@ -797,7 +779,6 @@
     <string name="perms_summary">%2$d개 중 %1$d개 허용됨</string>
     <string name="hub_bg_sub">배터리 최적화, 절전 모드, 제조사 자동 실행</string>
     <string name="bg_summary_warn">확인 필요</string>
-    <string name="bg_summary_check">직접 확인</string>
     <string name="hub_about">Zenkai 정보</string>
     <string name="upd_hub_value">v%1$s · 확인</string>
     <string name="upd_retry_btn">다시 시도</string>

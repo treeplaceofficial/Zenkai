@@ -4,10 +4,10 @@
 
 ## Версионирование и теги
 
-- **Формат версии:** SemVer `MAJOR.MINOR.PATCH` (например, `1.7.0`).
-- **Стабильные теги:** `vMAJOR.MINOR.PATCH` (например, `v1.7.0`) → создаёт черновик стабильного релиза.
-- **Предварительные теги:** `vMAJOR.MINOR.PATCH-beta.N` / `vMAJOR.MINOR.PATCH-rc.N` (например, `v1.7.0-rc.1`) → автоматически помечается флагом `--prerelease` и создаётся как черновик предварительного релиза.
-- **`versionCode`:** строго монотонно возрастает на каждом релизе (`release.yml` блокирует сборку, если новый `versionCode` не больше предыдущего тега).
+- **Формат версии:** SemVer `MAJOR.MINOR.PATCH` (например, `2.0.0`).
+- **Стабильные теги:** `vMAJOR.MINOR.PATCH` (например, `v2.0.0`) → создаёт черновик стабильного релиза.
+- **Предварительные теги:** `vMAJOR.MINOR.PATCH-beta.N` / `vMAJOR.MINOR.PATCH-rc.N` (например, `v2.0.0-rc.1`) → автоматически помечается флагом `--prerelease` и создаётся как черновик предварительного релиза.
+- **`versionCode`:** семантическая формула `MAJOR × 10000 + MINOR × 100 + PATCH` (`2.0.0` → `20000`, `2.0.1` → `20001`, `2.1.0` → `20100`); строго монотонно возрастает на каждом релизе (`release.yml` блокирует сборку, если новый `versionCode` не больше предыдущего тега).
 - **Совпадение тега и `versionName`:** тег `v<X>` обязан точно совпадать с `versionName = "<X>"` в [`app/build.gradle.kts`](../app/build.gradle.kts).
 
 ## Порядок выпуска новой версии
@@ -15,13 +15,13 @@
 1. В PR в ветку `main`:
    - обновите `versionCode` и `versionName` в `app/build.gradle.kts`;
    - добавьте раздел новой версии в [`CHANGELOG.md`](../CHANGELOG.md);
-   - синхронизируйте документацию (`README.md`, `docs/`) при изменении функций, разрешений или совместимости.
+   - синхронизируйте документацию (`README.md`, `README.ru.md`, `docs/`) при изменении функций, разрешений или совместимости.
 2. Дождитесь прохождения всех обязательных проверок CI (`Build, test, verify`, `Repo, l10n & manifest checks`, `Dependency review`, `CodeQL`) и слейте PR в `main`.
 3. Создайте аннотированный Git-тег на коммите `main` и отправьте его:
    ```bash
    git checkout main && git pull origin main
-   git tag -a v1.7.0 -m "Zenkai 1.7.0"
-   git push origin v1.7.0
+   git tag -a v2.0.0 -m "Zenkai 2.0.0"
+   git push origin v2.0.0
    ```
 4. Workflow `.github/workflows/release.yml` автоматически:
    - проверит наличие секретов подписи и отсутствие утечек (`check_secrets.sh`, `verify_repo.py`);
@@ -29,7 +29,7 @@
    - соберёт подписанный APK (V2 + V3), выполнит `testDebugUnitTest` и `lintRelease`;
    - удалит временный keystore с раннера (`if: always()`);
    - проверит подпись, совпадение SHA-256 сертификата (`09516d4e1c6202cad61c0cece479a6694017b68e142246b103556185b2631f40`), разрешения, ABI и R8 mapping через `scripts/verify_apk.sh`;
-   - сгенерирует `Zenkai-<version>.apk.sha256`, загрузит артефакты (хранение 90 дней) и создаст **Draft GitHub Release**.
+   - сгенерирует `Zenkai-<version>.apk.sha256` и подписанный ECDSA P-256 `Zenkai-<version>.manifest.json`, загрузит артефакты (хранение 90 дней) и создаст **Draft GitHub Release**.
 5. Проверьте черновик релиза на GitHub и нажмите **Publish release**.
 
 ## Ручная проверка сборки без публикации

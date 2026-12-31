@@ -13,23 +13,29 @@ import com.zenkai.recorder.R
 object AppIcon {
     data class Choice(val id: Int, val alias: String, val name: Int, val mipmap: Int)
 
+    const val GOLD_ID = 6
+
     val choices = listOf(
         Choice(2, "LauncherZenkaiV2Dark", R.string.icon_amoled, R.mipmap.ic_launcher_2),
         Choice(1, "LauncherZenkaiV2Light", R.string.icon_tonal, R.mipmap.ic_launcher_1),
         Choice(5, "LauncherZenkaiV2Adaptive", R.string.icon_adaptive, R.mipmap.ic_launcher_5),
     )
+    private val goldChoice = Choice(GOLD_ID, "LauncherZenkaiV2Gold", R.string.icon_gold, R.mipmap.ic_launcher_6)
+    private val allChoices = choices + goldChoice
     private val legacy = listOf("LauncherZenkaiDark", "LauncherZenkaiLight", "LauncherZenkaiAdaptive")
-    private val all = choices.map { it.alias } + legacy
+    private val all = allChoices.map { it.alias } + legacy
+
+    fun availableChoices(goldUnlocked: Boolean): List<Choice> = if (goldUnlocked) allChoices else choices
 
     fun normalize(id: Int): Int = when (id) {
-        1, 2, 5 -> id
+        1, 2, 5, GOLD_ID -> id
         0 -> 1
         3 -> 2
         4 -> 5
         else -> 2
     }
 
-    fun choice(id: Int) = choices.first { it.id == normalize(id) }
+    fun choice(id: Int) = allChoices.first { it.id == normalize(id) }
 
     private fun cn(ctx: Context, alias: String) = ComponentName(ctx, "com.zenkai.recorder.$alias")
 
@@ -48,7 +54,7 @@ object AppIcon {
         val pm = ctx.packageManager
         fun on(a: String) = runCatching { pm.getComponentEnabledSetting(cn(ctx, a)) }.getOrDefault(PackageManager.COMPONENT_ENABLED_STATE_DEFAULT) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
         if (legacy.any(::on)) return -1
-        return choices.firstOrNull { on(it.alias) }?.id ?: 2
+        return allChoices.firstOrNull { on(it.alias) }?.id ?: 2
     }
 
     /**

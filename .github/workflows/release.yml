@@ -1,6 +1,6 @@
 name: Release
 
-# Push a tag like v1.5.0 (stable) or v1.5.0-rc.1 (prerelease) to build a signed APK and create a DRAFT GitHub Release.
+# Push a tag like v2.0.0 (stable) or v2.0.0-rc.1 (prerelease) to build a signed APK and create a DRAFT GitHub Release.
 # Manual run (workflow_dispatch) builds and verifies the signed APK as an artifact only, without creating a release.
 # Required repository secrets: SR_KEYSTORE_BASE64, SR_KEYSTORE_PASSWORD, SR_KEY_ALIAS, SR_KEY_PASSWORD.
 

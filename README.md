@@ -43,12 +43,12 @@
 
 **All core screen-recording, editing, and library features work 100% offline.**
 
-Internet access is used **exclusively** for explicitly user-initiated update checks and APK downloads from official stable [GitHub Releases](https://github.com/treeplaceofficial/Zenkai/releases):
+Internet access is used **exclusively** for checking and downloading updates from official stable [GitHub Releases](https://github.com/treeplaceofficial/Zenkai/releases):
 
-- Zero background network services, automatic update checks, periodic workers, reboot checks, telemetry, analytics, ads, accounts, or remote configs.
-- Update check, APK download, and installation happen **only on explicit user tap** — never automatically. An active user-started download displays a cancellable system notification and deletes partial files on cancel or failure.
+- Zero background network services, periodic workers, reboot checks, telemetry, analytics, ads, accounts, or remote configs.
+- A lightweight cached release check (12-hour TTL) runs quietly on launch or when opening the **Support** tab to show a status badge/notification if a newer version exists; **APK download and installation happen strictly on explicit user tap** — never automatically. An active user-started download displays a cancellable system notification and removes partial files immediately on cancel or failure.
 - Every request and redirect (`301`/`302`/`307`/`308`) is manually validated against a static HTTPS-only GitHub host allowlist.
-- Before handing an APK to the Android system installer, Zenkai verifies the **signed update manifest** ([`docs/UPDATE_MANIFEST.md`](docs/UPDATE_MANIFEST.md)), **V2/V3 signing certificate lineage**, `applicationId`, strict `versionCode` growth (anti-downgrade), `minSdk`, free space, and **SHA-256** checksum.
+- Before handing an APK to the Android system installer, Zenkai verifies the **ECDSA P-256 signed update manifest** ([`docs/UPDATE_MANIFEST.md`](docs/UPDATE_MANIFEST.md)), **V2/V3 signing certificate lineage**, `applicationId`, strict `versionCode` growth (anti-downgrade), `minSdk`, free space, and **SHA-256** checksum.
 
 See [`SECURITY.md`](SECURITY.md) for the full threat model and verification rules.
 
@@ -59,10 +59,10 @@ See [`SECURITY.md`](SECURITY.md) for the full threat model and verification rule
 ### Video & Encoding
 - Real hardware capability discovery via `DeviceCapabilitiesRepository` (`isSizeSupported()` / `isSizeAndRateSupported()`) plus a built-in device codec test (**What this phone holds**).
 - Resolution (native screen, standard presets, custom dimensions), 12 aspect ratios + custom ratio, fit/crop modes.
-- Hardware **H.264 / AVC**, **H.265 / HEVC**, and **AV1** (when supported by the device encoder).
-- Quality profiles and manual FPS (up to display refresh rate, including 60 / 90 / 120 FPS), bitrate, bitrate mode (`VBR` / `CBR` / `CQ`), and keyframe interval.
+- Hardware **H.264 / AVC**, **H.265 / HEVC**, and **AV1** (when supported by the device encoder) in an 8-bit SDR BT.709 pipeline.
+- Quality profiles with a **persistent Own profile** (manual resolution, FPS, bitrate, codec, bitrate mode, and engine settings are remembered and restored whenever you return to **Own**, regardless of preset switches in between), manual FPS up to display refresh rate (60 / 90 / 120 FPS), bitrate, `VBR` / `CBR` / `CQ`, and keyframe interval.
 - Dedicated `mux-writer` disk thread with bounded queue (`32 MiB` / `512` samples), monotonic `PTS`, and timeout-safe finalization.
-- Rotation handling without losing previously recorded segments, plus thermal and free-space monitoring.
+- Rotation handling without losing previously recorded segments, plus smooth 6-step thermal and free-space monitoring.
 
 ### Audio
 - Modes: mute, microphone, internal audio (`AudioPlaybackCapture`, Android 10+), or both — mixed into one track or saved as **two separate audio tracks**.
@@ -71,15 +71,15 @@ See [`SECURITY.md`](SECURITY.md) for the full threat model and verification rule
 - Microphone input selector (built-in, wired, USB), sample rate, bitrate, codec (`AAC-LC` / `HE-AAC`), and **live microphone VU meter** before recording with dB level and silence/clipping/busy-mic warnings.
 
 ### UI, Overlays & Navigation
-- **MD3 + Glass floating navigation dock** synced 1-to-1 with `HorizontalPager`, horizontal finger **scrubbing** with tick haptics, `NavHost` nested routing, and unified `ZenkaiOverlayHost` dialogs and bottom sheets (`alpha = 1.0f`, API 31+ `RenderEffect` blur).
-- 4 tabs (**Videos**, **Screenshots**, **Settings**, **Support**), 360° interface rotation, Light / Dark / pure AMOLED / Material You Dynamic Color themes, and 3 adaptive app icons.
+- **Opaque Push/Pop nested navigation (`NavHost`)** with `-25%` parallax + black scrim over the entire root screen (including `NavigationBar`/`NavigationRail`), **MD3 + Glass floating navigation dock** synced 1-to-1 with `HorizontalPager`, horizontal finger **scrubbing** with tick haptics, edge-to-edge landscape `NavigationRail`, and unified `ZenkaiOverlayHost` dialogs and bottom sheets (`alpha = 1.0f`, API 31+ `RenderEffect` blur).
+- 4 tabs (**Videos**, **Screenshots**, **Settings**, **Support**), 360° interface rotation (`ROTATION_ANIMATION_JUMPCUT`), Light / Dark / pure AMOLED / Material You Dynamic Color themes, and adaptive app icons.
 - **Zenkai Dynamic Island:** floating pill with live micro-waveform, timer, timeline, `FPS · codec` telemetry, live audio balance sliders, hide-without-stopping, and accidental-stop confirmation.
 - System notification and **Android 16+ Live Updates**, Quick Settings Tiles, facecam overlay, logo/text watermark, screen drawing, and timestamp markers.
 
 ### Reliability, Player & Tools
 - Atomic crash recovery (`RecoveryJournal` with `fd.sync()` + `.bak` backup) across `MediaStore`, SAF (`TREE`), and legacy `FILE` storage (Android 8–9), plus automatic recovery of pending screenshots.
 - Two-tier RAM + disk thumbnail cache (`Thumbs`, `RGB_565`, bounded decoder pool, in-flight deduplication, look-ahead prefetch) + **Baseline & Startup Profiles** for smooth 120 Hz library scrolling.
-- Built-in Media3 video player (`SurfaceView` priority, OEM-neutral frosted-glass `VideoTimelineBar` scrubber with floating scrub preview and mark ticks, 3.5 s auto-hiding HUD, priority gestures, VFR frame-by-frame stepping, real audio track selector) and 1x–5x screenshot viewer.
+- Built-in Media3 video player (`TextureView` with seamless `16:9 ↔ Fit` shared-bounds transition and swipe-down dismiss, OEM-neutral frosted-glass `VideoTimelineBar` scrubber with floating scrub preview and mark ticks, 3.5 s auto-hiding HUD, priority gestures, VFR frame-by-frame stepping, real audio track selector) and 1x–5x screenshot viewer.
 - Trimming in two modes: **Fast Remux** (GOP-aligned lossless) and **Exact Re-encode** (`Media3 Transformer` with MP4 edit-list trimming disabled and post-export physical sample verification), plus **Merge**, **M4A audio extraction**, **Frame Grab**, and **GIF** export.
 - Interactive **OEM Readiness Wizard** (`OemReadinessWizard`) with live checks for battery restrictions, Doze, Battery Saver, overlays, notifications, and OEM-specific autostart/background screens (HyperOS, One UI, ColorOS/OxygenOS/realme UI, OriginOS, MagicOS).
 
@@ -147,7 +147,7 @@ apksigner verify --print-certs Zenkai-<version>.apk
 | `CAMERA` | Only when the facecam overlay is explicitly enabled |
 | `SYSTEM_ALERT_WINDOW` | Zenkai Dynamic Island, screen drawing, and facecam overlays |
 | `READ_MEDIA_VIDEO` / `READ_MEDIA_IMAGES` (and legacy storage on API ≤ 32) | Listing and saving recordings and screenshots in the library |
-| `INTERNET` | **Strictly** for checking release status on the Support tab (12h cache) and downloading verified APKs from official GitHub Releases |
+| `INTERNET` | **Strictly** for cached release checks (12h TTL) and user-initiated downloads of verified APKs from official GitHub Releases |
 | `REQUEST_INSTALL_PACKAGES` | Requested **only** when installing a downloaded and verified update |
 
 `ACCESS_NETWORK_STATE` from transitive libraries is stripped (`tools:node="remove"`) and blocked in CI.
@@ -164,13 +164,13 @@ Requires **JDK 17+** and **Android SDK 37** (`compileSdk 37`, `build-tools 37.0.
 ./gradlew assembleDebug                # debug APK (com.zenkai.recorder.debug)
 ./gradlew assembleRelease              # release APK (com.zenkai.recorder)
 bash scripts/check_secrets.sh          # secret & forbidden-permission scan
-python3 scripts/verify_repo.py         # repo, 20-locale, manifest & license gate
+python3 scripts/verify_repo.py         # repo, 25-locale, manifest & license gate
 bash scripts/verify_apk.sh --mode debug app/build/outputs/apk/debug/app-debug.apk
 ```
 
 GitHub Actions workflows (all SHA-pinned):
-- [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — repo, l10n, license, secret, unit-test, lint, build & APK checks.
-- [`.github/workflows/release.yml`](.github/workflows/release.yml) — signed `Zenkai-<version>.apk` + `.sha256` draft release with V2/V3 cert verification.
+- [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — repo, 25-locale, license, secret, unit-test, lint, build & APK checks.
+- [`.github/workflows/release.yml`](.github/workflows/release.yml) — signed `Zenkai-<version>.apk` + `.sha256` + ECDSA P-256 `.manifest.json` draft release with V2/V3 cert verification.
 - [`.github/workflows/codeql.yml`](.github/workflows/codeql.yml) — Kotlin/Android CodeQL security analysis.
 - [`.github/workflows/dependency-review.yml`](.github/workflows/dependency-review.yml) — dependency vulnerability and license review.
 

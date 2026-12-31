@@ -161,7 +161,6 @@
     <string name="h_shots">Ekran görüntüsü</string>
     <string name="h_between">Kayıtlar arasında</string>
     <string name="h_help">Yardım</string>
-    <string name="current">Mevcut: %1$s</string>
     <string name="engine_inner">Uygulama sesini yalnızca tam yöntem kaydeder — bu kayıtlar için otomatik olarak kullanılır</string>
     <string name="magic">Yüzen düğme</string>
     <string name="magic_sub">Görünüm, boyut ve hareketler</string>
@@ -227,7 +226,6 @@
     <string name="title_videos">Videolar</string>
     <string name="chosen">Seçilen: %1$d</string>
     <string name="select_all">Tümünü seç</string>
-    <string name="delete_ask">Seçili dosyalar (%1$d) silinsin mi? Bu işlem geri alınamaz.</string>
     <string name="more">Daha fazla</string>
     <string name="info">Ayrıntılar</string>
     <string name="empty_videos_hint">Başlamak için kayıt düğmesine dokunun.</string>
@@ -273,12 +271,11 @@
     <string name="err_join">Birleştirilemedi: %1$s</string>
     <string name="support">Destek</string>
     <string name="app_title">Zenkai — ekran kaydedici</string>
-    <string name="version_n">Sürüm %1$s</string>
     <string name="share_app">Bu uygulamayı paylaş</string>
     <string name="err_share_app">Dosya hazırlanamadı</string>
     <string name="privacy">Gizlilik</string>
     <string name="privacy_sub">Ücretsiz, reklamsız, analiz veya arka plan ağı yok</string>
-    <string name="privacy_text">Zenkai tamamen ücretsizdir: reklam, satın alma veya abonelik yoktur. Analitik toplamaz ve arka plan ağ hizmeti çalıştırmaz. İnternet yalnızca Destek sekmesi açıldığında (önbellekli) veya resmi GitHub Releases üzerinden güncelleme indirilirken kullanılır. Kayıtlarınız yalnızca telefonunuzda kalır.</string>
+    <string name="privacy_text">Zenkai tamamen ücretsizdir: reklam, satın alma veya abonelik yoktur. Analitik toplamaz ve arka planda ağ hizmeti çalıştırmaz. İnternet yalnızca resmi GitHub Releases üzerinden yeni sürümleri kontrol etmek ve «İndir» düğmesine bastığınızda doğrulanmış güncellemeleri indirmek için kullanılır. Kayıtlar ve ekran görüntüleri yalnızca telefonunuzda kalır. Mikrofon ve kamera yalnızca kayıt sırasında ve siz açtığınızda çalışır, bildirim her zaman görünür.</string>
     <string name="no_errors">Şimdiye kadar hata yok</string>
     <string name="reset_sub">Kayıtlar kalır</string>
     <string name="fps_screen">%1$d FPS — ekran en fazla %2$d Hz gösterir, daha fazla yeni kare olmaz</string>
@@ -403,11 +400,13 @@
     <string name="xiaomi_go">Kaydet</string>
     <string name="theme_t">Tema</string>
     <string name="icon_adaptive">Uyarlanabilir</string>
+    <string name="icon_gold">Altın</string>
+    <string name="core_apply_icon">Altın simgeyi uygula</string>
+    <string name="core_icon_active">Altın simge etkin</string>
     <string name="icon_adaptive_hint">Uyarlanabilir, duvar kağıdı ve tema renklerini alır (Android 12 ve üzeri); eski telefonlarda koyu kırmızıdır</string>
     <string name="saving_pct">Standart MP4 oluşturuluyor — %%%1$d</string>
     <string name="fps_top">%1$d FPS — telefonun maksimumu</string>
     <string name="fps_up_header">Bu telefonun ötesinde</string>
-    <string name="br_up_header">Kodlayıcı sınırının üstünde (%1$s Mbit/s): telefon kabul etmeyecektir</string>
     <string name="codec_av1">AV1 — daha da küçük, daha az uygulamada oynatılır</string>
     <string name="codec_av1_no">AV1</string>
     <string name="codec_no_header">Bu telefonda donanım kodlayıcı yok</string>
@@ -422,10 +421,6 @@
     <string name="i_even_no">Hız değişken</string>
     <string name="i_even_off">%1$s · %%10\'dan fazla sapma: %%%2$s</string>
     <string name="i_part_read">yalnızca başlangıcı okundu, %1$s</string>
-    <string name="i_lengths">Parça uzunlukları</string>
-    <string name="i_len_video">video %1$s sn</string>
-    <string name="i_len_audio">ses %1$s sn, fark %2$s ms</string>
-    <string name="i_len_audio_n">ses %1$d: %2$s sn, fark %3$s ms</string>
     <string name="rp_copy">Raporu kopyala</string>
     <string name="rp_copied">Rapor kopyalandı</string>
     <string name="rp_settings">KAYIT AYARLARI</string>
@@ -467,7 +462,6 @@
     <string name="frozen_stop">Durdur ve kaydet</string>
     <string name="stopped_lock">Ekran kilitlendiğinde sistem kaydı durdurdu</string>
     <string name="stopped_system">Android kaydı durdurdu: durum çubuğundaki düğmesi, yakalama yapan başka bir uygulama veya telefonun kendi koruması</string>
-    <string name="fps_repeats">tekrar %%%1$d</string>
     <string name="ev_heat_up">Telefon soğudu: bit hızı %1$s Mbit/s düzeyine yükseltildi</string>
     <string name="ev_rung">Başlangıç kademesi %1$s: %2$s</string>
     <string name="ev_refused">Başlamadı: %1$s, %2$s (%3$s)</string>
@@ -555,7 +549,6 @@
     <string name="phone_got">Saniyede %1$d kareye kadar kodlar</string>
     <string name="phone_no">Başlamadı</string>
     <string name="phone_none">Test edilmedi</string>
-    <string name="phone_screen">Ekran: %1$d Hz — bundan daha fazla yeni kare olmaz</string>
     <string name="rd_exit">Son çalışma nasıl bitti</string>
     <string name="rd_file">Galeriye dosya yazma</string>
     <string name="rd_file_no">başarısız</string>
@@ -651,8 +644,6 @@
     <string name="mark">İşaretle</string>
     <string name="mark_done">%1$s anında işaretlendi</string>
     <string name="marks_n">İşaretler: %1$d</string>
-    <string name="marks_title">İşaretler</string>
-    <string name="mark_clip">İşaretin etrafından klip al</string>
     <string name="tiles_add">Hızlı ayarlar kutucukları</string>
     <string name="tiles_add_sub">Hızlı ayarlara «Ekran kaydı» ve «Ekran görüntüsü» ekle</string>
     <string name="tiles_manual">Hızlı ayarları açın, kalem simgesine dokunun ve Zenkai kutucuklarını sürükleyin</string>
@@ -718,7 +709,6 @@
     <string name="redo">Yinele</string>
     <string name="gif_saved">GIF, Ekran görüntülerine kaydedildi</string>
     <string name="err_gif">GIF oluşturulamadı: %1$s</string>
-    <string name="gif_hint">GIF — 15 saniyeye kadar bir parçadan, saniyede 10 kare, filigransız</string>
     <string name="h2_mic_device">Seçtiğiniz mikrofondan kaydeder; çıkarılırsa telefon başka birini seçer</string>
     <string name="screen_off">Ekran kapandığında</string>
     <string name="dark_go">Kaydetmeye devam et</string>
@@ -738,13 +728,8 @@
     <string name="c_start">Kayıttan önce</string>
     <string name="s_back">Arka planda çalışma</string>
     <string name="m_live">Kayıt sırasında</string>
-    <string name="grab_frame">Kare</string>
     <string name="grab_saved">Kare, Ekran görüntülerine kaydedildi</string>
     <string name="err_grab">Kare kaydedilemedi: %1$s</string>
-    <string name="extract_audio">Ses</string>
-    <string name="audio_saved">Ses, Music/Zenkai klasörüne kaydedildi</string>
-    <string name="audio_none_in_video">Bu kayıtta ses parçası yok</string>
-    <string name="err_audio_extract">Ses çıkarılamadı: %1$s</string>
     <string name="mic_test">Mikrofon testi</string>
     <string name="mic_test_sub">Kayıttan önce sinyal düzeyini ve sessizlik algılamasını doğrulayın</string>
     <string name="mic_test_start">Test et</string>
@@ -756,11 +741,9 @@
     <string name="open_with">Başka uygulamada aç</string>
     <string name="updates_title">Güncellemeler</string>
     <string name="updates_sub">Resmi GitHub üzerinden doğrulanmış sürümler</string>
-    <string name="upd_installed">Yüklü: %1$s (derleme %2$d)</string>
     <string name="upd_idle_hint">Ağ yalnızca Destek sekmesindeki güncellemeler açıldığında veya GitHub üzerinden indirilirken kullanılır. Arka plan sorgusu yoktur.</string>
     <string name="upd_checking">GitHub Releases denetleniyor…</string>
     <string name="upd_up_to_date">En son sürüme sahipsiniz</string>
-    <string name="upd_latest_info">En son kararlı: %1$s (%2$s)</string>
     <string name="upd_available">Güncelleme mevcut: %1$s</string>
     <string name="upd_unconfirmed_code">Uyumluluk ve derleme numarası indirmeden sonra doğrulanacaktır.</string>
     <string name="upd_downloading">%1$s indiriliyor…</string>
@@ -774,7 +757,6 @@
     <string name="upd_check_btn">Güncellemeleri denetle</string>
     <string name="upd_download_btn">Güncellemeyi indir</string>
     <string name="upd_install_btn">Yükle</string>
-    <string name="upd_open_github">GitHub Releases\'ı aç</string>
     <string name="upd_err_network">GitHub\'a ulaşılamadı. İnternet bağlantınızı kontrol edin.</string>
     <string name="upd_err_rate_limit">GitHub istek sınırına ulaşıldı. Daha sonra tekrar deneyin.</string>
     <string name="upd_err_not_found">Resmi sürüm deposu bulunamadı.</string>
@@ -798,7 +780,6 @@
     <string name="perms_summary">%2$d izinden %1$d verildi</string>
     <string name="hub_bg_sub">Pil optimizasyonu, güç tasarrufu, OEM otomatik başlatma</string>
     <string name="bg_summary_warn">Dikkat gerekiyor</string>
-    <string name="bg_summary_check">Elle kontrol et</string>
     <string name="hub_about">Zenkai hakkında</string>
     <string name="upd_hub_value">v%1$s · Denetle</string>
     <string name="upd_retry_btn">Yeniden dene</string>
