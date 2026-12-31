@@ -265,8 +265,12 @@ class UiLayoutScreenshotTest {
             }
         }
         rule.waitForIdle()
-        rule.onNodeWithText("00:07").assertIsDisplayed()
-        rule.onNodeWithText("00:32").assertIsDisplayed()
+        val posNode = rule.onNodeWithText(fmtDur(7_000L)).assertIsDisplayed()
+        val durNode = rule.onNodeWithText(fmtDur(32_000L)).assertIsDisplayed()
+        assertTrue(
+            "Timeline must stay LTR even in Arabic RTL locale",
+            posNode.getUnclippedBoundsInRoot().left < durNode.getUnclippedBoundsInRoot().left,
+        )
         rule.runOnIdle { saveSnapshot("video_timeline_rtl_ar", capturedView) }
     }
 }
