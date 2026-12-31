@@ -184,7 +184,7 @@
     <string name="prof_stable">Стабильность</string>
     <string name="prof_balance">Баланс</string>
     <string name="prof_max">Максимум для этого телефона</string>
-    <string name="prof_own_sub">Ваши ручные настройки видео — запоминаются и восстанавливаются при возврате</string>
+    <string name="prof_own_sub">Ваши ручные параметры видео — запоминаются и восстанавливаются при возврате</string>
     <string name="prof_stable_sub">1080p, 60 FPS, H.264 — для долгих записей и слабых телефонов</string>
     <string name="prof_balance_sub">Разрешение экрана, 60 FPS, оптимальный битрейт</string>
     <string name="prof_max_sub">Всё на пределе этого телефона: разрешение экрана, наибольшая частота кадров, весь битрейт кодера, лучший кодек</string>

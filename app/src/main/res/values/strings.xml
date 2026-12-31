@@ -185,7 +185,7 @@
     <string name="prof_stable">Stability</string>
     <string name="prof_balance">Balance</string>
     <string name="prof_max">Maximum for this phone</string>
-    <string name="prof_own_sub">Your custom video settings — saved and restored whenever you return here</string>
+    <string name="prof_own_sub">Your custom video parameters — saved and restored whenever you return here</string>
     <string name="prof_stable_sub">1080p, 60 FPS, H.264 — for long recordings and slower phones</string>
     <string name="prof_balance_sub">Screen resolution, 60 FPS, optimal bitrate</string>
     <string name="prof_max_sub">Everything at this phone’s limit: screen resolution, the highest frame rate, the encoder’s whole bitrate, the best codec</string>

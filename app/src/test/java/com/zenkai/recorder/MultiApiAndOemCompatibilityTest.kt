@@ -54,23 +54,32 @@ class MultiApiCompatibilityTest {
     @Test
     fun localeHelperWrapsAll25LanguagesIncludingRtlOnEveryApi() {
         val base: Context = RuntimeEnvironment.getApplication()
-        for (lang in LocaleHelper.SUPPORTED) {
-            LocaleHelper.setLanguage(base, lang.tag)
-            assertEquals(lang.tag, LocaleHelper.savedTag(base))
-            val wrapped = LocaleHelper.wrap(base)
-            val isRtl = lang.tag in setOf("ar", "fa", "ur")
-            val expectedDir = if (isRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
-            assertEquals(
-                "RTL mismatch for ${lang.tag} on API ${Build.VERSION.SDK_INT}",
-                expectedDir,
-                wrapped.resources.configuration.layoutDirection,
-            )
-            // Verify key localized strings resolve non-empty on every API
-            assertTrue(wrapped.getString(R.string.d_technical).isNotBlank())
-            assertTrue(wrapped.getString(R.string.language_hint).contains("25") || lang.tag == "bn")
-            assertTrue(wrapped.getString(R.string.oem_wizard_title).isNotBlank())
+        val prevLocale = java.util.Locale.getDefault()
+        try {
+            for (lang in LocaleHelper.SUPPORTED) {
+                LocaleHelper.setLanguage(base, lang.tag)
+                assertEquals(lang.tag, LocaleHelper.savedTag(base))
+                val wrapped = LocaleHelper.wrap(base)
+                val isRtl = lang.tag in setOf("ar", "fa", "ur")
+                val expectedDir = if (isRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+                assertEquals(
+                    "RTL mismatch for ${lang.tag} on API ${Build.VERSION.SDK_INT}",
+                    expectedDir,
+                    wrapped.resources.configuration.layoutDirection,
+                )
+                // Verify key localized strings resolve non-empty on every API
+                assertTrue(wrapped.getString(R.string.d_technical).isNotBlank())
+                val langHint = wrapped.getString(R.string.language_hint)
+                assertTrue(
+                    "Expected 25 languages in ${lang.tag} language_hint: $langHint",
+                    langHint.contains("25") || langHint.contains("২৫") || langHint.contains("۲۵"),
+                )
+                assertTrue(wrapped.getString(R.string.oem_wizard_title).isNotBlank())
+            }
+        } finally {
+            LocaleHelper.setLanguage(base, "")
+            java.util.Locale.setDefault(prevLocale)
         }
-        LocaleHelper.setLanguage(base, "")
     }
 
     @Test
@@ -92,17 +101,22 @@ class MultiApiCompatibilityTest {
     @Test
     fun diagnosticsLocalizedTechnicalHeaderHasNoHardcodedEnglishOnRussianLocale() {
         val base: Context = RuntimeEnvironment.getApplication()
-        LocaleHelper.setLanguage(base, "ru")
-        val ruCtx = LocaleHelper.wrap(base)
-        val parts = Diagnostics.parts(ruCtx, names = false)
-        assertTrue(parts.isNotEmpty())
-        val tech = parts.filter { it.technical }
-        assertTrue(tech.isNotEmpty())
-        for (p in tech) {
-            assertFalse("Hardcoded English 'Technical' leaked in RU: ${p.title}", p.title.contains("Technical"))
+        val prevLocale = java.util.Locale.getDefault()
+        try {
+            LocaleHelper.setLanguage(base, "ru")
+            val ruCtx = LocaleHelper.wrap(base)
+            val parts = Diagnostics.parts(ruCtx, names = false)
+            assertTrue(parts.isNotEmpty())
+            val tech = parts.filter { it.technical }
+            assertTrue(tech.isNotEmpty())
+            for (p in tech) {
+                assertFalse("Hardcoded English 'Technical' leaked in RU: ${p.title}", p.title.contains("Technical"))
+            }
+            assertTrue(tech.any { it.title.contains(ruCtx.getString(R.string.d_technical)) })
+        } finally {
+            LocaleHelper.setLanguage(base, "")
+            java.util.Locale.setDefault(prevLocale)
         }
-        assertTrue(tech.any { it.title.contains(ruCtx.getString(R.string.d_technical)) })
-        LocaleHelper.setLanguage(base, "")
     }
 
     @Test
