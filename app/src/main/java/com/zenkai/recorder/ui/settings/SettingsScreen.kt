@@ -177,8 +177,8 @@ private const val FILES = 9
 private const val ISLAND = 10
 private const val LOOK = 11
 
-/** Changes a video value by hand: the profile becomes "own". */
-internal fun own(change: (Prefs) -> Prefs) = save { change(it).copy(profile = 0) }
+/** Changes a video value by hand: saves it into the persistent "Own" profile slot. */
+internal fun own(change: (Prefs) -> Prefs) = save { Store.own(it, change) }
 
 private fun titleForSettingsPage(pg: Int): Int = when (pg) {
     VIDEO -> R.string.h_video
@@ -513,8 +513,10 @@ private fun IconPicker(p: Prefs) {
     val ctx = LocalContext.current
     val now = com.zenkai.recorder.ui.AppIcon.normalize(p.icon)
     val px = with(androidx.compose.ui.platform.LocalDensity.current) { 64.dp.roundToPx() }
-    val choices = com.zenkai.recorder.ui.AppIcon.choices
-    val icons = remember(px) { choices.map { com.zenkai.recorder.ui.AppIcon.bitmap(ctx, it.id, px)?.asImageBitmap() } }
+    val choices = remember(p.coreUnlocked, now) {
+        com.zenkai.recorder.ui.AppIcon.availableChoices(p.coreUnlocked || now == com.zenkai.recorder.ui.AppIcon.GOLD_ID)
+    }
+    val icons = remember(px, choices) { choices.map { com.zenkai.recorder.ui.AppIcon.bitmap(ctx, it.id, px)?.asImageBitmap() } }
     ItemRow(Icons.Outlined.Apps, stringResource(R.string.app_icon), stringResource(R.string.app_icon_sub), onClick = null)
     Column(Modifier.fillMaxWidth().background(rowColor()).padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
         // One even row across the whole width: every icon the same size and place, the chosen one in a ring.

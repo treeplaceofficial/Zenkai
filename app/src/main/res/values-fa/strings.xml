@@ -162,7 +162,6 @@
     <string name="h_shots">Screenshot</string>
     <string name="h_between">Between recordings</string>
     <string name="h_help">Help</string>
-    <string name="current">Current: %1$s</string>
     <string name="engine_inner">Only the full method records app sound — it is used for such recordings by itself</string>
     <string name="magic">Floating button</string>
     <string name="magic_sub">Look, size and gestures</string>
@@ -228,7 +227,6 @@
     <string name="title_videos">Videos</string>
     <string name="chosen">Selected: %1$d</string>
     <string name="select_all">Select all</string>
-    <string name="delete_ask">Delete the selected files (%1$d)? This cannot be undone.</string>
     <string name="more">بیشتر</string>
     <string name="info">جزئیات</string>
     <string name="empty_videos_hint">Tap the record button to start.</string>
@@ -274,12 +272,11 @@
     <string name="err_join">Could not join: %1$s</string>
     <string name="support">پشتیبانی</string>
     <string name="app_title">Zenkai — screen recorder</string>
-    <string name="version_n">Version %1$s</string>
     <string name="share_app">Share this app</string>
     <string name="err_share_app">Could not prepare the file</string>
     <string name="privacy">حریم خصوصی</string>
     <string name="privacy_sub">Free, no ads, analytics or background network</string>
-    <string name="privacy_text">Zenkai کاملاً رایگان است: بدون تبلیغات، خرید یا اشتراک. هیچ آمار یا ردیابی جمع‌آوری نمی‌کند. اینترنت فقط برای بررسی و دریافت نسخه‌های رسمی GitHub Releases استفاده می‌شود. ضبط‌ها و اسکرین‌شات‌ها روی گوشی شما می‌مانند و میکروفون و دوربین فقط هنگام ضبط فعال هستند.</string>
+    <string name="privacy_text">Zenkai کاملاً رایگان است: بدون تبلیغات، خرید یا اشتراک. هیچ داده‌ای جمع‌آوری نمی‌کند و سرویس شبکه‌ای در پس‌زمینه اجرا نمی‌کند. اینترنت فقط برای بررسی نسخه‌های جدید در GitHub Releases رسمی و بارگیری به‌روزرسانی‌های تأییدشده هنگام لمس «دانلود» استفاده می‌شود. ضبط‌ها و اسکرین‌شات‌ها فقط روی گوشی شما می‌مانند. میکروفون و دوربین فقط هنگام ضبط و در صورت فعال بودن کار می‌کنند و همیشه اعلان نمایش داده می‌شود.</string>
     <string name="no_errors">No errors so far</string>
     <string name="reset_sub">Recordings stay</string>
     <string name="fps_screen">%1$d FPS — the screen shows at most %2$d Hz, there would be no more new frames</string>
@@ -404,11 +401,13 @@
     <string name="xiaomi_go">Record</string>
     <string name="theme_t">Theme</string>
     <string name="icon_adaptive">Adaptive</string>
-    <string name="icon_adaptive_hint">Adaptive takes the colours of the wallpaper and theme (Android 12 and later); on older phones it is crimson</string>
+    <string name="icon_gold">طلایی</string>
+    <string name="core_apply_icon">اعمال نماد طلایی</string>
+    <string name="core_icon_active">نماد طلایی فعال است</string>
+    <string name="icon_adaptive_hint">نماد تطبیقی رنگ‌های تصویر زمینه و پوسته را می‌گیرد (Android 12 و جدیدتر)؛ در گوشی‌های قدیمی‌تر زرشکی است</string>
     <string name="saving_pct">Making an ordinary MP4 — %1$d%%</string>
     <string name="fps_top">%1$d FPS — the phone\'s maximum</string>
     <string name="fps_up_header">Beyond this phone</string>
-    <string name="br_up_header">Above the encoder\'s limit (%1$s Mbit/s): the phone will not take it</string>
     <string name="codec_av1">AV1 — smaller still, plays in fewer apps</string>
     <string name="codec_av1_no">AV1</string>
     <string name="codec_no_header">No hardware encoder in this phone</string>
@@ -423,10 +422,6 @@
     <string name="i_even_no">The rate varies</string>
     <string name="i_even_off">%1$s · off by more than 10%%: %2$s%%</string>
     <string name="i_part_read">the beginning was read, %1$s</string>
-    <string name="i_lengths">Track lengths</string>
-    <string name="i_len_video">video %1$s s</string>
-    <string name="i_len_audio">sound %1$s s, difference %2$s ms</string>
-    <string name="i_len_audio_n">sound %1$d: %2$s s, difference %3$s ms</string>
     <string name="rp_copy">Copy the report</string>
     <string name="rp_copied">The report is copied</string>
     <string name="rp_settings">RECORDING SETTINGS</string>
@@ -468,7 +463,6 @@
     <string name="frozen_stop">Stop and save</string>
     <string name="stopped_lock">The system stopped the recording when the screen was locked</string>
     <string name="stopped_system">Android stopped the recording: its button in the status bar, another app that captures, or the phone’s own protection</string>
-    <string name="fps_repeats">repeats %1$d%%</string>
     <string name="ev_heat_up">The phone has cooled down: bitrate raised to %1$s Mbit/s</string>
     <string name="ev_rung">Start rung %1$s: %2$s</string>
     <string name="ev_refused">Did not start: %1$s, %2$s (%3$s)</string>
@@ -556,7 +550,6 @@
     <string name="phone_got">Encodes up to %1$d frames per second</string>
     <string name="phone_no">Did not start</string>
     <string name="phone_none">Not checked</string>
-    <string name="phone_screen">Screen: %1$d Hz — there are no more new frames than that</string>
     <string name="rd_exit">How the last run ended</string>
     <string name="rd_file">Writing a file to the gallery</string>
     <string name="rd_file_no">failed</string>
@@ -652,8 +645,6 @@
     <string name="mark">Mark</string>
     <string name="mark_done">Marked at %1$s</string>
     <string name="marks_n">Marks: %1$d</string>
-    <string name="marks_title">Marks</string>
-    <string name="mark_clip">Clip around the mark</string>
     <string name="tiles_add">Quick settings tiles</string>
     <string name="tiles_add_sub">Add «Screen recording» and «Screenshot» to quick settings</string>
     <string name="tiles_manual">Open the quick settings, tap the pencil and drag the Zenkai tiles in</string>
@@ -719,7 +710,6 @@
     <string name="redo">Redo</string>
     <string name="gif_saved">GIF saved to Screenshots</string>
     <string name="err_gif">Could not make the GIF: %1$s</string>
-    <string name="gif_hint">GIF — from a piece up to 15 seconds, 10 frames a second, no watermark</string>
     <string name="h2_mic_device">Records from the microphone you pick; if it is unplugged, the phone picks another</string>
     <string name="screen_off">When the screen turns off</string>
     <string name="dark_go">Keep recording</string>
@@ -739,13 +729,8 @@
     <string name="c_start">Before recording</string>
     <string name="s_back">Work in the background</string>
     <string name="m_live">While recording</string>
-    <string name="grab_frame">Frame</string>
     <string name="grab_saved">Frame saved to Screenshots</string>
     <string name="err_grab">Could not save frame: %1$s</string>
-    <string name="extract_audio">Audio</string>
-    <string name="audio_saved">Audio saved to Music/Zenkai</string>
-    <string name="audio_none_in_video">This recording has no audio track</string>
-    <string name="err_audio_extract">Could not extract audio: %1$s</string>
     <string name="mic_test">Microphone check</string>
     <string name="mic_test_sub">Verify signal level and silence detection before recording</string>
     <string name="mic_test_start">Test</string>
@@ -757,11 +742,9 @@
     <string name="open_with">Open in another app</string>
     <string name="updates_title">به‌روزرسانی‌ها</string>
     <string name="updates_sub">Verified releases from official GitHub</string>
-    <string name="upd_installed">Installed: %1$s (build %2$d)</string>
     <string name="upd_idle_hint">Network is used only when opening the Support updates section or downloading from GitHub. No background polling.</string>
     <string name="upd_checking">Checking GitHub Releases…</string>
     <string name="upd_up_to_date">You have the latest version</string>
-    <string name="upd_latest_info">Latest stable: %1$s (%2$s)</string>
     <string name="upd_available">Update available: %1$s</string>
     <string name="upd_unconfirmed_code">Compatibility and build number will be verified after download.</string>
     <string name="upd_downloading">Downloading %1$s…</string>
@@ -775,7 +758,6 @@
     <string name="upd_check_btn">Check for updates</string>
     <string name="upd_download_btn">Download update</string>
     <string name="upd_install_btn">Install</string>
-    <string name="upd_open_github">Open GitHub Releases</string>
     <string name="upd_err_network">Could not reach GitHub. Check your internet connection.</string>
     <string name="upd_err_rate_limit">GitHub rate limit reached. Try again later.</string>
     <string name="upd_err_not_found">Official release repository not found.</string>
@@ -799,7 +781,6 @@
     <string name="perms_summary">%1$d of %2$d granted</string>
     <string name="hub_bg_sub">Battery optimization, power saver, OEM autostart</string>
     <string name="bg_summary_warn">Needs attention</string>
-    <string name="bg_summary_check">Check manually</string>
     <string name="hub_about">About Zenkai</string>
     <string name="upd_hub_value">v%1$s · Check</string>
     <string name="upd_retry_btn">Retry</string>

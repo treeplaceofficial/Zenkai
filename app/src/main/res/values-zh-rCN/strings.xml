@@ -161,7 +161,6 @@
     <string name="h_shots">截图</string>
     <string name="h_between">录制间隙</string>
     <string name="h_help">帮助</string>
-    <string name="current">当前：%1$s</string>
     <string name="engine_inner">仅完整模式支持录制应用声音——录制应用声音时会自动使用该模式</string>
     <string name="magic">悬浮按钮</string>
     <string name="magic_sub">外观、大小与手势</string>
@@ -227,7 +226,6 @@
     <string name="title_videos">视频</string>
     <string name="chosen">已选择：%1$d</string>
     <string name="select_all">全选</string>
-    <string name="delete_ask">确定要删除所选的 %1$d 个文件吗？此操作无法撤销。</string>
     <string name="more">更多</string>
     <string name="info">详情</string>
     <string name="empty_videos_hint">点按录制按钮即可开始。</string>
@@ -273,12 +271,11 @@
     <string name="err_join">无法合并：%1$s</string>
     <string name="support">支持</string>
     <string name="app_title">Zenkai — 屏幕录制</string>
-    <string name="version_n">版本 %1$s</string>
     <string name="share_app">分享此应用</string>
     <string name="err_share_app">无法准备安装包</string>
     <string name="privacy">隐私</string>
     <string name="privacy_sub">完全免费，无广告、无数据统计、无后台联网</string>
-    <string name="privacy_text">Zenkai 完全免费：无广告、无内购、无订阅。不收集任何统计数据，也不运行后台网络服务。仅在打开“支持”标签页（带缓存）或点击检查/下载官方 GitHub Releases 更新时使用网络。录屏和截图仅保存在您的手机上。麦克风和摄像头仅在您开启并录制时工作，且始终有通知提示。</string>
+    <string name="privacy_text">Zenkai 完全免费：无广告、无内购、无订阅。不收集任何统计数据，也不运行后台网络服务。网络仅用于检查官方 GitHub Releases 是否有新版本，以及在您点击「下载」后获取经校验的更新。录屏和截图仅保存在您的手机本地。麦克风和摄像头仅在您开启并录制时工作，且始终显示通知。</string>
     <string name="no_errors">目前没有错误</string>
     <string name="reset_sub">已录制的视频不会删除</string>
     <string name="fps_screen">%1$d FPS — 屏幕最高仅刷新 %2$d Hz，不会产生更多新画面</string>
@@ -402,11 +399,13 @@
     <string name="xiaomi_go">录制</string>
     <string name="theme_t">主题</string>
     <string name="icon_adaptive">自适应</string>
+    <string name="icon_gold">鎏金</string>
+    <string name="core_apply_icon">应用鎏金图标</string>
+    <string name="core_icon_active">已启用鎏金图标</string>
     <string name="icon_adaptive_hint">自适应图标跟随壁纸与主题取色（Android 12 及以上）；旧版本系统显示为绯红色</string>
     <string name="saving_pct">正在转换为标准 MP4 — %1$d%%</string>
     <string name="fps_top">%1$d FPS — 本机上限</string>
     <string name="fps_up_header">超出本机能力</string>
-    <string name="br_up_header">超出编码器上限（%1$s Mbit/s）：手机无法接受</string>
     <string name="codec_av1">AV1 — 体积更小，支持的播放器较少</string>
     <string name="codec_av1_no">AV1</string>
     <string name="codec_no_header">本机无此硬件编码器</string>
@@ -421,10 +420,6 @@
     <string name="i_even_no">帧率波动</string>
     <string name="i_even_off">%1$s · 偏差超过 10%%：%2$s%%</string>
     <string name="i_part_read">仅读取了开头部分，%1$s</string>
-    <string name="i_lengths">轨道时长</string>
-    <string name="i_len_video">视频 %1$s 秒</string>
-    <string name="i_len_audio">音频 %1$s 秒，偏差 %2$s ms</string>
-    <string name="i_len_audio_n">音频 %1$d：%2$s 秒，偏差 %3$s ms</string>
     <string name="rp_copy">复制报告</string>
     <string name="rp_copied">报告已复制</string>
     <string name="rp_settings">录制设置</string>
@@ -466,7 +461,6 @@
     <string name="frozen_stop">停止并保存</string>
     <string name="stopped_lock">锁屏时系统停止了录制</string>
     <string name="stopped_system">Android 停止了录制：可能是点击了状态栏停止按钮、其他应用占用了录屏，或触发了系统保护机制</string>
-    <string name="fps_repeats">重复帧 %1$d%%</string>
     <string name="ev_heat_up">手机已降温：码率已恢复至 %1$s Mbit/s</string>
     <string name="ev_rung">启动档位 %1$s：%2$s</string>
     <string name="ev_refused">启动失败：%1$s，%2$s（%3$s）</string>
@@ -554,7 +548,6 @@
     <string name="phone_got">最高可编码 %1$d 帧/秒</string>
     <string name="phone_no">未能启动</string>
     <string name="phone_none">未检测</string>
-    <string name="phone_screen">屏幕：%1$d Hz — 不会产生更多新画面</string>
     <string name="rd_exit">上次退出方式</string>
     <string name="rd_file">写入相册文件</string>
     <string name="rd_file_no">失败</string>
@@ -650,8 +643,6 @@
     <string name="mark">标记</string>
     <string name="mark_done">已在 %1$s 处标记</string>
     <string name="marks_n">标记数：%1$d</string>
-    <string name="marks_title">标记</string>
-    <string name="mark_clip">围绕标记截取片段</string>
     <string name="tiles_add">快捷设置磁贴</string>
     <string name="tiles_add_sub">将“录制屏幕”和“截图”添加到快捷设置</string>
     <string name="tiles_manual">下拉快捷设置面板，点按编辑图标并将 Zenkai 磁贴拖入其中</string>
@@ -717,7 +708,6 @@
     <string name="redo">重做</string>
     <string name="gif_saved">GIF 已保存至“截图”</string>
     <string name="err_gif">无法生成 GIF：%1$s</string>
-    <string name="gif_hint">GIF — 截取最长 15 秒片段，每秒 10 帧，无水印</string>
     <string name="h2_mic_device">从所选麦克风录制；若该设备已断开，系统将自动切换其他麦克风</string>
     <string name="screen_off">息屏时</string>
     <string name="dark_go">继续录制</string>
@@ -737,13 +727,8 @@
     <string name="c_start">录制前</string>
     <string name="s_back">后台运行</string>
     <string name="m_live">录制时</string>
-    <string name="grab_frame">截帧</string>
     <string name="grab_saved">视频帧已保存至“截图”</string>
     <string name="err_grab">无法保存视频帧：%1$s</string>
-    <string name="extract_audio">提取音频</string>
-    <string name="audio_saved">音频已保存至 Music/Zenkai</string>
-    <string name="audio_none_in_video">此录制没有音频轨道</string>
-    <string name="err_audio_extract">无法提取音频：%1$s</string>
     <string name="mic_test">麦克风检测</string>
     <string name="mic_test_sub">录制前检查信号电平与静音状态</string>
     <string name="mic_test_start">开始测试</string>
@@ -755,11 +740,9 @@
     <string name="open_with">用其他应用打开</string>
     <string name="updates_title">更新</string>
     <string name="updates_sub">来自官方 GitHub 的已验证版本</string>
-    <string name="upd_installed">已安装：%1$s（内部版本 %2$d）</string>
     <string name="upd_idle_hint">仅在打开“支持”更新区域或从 GitHub 下载时使用网络，无后台轮询。</string>
     <string name="upd_checking">正在检查 GitHub Releases…</string>
     <string name="upd_up_to_date">您已安装最新版本</string>
-    <string name="upd_latest_info">最新稳定版：%1$s（%2$s）</string>
     <string name="upd_available">有可用更新：%1$s</string>
     <string name="upd_unconfirmed_code">下载后将验证兼容性与内部版本号。</string>
     <string name="upd_downloading">正在下载 %1$s…</string>
@@ -773,7 +756,6 @@
     <string name="upd_check_btn">检查更新</string>
     <string name="upd_download_btn">下载更新</string>
     <string name="upd_install_btn">安装</string>
-    <string name="upd_open_github">打开 GitHub Releases</string>
     <string name="upd_err_network">无法连接 GitHub，请检查网络连接。</string>
     <string name="upd_err_rate_limit">已达到 GitHub 请求频率上限，请稍后再试。</string>
     <string name="upd_err_not_found">未找到官方发布仓库。</string>
@@ -797,7 +779,6 @@
     <string name="perms_summary">已授权 %1$d / %2$d</string>
     <string name="hub_bg_sub">电池优化、省电模式、厂商自启动</string>
     <string name="bg_summary_warn">需要注意</string>
-    <string name="bg_summary_check">手动检查</string>
     <string name="hub_about">关于 Zenkai</string>
     <string name="upd_hub_value">v%1$s · 检查</string>
     <string name="upd_retry_btn">重试</string>

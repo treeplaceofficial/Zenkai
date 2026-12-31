@@ -161,7 +161,6 @@
     <string name="h_shots">ਸਕ੍ਰੀਨਸ਼ਾਟ</string>
     <string name="h_between">ਰਿਕਾਰਡਿੰਗਾਂ ਦੇ ਵਿਚਕਾਰ</string>
     <string name="h_help">ਮਦਦ</string>
-    <string name="current">ਮੌਜੂਦਾ: %1$s</string>
     <string name="engine_inner">ਸਿਰਫ਼ ਪੂਰਾ ਢੰਗ ਹੀ ਐਪ ਦੀ ਆਵਾਜ਼ ਰਿਕਾਰਡ ਕਰਦਾ ਹੈ — ਅਜਿਹੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਲਈ ਇਹ ਆਪਣੇ ਆਪ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ</string>
     <string name="magic">ਫਲੋਟਿੰਗ ਬਟਨ</string>
     <string name="magic_sub">ਦਿੱਖ, ਆਕਾਰ ਅਤੇ ਇਸ਼ਾਰੇ</string>
@@ -227,7 +226,6 @@
     <string name="title_videos">ਵੀਡੀਓ</string>
     <string name="chosen">ਚੁਣੇ: %1$d</string>
     <string name="select_all">ਸਭ ਚੁਣੋ</string>
-    <string name="delete_ask">ਚੁਣੀਆਂ ਫ਼ਾਈਲਾਂ (%1$d) ਮਿਟਾਉਣੀਆਂ ਹਨ? ਇਸ ਨੂੰ ਵਾਪਸ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ।</string>
     <string name="more">ਹੋਰ</string>
     <string name="info">ਵੇਰਵੇ</string>
     <string name="empty_videos_hint">ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਰਿਕਾਰਡ ਬਟਨ \'ਤੇ ਟੈਪ ਕਰੋ।</string>
@@ -273,12 +271,11 @@
     <string name="err_join">ਜੋੜਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ: %1$s</string>
     <string name="support">ਸਹਾਇਤਾ</string>
     <string name="app_title">Zenkai — ਸਕ੍ਰੀਨ ਰਿਕਾਰਡਰ</string>
-    <string name="version_n">ਵਰਜਨ %1$s</string>
     <string name="share_app">ਇਹ ਐਪ ਸਾਂਝੀ ਕਰੋ</string>
     <string name="err_share_app">ਫ਼ਾਈਲ ਤਿਆਰ ਨਹੀਂ ਹੋ ਸਕੀ</string>
     <string name="privacy">ਗੋਪਨੀਯਤਾ</string>
     <string name="privacy_sub">ਮੁਫ਼ਤ, ਕੋਈ ਵਿਗਿਆਪਨ, ਐਨਾਲਿਟਿਕਸ ਜਾਂ ਬੈਕਗ੍ਰਾਊਂਡ ਨੈੱਟਵਰਕ ਨਹੀਂ</string>
-    <string name="privacy_text">Zenkai ਪੂਰੀ ਤਰ੍ਹਾਂ ਮੁਫ਼ਤ ਹੈ: ਕੋਈ ਵਿਗਿਆਪਨ, ਖਰੀਦਦਾਰੀ ਜਾਂ ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਨਹੀਂ। ਇਹ ਕੋਈ ਐਨਾਲਿਟਿਕਸ ਇਕੱਠਾ ਨਹੀਂ ਕਰਦਾ ਅਤੇ ਬੈਕਗ੍ਰਾਊਂਡ ਨੈੱਟਵਰਕ ਸੇਵਾਵਾਂ ਨਹੀਂ ਚਲਾਉਂਦਾ। ਇੰਟਰਨੈੱਟ ਸਿਰਫ਼ ਸਹਾਇਤਾ ਟੈਬ ਖੋਲ੍ਹਣ (ਕੈਸ਼ ਸਮੇਤ) ਜਾਂ GitHub Releases ਤੋਂ ਅੱਪਡੇਟ ਡਾਊਨਲੋਡ ਕਰਨ ਵੇਲੇ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।</string>
+    <string name="privacy_text">Zenkai ਪੂਰੀ ਤਰ੍ਹਾਂ ਮੁਫ਼ਤ ਹੈ: ਕੋਈ ਵਿਗਿਆਪਨ, ਖ਼ਰੀਦਦਾਰੀ ਜਾਂ ਗਾਹਕੀ ਨਹੀਂ। ਇਹ ਕੋਈ ਵਿਸ਼ਲੇਸ਼ਣ ਇਕੱਠਾ ਨਹੀਂ ਕਰਦਾ ਅਤੇ ਬੈਕਗ੍ਰਾਊਂਡ ਨੈੱਟਵਰਕ ਸੇਵਾਵਾਂ ਨਹੀਂ ਚਲਾਉਂਦਾ। ਇੰਟਰਨੈੱਟ ਸਿਰਫ਼ ਅਧਿਕਾਰਤ GitHub Releases \'ਤੇ ਨਵੇਂ ਸੰਸਕਰਣਾਂ ਦੀ ਜਾਂਚ ਕਰਨ ਅਤੇ «ਡਾਊਨਲੋਡ» ਦਬਾਉਣ \'ਤੇ ਤਸਦੀਕਸ਼ੁਦਾ ਅੱਪਡੇਟ ਡਾਊਨਲੋਡ ਕਰਨ ਲਈ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ। ਰਿਕਾਰਡਿੰਗਾਂ ਅਤੇ ਸਕ੍ਰੀਨਸ਼ਾਟ ਤੁਹਾਡੇ ਫ਼ੋਨ \'ਤੇ ਹੀ ਰਹਿੰਦੇ ਹਨ। ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਅਤੇ ਕੈਮਰਾ ਸਿਰਫ਼ ਰਿਕਾਰਡਿੰਗ ਦੌਰਾਨ ਚੱਲਦੇ ਹਨ ਜਦੋਂ ਤੁਸੀਂ ਉਹਨਾਂ ਨੂੰ ਚਾਲੂ ਕਰਦੇ ਹੋ, ਅਤੇ ਸੂਚਨਾ ਹਮੇਸ਼ਾ ਦਿਖਾਈ ਦਿੰਦੀ ਹੈ।</string>
     <string name="no_errors">ਹੁਣ ਤੱਕ ਕੋਈ ਤਰੁੱਟੀ ਨਹੀਂ</string>
     <string name="reset_sub">ਰਿਕਾਰਡਿੰਗਾਂ ਸੁਰੱਖਿਅਤ ਰਹਿਣਗੀਆਂ</string>
     <string name="fps_screen">%1$d FPS — ਸਕ੍ਰੀਨ ਵੱਧ ਤੋਂ ਵੱਧ %2$d Hz ਦਿਖਾਉਂਦੀ ਹੈ, ਇਸ ਤੋਂ ਵੱਧ ਨਵੇਂ ਫ਼੍ਰੇਮ ਨਹੀਂ ਹੋਣਗੇ</string>
@@ -403,11 +400,13 @@
     <string name="xiaomi_go">ਰਿਕਾਰਡ ਕਰੋ</string>
     <string name="theme_t">ਥੀਮ</string>
     <string name="icon_adaptive">ਅਨੁਕੂਲ (Adaptive)</string>
+    <string name="icon_gold">ਗੋਲਡ</string>
+    <string name="core_apply_icon">ਗੋਲਡ ਆਈਕਨ ਲਾਗੂ ਕਰੋ</string>
+    <string name="core_icon_active">ਗੋਲਡ ਆਈਕਨ ਸਰਗਰਮ</string>
     <string name="icon_adaptive_hint">ਅਨੁਕੂਲ ਆਈਕਨ ਵਾਲਪੇਪਰ ਅਤੇ ਥੀਮ ਦੇ ਰੰਗ ਲੈਂਦਾ ਹੈ (Android 12 ਅਤੇ ਨਵੇਂ); ਪੁਰਾਣੇ ਫ਼ੋਨਾਂ \'ਤੇ ਇਹ ਗੂੜ੍ਹਾ ਲਾਲ ਰਹਿੰਦਾ ਹੈ</string>
     <string name="saving_pct">ਆਮ MP4 ਬਣਾਇਆ ਜਾ ਰਿਹਾ ਹੈ — %1$d%%</string>
     <string name="fps_top">%1$d FPS — ਫ਼ੋਨ ਦਾ ਅਧਿਕਤਮ</string>
     <string name="fps_up_header">ਇਸ ਫ਼ੋਨ ਦੀ ਸਮਰੱਥਾ ਤੋਂ ਵੱਧ</string>
-    <string name="br_up_header">ਐਨਕੋਡਰ ਦੀ ਹੱਦ (%1$s Mbit/s) ਤੋਂ ਵੱਧ: ਫ਼ੋਨ ਇਸ ਨੂੰ ਨਹੀਂ ਲਵੇਗਾ</string>
     <string name="codec_av1">AV1 — ਹੋਰ ਵੀ ਛੋਟਾ, ਘੱਟ ਐਪਾਂ ਵਿੱਚ ਚੱਲਦਾ ਹੈ</string>
     <string name="codec_av1_no">AV1</string>
     <string name="codec_no_header">ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਹਾਰਡਵੇਅਰ ਐਨਕੋਡਰ ਨਹੀਂ</string>
@@ -422,10 +421,6 @@
     <string name="i_even_no">ਰੇਟ ਬਦਲਦਾ ਹੈ</string>
     <string name="i_even_off">%1$s · 10%% ਤੋਂ ਵੱਧ ਫ਼ਰਕ: %2$s%%</string>
     <string name="i_part_read">ਸ਼ੁਰੂਆਤ ਪੜ੍ਹੀ ਗਈ, %1$s</string>
-    <string name="i_lengths">ਟਰੈਕਾਂ ਦੀ ਲੰਬਾਈ</string>
-    <string name="i_len_video">ਵੀਡੀਓ %1$s ਸ.</string>
-    <string name="i_len_audio">ਆਵਾਜ਼ %1$s ਸ., ਫ਼ਰਕ %2$s ms</string>
-    <string name="i_len_audio_n">ਆਵਾਜ਼ %1$d: %2$s ਸ., ਫ਼ਰਕ %3$s ms</string>
     <string name="rp_copy">ਰਿਪੋਰਟ ਕਾਪੀ ਕਰੋ</string>
     <string name="rp_copied">ਰਿਪੋਰਟ ਕਾਪੀ ਹੋ ਗਈ</string>
     <string name="rp_settings">ਰਿਕਾਰਡਿੰਗ ਸੈਟਿੰਗਾਂ</string>
@@ -467,7 +462,6 @@
     <string name="frozen_stop">ਰੋਕੋ ਅਤੇ ਸੰਭਾਲੋ</string>
     <string name="stopped_lock">ਸਕ੍ਰੀਨ ਲਾਕ ਹੋਣ \'ਤੇ ਸਿਸਟਮ ਨੇ ਰਿਕਾਰਡਿੰਗ ਰੋਕ ਦਿੱਤੀ</string>
     <string name="stopped_system">Android ਨੇ ਰਿਕਾਰਡਿੰਗ ਰੋਕ ਦਿੱਤੀ: ਸਟੇਟਸ ਬਾਰ ਵਿੱਚ ਇਸ ਦਾ ਬਟਨ, ਕੋਈ ਹੋਰ ਕੈਪਚਰ ਐਪ, ਜਾਂ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਸੁਰੱਖਿਆ</string>
-    <string name="fps_repeats">ਦੁਹਰਾਅ %1$d%%</string>
     <string name="ev_heat_up">ਫ਼ੋਨ ਠੰਢਾ ਹੋ ਗਿਆ: ਬਿਟਰੇਟ %1$s Mbit/s ਤੱਕ ਵਧਾਇਆ ਗਿਆ</string>
     <string name="ev_rung">ਸ਼ੁਰੂਆਤੀ ਪੱਧਰ %1$s: %2$s</string>
     <string name="ev_refused">ਸ਼ੁਰੂ ਨਹੀਂ ਹੋਇਆ: %1$s, %2$s (%3$s)</string>
@@ -555,7 +549,6 @@
     <string name="phone_got">ਪ੍ਰਤੀ ਸਕਿੰਟ %1$d ਫ਼੍ਰੇਮ ਤੱਕ ਐਨਕੋਡ ਕਰਦਾ ਹੈ</string>
     <string name="phone_no">ਸ਼ੁਰੂ ਨਹੀਂ ਹੋਇਆ</string>
     <string name="phone_none">ਜਾਂਚ ਨਹੀਂ ਹੋਈ</string>
-    <string name="phone_screen">ਸਕ੍ਰੀਨ: %1$d Hz — ਇਸ ਤੋਂ ਵੱਧ ਨਵੇਂ ਫ਼੍ਰੇਮ ਨਹੀਂ ਹੁੰਦੇ</string>
     <string name="rd_exit">ਆਖ਼ਰੀ ਵਾਰ ਕਿਵੇਂ ਬੰਦ ਹੋਇਆ</string>
     <string name="rd_file">ਗੈਲਰੀ ਵਿੱਚ ਫ਼ਾਈਲ ਲਿਖਣਾ</string>
     <string name="rd_file_no">ਅਸਫਲ</string>
@@ -651,8 +644,6 @@
     <string name="mark">ਨਿਸ਼ਾਨ</string>
     <string name="mark_done">%1$s \'ਤੇ ਨਿਸ਼ਾਨ ਲੱਗਾ</string>
     <string name="marks_n">ਨਿਸ਼ਾਨ: %1$d</string>
-    <string name="marks_title">ਨਿਸ਼ਾਨ</string>
-    <string name="mark_clip">ਨਿਸ਼ਾਨ ਦੇ ਆਲੇ-ਦੁਆਲੇ ਕਲਿੱਪ</string>
     <string name="tiles_add">ਤੇਜ਼ ਸੈਟਿੰਗ ਟਾਈਲਾਂ</string>
     <string name="tiles_add_sub">ਤੇਜ਼ ਸੈਟਿੰਗਾਂ ਵਿੱਚ «ਸਕ੍ਰੀਨ ਰਿਕਾਰਡਿੰਗ» ਅਤੇ «ਸਕ੍ਰੀਨਸ਼ਾਟ» ਜੋੜੋ</string>
     <string name="tiles_manual">ਤੇਜ਼ ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ, ਪੈਨਸਿਲ \'ਤੇ ਟੈਪ ਕਰੋ ਅਤੇ Zenkai ਟਾਈਲਾਂ ਨੂੰ ਅੰਦਰ ਖਿੱਚੋ</string>
@@ -718,7 +709,6 @@
     <string name="redo">ਮੁੜ ਕਰੋ</string>
     <string name="gif_saved">GIF ਸਕ੍ਰੀਨਸ਼ਾਟ ਫ਼ੋਲਡਰ ਵਿੱਚ ਸੰਭਾਲਿਆ ਗਿਆ</string>
     <string name="err_gif">GIF ਨਹੀਂ ਬਣ ਸਕਿਆ: %1$s</string>
-    <string name="gif_hint">GIF — 15 ਸਕਿੰਟਾਂ ਤੱਕ ਦੇ ਹਿੱਸੇ ਤੋਂ, ਪ੍ਰਤੀ ਸਕਿੰਟ 10 ਫ਼੍ਰੇਮ, ਬਿਨਾਂ ਵਾਟਰਮਾਰਕ</string>
     <string name="h2_mic_device">ਤੁਹਾਡੇ ਚੁਣੇ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਤੋਂ ਰਿਕਾਰਡ ਕਰਦਾ ਹੈ; ਜੇ ਇਹ ਹਟਾ ਦਿੱਤਾ ਜਾਵੇ, ਤਾਂ ਫ਼ੋਨ ਹੋਰ ਚੁਣ ਲੈਂਦਾ ਹੈ</string>
     <string name="screen_off">ਜਦੋਂ ਸਕ੍ਰੀਨ ਬੰਦ ਹੋਵੇ</string>
     <string name="dark_go">ਰਿਕਾਰਡਿੰਗ ਜਾਰੀ ਰੱਖੋ</string>
@@ -738,13 +728,8 @@
     <string name="c_start">ਰਿਕਾਰਡਿੰਗ ਤੋਂ ਪਹਿਲਾਂ</string>
     <string name="s_back">ਬੈਕਗ੍ਰਾਊਂਡ ਵਿੱਚ ਕੰਮ</string>
     <string name="m_live">ਰਿਕਾਰਡਿੰਗ ਦੌਰਾਨ</string>
-    <string name="grab_frame">ਫ਼੍ਰੇਮ</string>
     <string name="grab_saved">ਫ਼੍ਰੇਮ ਸਕ੍ਰੀਨਸ਼ਾਟ ਫ਼ੋਲਡਰ ਵਿੱਚ ਸੰਭਾਲਿਆ ਗਿਆ</string>
     <string name="err_grab">ਫ਼੍ਰੇਮ ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ: %1$s</string>
-    <string name="extract_audio">ਆਡੀਓ</string>
-    <string name="audio_saved">ਆਡੀਓ Music/Zenkai ਵਿੱਚ ਸੰਭਾਲਿਆ ਗਿਆ</string>
-    <string name="audio_none_in_video">ਇਸ ਰਿਕਾਰਡਿੰਗ ਵਿੱਚ ਕੋਈ ਆਡੀਓ ਟਰੈਕ ਨਹੀਂ ਹੈ</string>
-    <string name="err_audio_extract">ਆਡੀਓ ਕੱਢਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ: %1$s</string>
     <string name="mic_test">ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਜਾਂਚ</string>
     <string name="mic_test_sub">ਰਿਕਾਰਡਿੰਗ ਤੋਂ ਪਹਿਲਾਂ ਸਿਗਨਲ ਪੱਧਰ ਅਤੇ ਖ਼ਾਮੋਸ਼ੀ ਦੀ ਜਾਂਚ ਕਰੋ</string>
     <string name="mic_test_start">ਜਾਂਚ</string>
@@ -756,11 +741,9 @@
     <string name="open_with">ਕਿਸੇ ਹੋਰ ਐਪ ਵਿੱਚ ਖੋਲ੍ਹੋ</string>
     <string name="updates_title">ਅੱਪਡੇਟ</string>
     <string name="updates_sub">ਅਧਿਕਾਰਤ GitHub ਤੋਂ ਪ੍ਰਮਾਣਿਤ ਰੀਲੀਜ਼</string>
-    <string name="upd_installed">ਇੰਸਟਾਲ: %1$s (ਬਿਲਡ %2$d)</string>
     <string name="upd_idle_hint">ਨੈੱਟਵਰਕ ਸਿਰਫ਼ ਸਹਾਇਤਾ ਵਿੱਚ ਅੱਪਡੇਟ ਖੋਲ੍ਹਣ ਜਾਂ GitHub ਤੋਂ ਡਾਊਨਲੋਡ ਕਰਨ ਵੇਲੇ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ। ਕੋਈ ਬੈਕਗ੍ਰਾਊਂਡ ਪੋਲਿੰਗ ਨਹੀਂ।</string>
     <string name="upd_checking">GitHub Releases ਦੀ ਜਾਂਚ ਹੋ ਰਹੀ ਹੈ…</string>
     <string name="upd_up_to_date">ਤੁਹਾਡੇ ਕੋਲ ਸਭ ਤੋਂ ਨਵਾਂ ਵਰਜਨ ਹੈ</string>
-    <string name="upd_latest_info">ਨਵੀਨਤਮ ਸਥਿਰ: %1$s (%2$s)</string>
     <string name="upd_available">ਅੱਪਡੇਟ ਉਪਲਬਧ: %1$s</string>
     <string name="upd_unconfirmed_code">ਅਨੁਕੂਲਤਾ ਅਤੇ ਬਿਲਡ ਨੰਬਰ ਡਾਊਨਲੋਡ ਤੋਂ ਬਾਅਦ ਪ੍ਰਮਾਣਿਤ ਕੀਤੇ ਜਾਣਗੇ।</string>
     <string name="upd_downloading">%1$s ਡਾਊਨਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…</string>
@@ -774,7 +757,6 @@
     <string name="upd_check_btn">ਅੱਪਡੇਟ ਜਾਂਚੋ</string>
     <string name="upd_download_btn">ਅੱਪਡੇਟ ਡਾਊਨਲੋਡ ਕਰੋ</string>
     <string name="upd_install_btn">ਇੰਸਟਾਲ ਕਰੋ</string>
-    <string name="upd_open_github">GitHub Releases ਖੋਲ੍ਹੋ</string>
     <string name="upd_err_network">GitHub ਤੱਕ ਪਹੁੰਚ ਨਹੀਂ ਹੋ ਸਕੀ। ਆਪਣਾ ਇੰਟਰਨੈੱਟ ਕਨੈਕਸ਼ਨ ਜਾਂਚੋ।</string>
     <string name="upd_err_rate_limit">GitHub ਰੇਟ ਸੀਮਾ ਪੂਰੀ ਹੋ ਗਈ। ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="upd_err_not_found">ਅਧਿਕਾਰਤ ਰਿਲੀਜ਼ ਰਿਪੋਜ਼ਟਰੀ ਨਹੀਂ ਮਿਲੀ।</string>
@@ -798,7 +780,6 @@
     <string name="perms_summary">%2$d ਵਿੱਚੋਂ %1$d ਦਿੱਤੀਆਂ ਗਈਆਂ</string>
     <string name="hub_bg_sub">ਬੈਟਰੀ ਅਨੁਕੂਲਤਾ, ਪਾਵਰ ਸੇਵਰ, OEM ਆਟੋਸਟਾਰਟ</string>
     <string name="bg_summary_warn">ਧਿਆਨ ਲੋੜੀਂਦਾ ਹੈ</string>
-    <string name="bg_summary_check">ਹੱਥੀਂ ਜਾਂਚੋ</string>
     <string name="hub_about">Zenkai ਬਾਰੇ</string>
     <string name="upd_hub_value">v%1$s · ਜਾਂਚੋ</string>
     <string name="upd_retry_btn">ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ</string>

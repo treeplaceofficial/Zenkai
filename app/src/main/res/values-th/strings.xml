@@ -161,7 +161,6 @@
     <string name="h_shots">ภาพหน้าจอ</string>
     <string name="h_between">ระหว่างการบันทึก</string>
     <string name="h_help">ช่วยเหลือ</string>
-    <string name="current">ปัจจุบัน: %1$s</string>
     <string name="engine_inner">เฉพาะวิธีเต็มรูปแบบเท่านั้นที่บันทึกเสียงแอปได้ — ระบบจะใช้วิธีนี้โดยอัตโนมัติ</string>
     <string name="magic">ปุ่มลอย</string>
     <string name="magic_sub">รูปลักษณ์ ขนาด และท่าทาง</string>
@@ -227,7 +226,6 @@
     <string name="title_videos">วิดีโอ</string>
     <string name="chosen">เลือกแล้ว: %1$d</string>
     <string name="select_all">เลือกทั้งหมด</string>
-    <string name="delete_ask">ลบไฟล์ที่เลือก (%1$d) หรือไม่? การกระทำนี้ไม่สามารถย้อนกลับได้</string>
     <string name="more">เพิ่มเติม</string>
     <string name="info">รายละเอียด</string>
     <string name="empty_videos_hint">แตะปุ่มบันทึกเพื่อเริ่มต้น</string>
@@ -273,12 +271,11 @@
     <string name="err_join">ไม่สามารถรวมได้: %1$s</string>
     <string name="support">ช่วยเหลือ</string>
     <string name="app_title">Zenkai — แอปบันทึกหน้าจอ</string>
-    <string name="version_n">เวอร์ชัน %1$s</string>
     <string name="share_app">แชร์แอปนี้</string>
     <string name="err_share_app">ไม่สามารถเตรียมไฟล์ได้</string>
     <string name="privacy">ความเป็นส่วนตัว</string>
     <string name="privacy_sub">ฟรี ไม่มีโฆษณา ไม่เก็บสถิติ และไม่ใช้เครือข่ายเบื้องหลัง</string>
-    <string name="privacy_text">Zenkai ใช้งานฟรีทั้งหมด ไม่มีโฆษณา การซื้อ หรือการสมัครสมาชิก ไม่เก็บข้อมูลวิเคราะห์และไม่รันบริการเครือข่ายเบื้องหลัง อินเทอร์เน็ตใช้เฉพาะเมื่อเปิดแท็บการสนับสนุน (มีแคช) หรือดาวน์โหลดอัปเดตจาก GitHub Releases อย่างเป็นทางการเท่านั้น วิดีโอและภาพหน้าจอจะอยู่บนเครื่องของคุณเท่านั้น</string>
+    <string name="privacy_text">Zenkai ใช้งานได้ฟรีทั้งหมด ไม่มีโฆษณา การซื้อ หรือการสมัครสมาชิก ไม่เก็บข้อมูลวิเคราะห์และไม่รันบริการเครือข่ายเบื้องหลัง อินเทอร์เน็ตใช้เพื่อตรวจสอบเวอร์ชันใหม่บน GitHub Releases อย่างเป็นทางการและดาวน์โหลดอัปเดตที่ตรวจสอบแล้วเมื่อคุณแตะ «ดาวน์โหลด» เท่านั้น วิดีโอและภาพหน้าจอจะอยู่ในเครื่องของคุณเสมอ ไมโครโฟนและกล้องจะทำงานเฉพาะขณะบันทึกเมื่อคุณเปิดใช้งาน และแสดงการแจ้งเตือนตลอดเวลา</string>
     <string name="no_errors">ยังไม่มีข้อผิดพลาด</string>
     <string name="reset_sub">วิดีโอที่บันทึกไว้จะยังคงอยู่</string>
     <string name="fps_screen">%1$d FPS — หน้าจอแสดงผลสูงสุด %2$d Hz จึงไม่มีเฟรมใหม่มากกว่านั้น</string>
@@ -403,11 +400,13 @@
     <string name="xiaomi_go">บันทึก</string>
     <string name="theme_t">ธีม</string>
     <string name="icon_adaptive">ปรับตามระบบ</string>
+    <string name="icon_gold">ทอง</string>
+    <string name="core_apply_icon">ใช้ไอคอนสีทอง</string>
+    <string name="core_icon_active">ใช้งานไอคอนสีทองอยู่</string>
     <string name="icon_adaptive_hint">แบบปรับตามระบบจะใช้สีจากวอลเปเปอร์และธีม (Android 12 ขึ้นไป) ส่วนเครื่องรุ่นเก่าจะเป็นสีแดงเข้ม</string>
     <string name="saving_pct">กำลังสร้างไฟล์ MP4 ปกติ — %1$d%%</string>
     <string name="fps_top">%1$d FPS — สูงสุดของเครื่อง</string>
     <string name="fps_up_header">เกินขีดจำกัดของเครื่องนี้</string>
-    <string name="br_up_header">เกินขีดจำกัดตัวเข้ารหัส (%1$s Mbit/s): เครื่องจะไม่รองรับ</string>
     <string name="codec_av1">AV1 — เล็กลงอีก แต่แอปที่เล่นได้มีน้อยกว่า</string>
     <string name="codec_av1_no">AV1</string>
     <string name="codec_no_header">ไม่มีตัวเข้ารหัสฮาร์ดแวร์ในเครื่องนี้</string>
@@ -422,10 +421,6 @@
     <string name="i_even_no">อัตราแปรผัน</string>
     <string name="i_even_off">%1$s · คลาดเคลื่อนเกิน 10%%: %2$s%%</string>
     <string name="i_part_read">อ่านเฉพาะช่วงต้น, %1$s</string>
-    <string name="i_lengths">ความยาวแทร็ก</string>
-    <string name="i_len_video">วิดีโอ %1$s วิ.</string>
-    <string name="i_len_audio">เสียง %1$s วิ., ต่างกัน %2$s ms</string>
-    <string name="i_len_audio_n">เสียง %1$d: %2$s วิ., ต่างกัน %3$s ms</string>
     <string name="rp_copy">คัดลอกรายงาน</string>
     <string name="rp_copied">คัดลอกรายงานแล้ว</string>
     <string name="rp_settings">การตั้งค่าการบันทึก</string>
@@ -467,7 +462,6 @@
     <string name="frozen_stop">หยุดและบันทึก</string>
     <string name="stopped_lock">ระบบหยุดการบันทึกเมื่อหน้าจอล็อก</string>
     <string name="stopped_system">Android หยุดการบันทึก: จากปุ่มบนแถบสถานะ แอปจับภาพอื่น หรือระบบป้องกันของเครื่อง</string>
-    <string name="fps_repeats">ซ้ำ %1$d%%</string>
     <string name="ev_heat_up">เครื่องเย็นลงแล้ว: เพิ่มบิตเรตเป็น %1$s Mbit/s</string>
     <string name="ev_rung">ระดับเริ่มต้น %1$s: %2$s</string>
     <string name="ev_refused">ไม่เริ่มทำงาน: %1$s, %2$s (%3$s)</string>
@@ -555,7 +549,6 @@
     <string name="phone_got">เข้ารหัสได้สูงสุด %1$d เฟรมต่อวินาที</string>
     <string name="phone_no">ไม่เริ่มทำงาน</string>
     <string name="phone_none">ยังไม่ได้ตรวจสอบ</string>
-    <string name="phone_screen">หน้าจอ: %1$d Hz — ไม่มีเฟรมใหม่มากไปกว่านี้</string>
     <string name="rd_exit">ลักษณะการสิ้นสุดของครั้งล่าสุด</string>
     <string name="rd_file">การเขียนไฟล์ลงแกลเลอรี</string>
     <string name="rd_file_no">ล้มเหลว</string>
@@ -651,8 +644,6 @@
     <string name="mark">ปักหมุด</string>
     <string name="mark_done">ปักหมุดที่ %1$s</string>
     <string name="marks_n">หมุด: %1$d</string>
-    <string name="marks_title">หมุด</string>
-    <string name="mark_clip">ตัดคลิปรอบหมุด</string>
     <string name="tiles_add">ไทล์การตั้งค่าด่วน</string>
     <string name="tiles_add_sub">เพิ่ม «บันทึกหน้าจอ» และ «ภาพหน้าจอ» ไปยังการตั้งค่าด่วน</string>
     <string name="tiles_manual">เปิดการตั้งค่าด่วน แตะรูปดินสอ แล้วลากไทล์ของ Zenkai เข้ามา</string>
@@ -718,7 +709,6 @@
     <string name="redo">ทำซ้ำ</string>
     <string name="gif_saved">บันทึก GIF ลงในภาพหน้าจอแล้ว</string>
     <string name="err_gif">ไม่สามารถสร้าง GIF ได้: %1$s</string>
-    <string name="gif_hint">GIF — จากช่วงไม่เกิน 15 วินาที, 10 เฟรมต่อวินาที, ไม่มีลายน้ำ</string>
     <string name="h2_mic_device">บันทึกจากไมโครโฟนที่คุณเลือก หากถอดออก โทรศัพท์จะเลือกตัวอื่นให้เอง</string>
     <string name="screen_off">เมื่อหน้าจอดับ</string>
     <string name="dark_go">บันทึกต่อไป</string>
@@ -738,13 +728,8 @@
     <string name="c_start">ก่อนบันทึก</string>
     <string name="s_back">ทำงานในพื้นหลัง</string>
     <string name="m_live">ขณะบันทึก</string>
-    <string name="grab_frame">เฟรม</string>
     <string name="grab_saved">บันทึกเฟรมลงในภาพหน้าจอแล้ว</string>
     <string name="err_grab">ไม่สามารถบันทึกเฟรมได้: %1$s</string>
-    <string name="extract_audio">เสียง</string>
-    <string name="audio_saved">บันทึกเสียงลงใน Music/Zenkai แล้ว</string>
-    <string name="audio_none_in_video">การบันทึกนี้ไม่มีแทร็กเสียง</string>
-    <string name="err_audio_extract">ไม่สามารถแยกเสียงได้: %1$s</string>
     <string name="mic_test">ทดสอบไมโครโฟน</string>
     <string name="mic_test_sub">ตรวจสอบระดับสัญญาณและการตรวจจับความเงียบก่อนบันทึก</string>
     <string name="mic_test_start">ทดสอบ</string>
@@ -756,11 +741,9 @@
     <string name="open_with">เปิดด้วยแอปอื่น</string>
     <string name="updates_title">การอัปเดต</string>
     <string name="updates_sub">รีลีสที่ยืนยันแล้วจาก GitHub อย่างเป็นทางการ</string>
-    <string name="upd_installed">ติดตั้งแล้ว: %1$s (บิลด์ %2$d)</string>
     <string name="upd_idle_hint">ใช้เครือข่ายเฉพาะเมื่อเปิดส่วนอัปเดตในแท็บการสนับสนุนหรือดาวน์โหลดจาก GitHub ไม่มีคำขอเบื้องหลัง</string>
     <string name="upd_checking">กำลังตรวจสอบ GitHub Releases…</string>
     <string name="upd_up_to_date">คุณใช้เวอร์ชันล่าสุดแล้ว</string>
-    <string name="upd_latest_info">รุ่นเสถียรล่าสุด: %1$s (%2$s)</string>
     <string name="upd_available">มีการอัปเดตใหม่: %1$s</string>
     <string name="upd_unconfirmed_code">ระบบจะตรวจสอบความเข้ากันได้และหมายเลขบิลด์หลังดาวน์โหลด</string>
     <string name="upd_downloading">กำลังดาวน์โหลด %1$s…</string>
@@ -774,7 +757,6 @@
     <string name="upd_check_btn">ตรวจสอบการอัปเดต</string>
     <string name="upd_download_btn">ดาวน์โหลดอัปเดต</string>
     <string name="upd_install_btn">ติดตั้ง</string>
-    <string name="upd_open_github">เปิด GitHub Releases</string>
     <string name="upd_err_network">ไม่สามารถเชื่อมต่อ GitHub ได้ โปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ต</string>
     <string name="upd_err_rate_limit">เกินขีดจำกัดคำขอของ GitHub โปรดลองอีกครั้งในภายหลัง</string>
     <string name="upd_err_not_found">ไม่พบที่เก็บไฟล์เผยแพร่อย่างเป็นทางการ</string>
@@ -798,7 +780,6 @@
     <string name="perms_summary">อนุญาตแล้ว %1$d จาก %2$d</string>
     <string name="hub_bg_sub">การปรับแต่งแบตเตอรี่, ประหยัดพลังงาน, เริ่มอัตโนมัติ OEM</string>
     <string name="bg_summary_warn">ต้องตรวจสอบ</string>
-    <string name="bg_summary_check">ตรวจสอบด้วยตนเอง</string>
     <string name="hub_about">เกี่ยวกับ Zenkai</string>
     <string name="upd_hub_value">v%1$s · ตรวจสอบ</string>
     <string name="upd_retry_btn">ลองใหม่</string>

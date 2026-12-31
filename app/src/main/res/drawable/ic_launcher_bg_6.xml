@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Full-bleed obsidian-gold base -->
+    <path android:fillColor="#FF070605" android:pathData="M0,0h108v108h-108z"/>
+    <!-- Diagonal dark bronze metallic glass facets -->
+    <path android:fillColor="#E61D170E" android:pathData="M0,48 L52,0 L78,0 L0,72 Z"/>
+    <path android:fillColor="#CC261E11" android:pathData="M24,108 L108,28 L108,54 L50,108 Z"/>
+    <!-- Top-left warm champagne-gold ambient glow -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="22" android:centerY="22" android:gradientRadius="44">
+                <item android:offset="0" android:color="#D9FFB830"/>
+                <item android:offset="0.52" android:color="#3BFFB830"/>
+                <item android:offset="1" android:color="#00FFB830"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Bottom-right amber-gold ambient glow -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="86" android:centerY="86" android:gradientRadius="42">
+                <item android:offset="0" android:color="#CCFF9E1B"/>
+                <item android:offset="0.52" android:color="#33FF9E1B"/>
+                <item android:offset="1" android:color="#00FF9E1B"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

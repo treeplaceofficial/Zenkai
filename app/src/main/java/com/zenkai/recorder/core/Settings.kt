@@ -144,6 +144,8 @@ data class Prefs(
     val recovered: Set<String> = emptySet(), // recordings saved after a crash, by file name
     val tipApp: Boolean = false,      // the «one app keeps the panel out of the video» tip was shown
     val uiRotation: Int = UI_ROTATION_SYSTEM, // 0 free 360° (FULL_SENSOR), 1 system (FULL_USER), 2 portrait only
+    val ownProfile: String = "",      // saved custom video quality snapshot restored when picking profile 0 ("Own")
+    val coreUnlocked: Boolean = false,
 ) {
     val hasAudio get() = audio != AUDIO_NONE
     val needsMic get() = audio == AUDIO_MIC || audio == AUDIO_BOTH
@@ -274,6 +276,8 @@ class Settings(private val context: Context, scope: CoroutineScope) {
         val recovered = stringSetPreferencesKey("recovered")
         val tipApp = booleanPreferencesKey("tip_app")
         val uiRotation = intPreferencesKey("ui_rotation")
+        val ownProfile = stringPreferencesKey("own_profile")
+        val coreUnlocked = booleanPreferencesKey("core_unlocked")
 
         /** Keys of settings that no longer exist: never read, wiped on every write so nothing stale stays on disk. */
         val retired = listOf(booleanPreferencesKey("hdr"))
@@ -372,6 +376,8 @@ class Settings(private val context: Context, scope: CoroutineScope) {
             uiRotation = p[K.uiRotation] ?: d.uiRotation,
             micGate = p[K.micGate] ?: d.micGate,
             audioDucking = p[K.audioDucking] ?: d.audioDucking,
+            ownProfile = p[K.ownProfile] ?: d.ownProfile,
+            coreUnlocked = p[K.coreUnlocked] ?: d.coreUnlocked,
         )
     }
 
@@ -426,6 +432,8 @@ class Settings(private val context: Context, scope: CoroutineScope) {
             p[K.uiRotation] = n.uiRotation
             p[K.micGate] = n.micGate
             p[K.audioDucking] = n.audioDucking
+            p[K.ownProfile] = n.ownProfile
+            p[K.coreUnlocked] = n.coreUnlocked
             K.retired.forEach { p.remove(it) }
         }
     }
@@ -437,6 +445,49 @@ class Settings(private val context: Context, scope: CoroutineScope) {
     }
 
     companion object {
+        /** Serializes the 8 manual video-quality fields into a compact persistent custom-profile slot. */
+        internal fun encodeOwnProfile(p: Prefs): String = listOf(
+            p.resolution,
+            p.fps,
+            p.bitrate,
+            if (p.codecAuto) 1 else 0,
+            if (p.hevc) 1 else 0,
+            if (p.av1) 1 else 0,
+            p.engine,
+            p.bitrateMode,
+        ).joinToString(",")
+
+        /** Restores previously saved manual video-quality values when switching back to profile 0 ("Own"). */
+        internal fun restoreOwnProfile(p: Prefs): Prefs {
+            val parts = p.ownProfile.split(",")
+            if (parts.size != 8) return p.copy(profile = 0, ownProfile = encodeOwnProfile(p))
+            val res = parts[0].toIntOrNull() ?: return p.copy(profile = 0)
+            val fps = parts[1].toIntOrNull() ?: return p.copy(profile = 0)
+            val br = parts[2].toIntOrNull() ?: return p.copy(profile = 0)
+            val auto = parts[3] == "1"
+            val hevc = parts[4] == "1"
+            val av1 = parts[5] == "1"
+            val eng = parts[6].toIntOrNull() ?: return p.copy(profile = 0)
+            val mode = parts[7].toIntOrNull() ?: return p.copy(profile = 0)
+            return p.copy(
+                profile = 0,
+                resolution = res,
+                fps = fps,
+                bitrate = br,
+                codecAuto = auto,
+                hevc = hevc,
+                av1 = av1,
+                engine = eng,
+                bitrateMode = mode,
+            )
+        }
+
+        /** Applies a manual video edit, marks profile as "Own" (0), and saves the snapshot so presets never erase it. */
+        fun own(p: Prefs, change: (Prefs) -> Prefs): Prefs {
+            val next = change(p).copy(profile = 0)
+            return next.copy(ownProfile = encodeOwnProfile(next))
+        }
+
         /** The settings of an older version as this one takes them. */
         fun migrated(p: Prefs, light: Boolean): Prefs = when {
             p.version >= 6 -> p
@@ -446,15 +497,21 @@ class Settings(private val context: Context, scope: CoroutineScope) {
             else -> p.copy(version = 6, heatSave = true, bubbleShow = if (p.bubbleShow == 1) 2 else p.bubbleShow)
         }
 
-        /** Quality profiles: what each one sets. Max fps is cut to what the encoder holds when recording starts. */
-        /** "Stability" is the surest step the phone check found ([steady]); before the check, 1080p at 60 in H.264. */
-        fun profile(p: Prefs, which: Int, steady: com.zenkai.recorder.rec.engine.Verified.Step? = null): Prefs = when (which) {
-            1 -> p.copy(profile = 1, resolution = steady?.short ?: 1080, fps = steady?.fps ?: 60, bitrate = 0, codecAuto = false, hevc = steady?.mime == "video/hevc", av1 = false, engine = 0, bitrateMode = 0)
-            2 -> p.copy(profile = 2, resolution = 0, fps = 60, bitrate = 0, codecAuto = true, engine = 0, bitrateMode = 0)
-            3 -> p.copy(profile = 3, resolution = 0, fps = 0, bitrate = -1, codecAuto = true, engine = 0, bitrateMode = 0)
-            // Long recordings: a modest size and rate, the smaller codec, the file grows slowly.
-            4 -> p.copy(profile = 4, resolution = 720, fps = 30, bitrate = 0, codecAuto = true, engine = 0, bitrateMode = 0)
-            else -> p.copy(profile = 0)
+        /**
+         * Quality profiles: what each one sets. Max fps is cut to what the encoder holds when recording starts.
+         * "Stability" is the surest step the phone check found ([steady]); before the check, 1080p at 60 in H.264.
+         * Switching to "Own" (0) always restores the user's last manual video configuration regardless of intermediate presets.
+         */
+        fun profile(p: Prefs, which: Int, steady: com.zenkai.recorder.rec.engine.Verified.Step? = null): Prefs {
+            val base = if (p.profile == 0 && p.ownProfile.isEmpty()) p.copy(ownProfile = encodeOwnProfile(p)) else p
+            return when (which) {
+                1 -> base.copy(profile = 1, resolution = steady?.short ?: 1080, fps = steady?.fps ?: 60, bitrate = 0, codecAuto = false, hevc = steady?.mime == "video/hevc", av1 = false, engine = 0, bitrateMode = 0)
+                2 -> base.copy(profile = 2, resolution = 0, fps = 60, bitrate = 0, codecAuto = true, engine = 0, bitrateMode = 0)
+                3 -> base.copy(profile = 3, resolution = 0, fps = 0, bitrate = -1, codecAuto = true, engine = 0, bitrateMode = 0)
+                // Long recordings: a modest size and rate, the smaller codec, the file grows slowly.
+                4 -> base.copy(profile = 4, resolution = 720, fps = 30, bitrate = 0, codecAuto = true, engine = 0, bitrateMode = 0)
+                else -> restoreOwnProfile(base)
+            }
         }
     }
 }

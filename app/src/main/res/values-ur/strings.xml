@@ -161,7 +161,6 @@
     <string name="h_shots">اسکرین شاٹ</string>
     <string name="h_between">ریکارڈنگز کے درمیان</string>
     <string name="h_help">مدد</string>
-    <string name="current">موجودہ: %1$s</string>
     <string name="engine_inner">صرف مکمل طریقہ ایپ کی آواز ریکارڈ کرتا ہے — ایسی ریکارڈنگز کے لیے یہ خود بخود استعمال ہوتا ہے</string>
     <string name="magic">فلوٹنگ بٹن</string>
     <string name="magic_sub">انداز، سائز اور اشارے</string>
@@ -227,7 +226,6 @@
     <string name="title_videos">ویڈیوز</string>
     <string name="chosen">منتخب: %1$d</string>
     <string name="select_all">سب منتخب کریں</string>
-    <string name="delete_ask">منتخب فائلیں (%1$d) حذف کریں؟ اسے واپس نہیں کیا جا سکتا۔</string>
     <string name="more">مزید</string>
     <string name="info">تفصیلات</string>
     <string name="empty_videos_hint">شروع کرنے کے لیے ریکارڈ بٹن پر ٹیپ کریں۔</string>
@@ -273,12 +271,11 @@
     <string name="err_join">جوڑا نہیں جا سکا: %1$s</string>
     <string name="support">معاونت</string>
     <string name="app_title">Zenkai — اسکرین ریکارڈر</string>
-    <string name="version_n">ورژن %1$s</string>
     <string name="share_app">یہ ایپ شیئر کریں</string>
     <string name="err_share_app">فائل تیار نہیں کی جا سکی</string>
     <string name="privacy">رازداری</string>
     <string name="privacy_sub">مفت، بغیر اشتہارات، اینالیٹکس یا پس منظر کے نیٹ ورک کے</string>
-    <string name="privacy_text">Zenkai مکمل طور پر مفت ہے: کوئی اشتہارات، خریداری یا سبسکرپشن نہیں۔ یہ کوئی اینالیٹکس جمع نہیں کرتا اور پس منظر میں نیٹ ورک سروسز نہیں چلاتا۔ انٹرنیٹ صرف سپورٹ ٹیب کھولنے پر (کیش کے ساتھ) یا GitHub Releases سے اپڈیٹ چیک/ڈاؤن لوڈ کرنے کے لیے استعمال ہوتا ہے۔ ریکارڈنگز آپ کے فون پر ہی رہتی ہیں۔</string>
+    <string name="privacy_text">Zenkai مکمل طور پر مفت ہے: کوئی اشتہار، خریداری یا سبسکرپشن نہیں۔ یہ کوئی اینالیٹکس جمع نہیں کرتا اور پس منظر میں کوئی نیٹ ورک سروس نہیں چلاتا۔ انٹرنیٹ صرف آفیشل GitHub Releases پر نئے ورژن کی جانچ اور آپ کے «ڈاؤن لوڈ» دبانے پر تصدیق شدہ اپ ڈیٹس ڈاؤن لوڈ کرنے کے لیے استعمال ہوتا ہے۔ ریکارڈنگز اور اسکرین شاٹس صرف آپ کے فون پر رہتے ہیں۔ مائیکروفون اور کیمرا صرف ریکارڈنگ کے دوران آپ کے آن کرنے پر کام کرتے ہیں اور اطلاع ہمیشہ نظر آتی ہے۔</string>
     <string name="no_errors">اب تک کوئی خرابی نہیں</string>
     <string name="reset_sub">ریکارڈنگز محفوظ رہتی ہیں</string>
     <string name="fps_screen">%1$d FPS — اسکرین زیادہ سے زیادہ %2$d Hz دکھاتی ہے، اس سے زیادہ نئے فریمز نہیں ہوں گے</string>
@@ -403,11 +400,13 @@
     <string name="xiaomi_go">ریکارڈ</string>
     <string name="theme_t">تھیم</string>
     <string name="icon_adaptive">ایڈاپٹیو</string>
+    <string name="icon_gold">گولڈ</string>
+    <string name="core_apply_icon">گولڈ آئیکن لگائیں</string>
+    <string name="core_icon_active">گولڈ آئیکن فعال ہے</string>
     <string name="icon_adaptive_hint">ایڈاپٹیو وال پیپر اور تھیم کے رنگ لیتا ہے (Android 12 اور جدید)؛ پرانے فونز پر یہ قرمزی رہتا ہے</string>
     <string name="saving_pct">عام MP4 بنائی جا رہی ہے — %1$d%%</string>
     <string name="fps_top">%1$d FPS — فون کی زیادہ سے زیادہ حد</string>
     <string name="fps_up_header">اس فون کی حد سے باہر</string>
-    <string name="br_up_header">انکوڈر کی حد (%1$s میگابٹ/سیکنڈ) سے زیادہ: فون اسے قبول نہیں کرے گا</string>
     <string name="codec_av1">AV1 — اور بھی چھوٹا، کم ایپس میں چلتا ہے</string>
     <string name="codec_av1_no">AV1</string>
     <string name="codec_no_header">اس فون میں ہارڈویئر انکوڈر نہیں ہے</string>
@@ -422,10 +421,6 @@
     <string name="i_even_no">ریٹ بدلتا رہتا ہے</string>
     <string name="i_even_off">%1$s · 10%% سے زیادہ فرق: %2$s%%</string>
     <string name="i_part_read">ابتدائی حصہ پڑھا گیا، %1$s</string>
-    <string name="i_lengths">ٹریکس کی لمبائی</string>
-    <string name="i_len_video">ویڈیو %1$s سیکنڈ</string>
-    <string name="i_len_audio">آواز %1$s سیکنڈ، فرق %2$s ملی سیکنڈ</string>
-    <string name="i_len_audio_n">آواز %1$d: %2$s سیکنڈ، فرق %3$s ملی سیکنڈ</string>
     <string name="rp_copy">رپورٹ کاپی کریں</string>
     <string name="rp_copied">رپورٹ کاپی ہو گئی</string>
     <string name="rp_settings">ریکارڈنگ کی ترتیبات</string>
@@ -467,7 +462,6 @@
     <string name="frozen_stop">روکیں اور محفوظ کریں</string>
     <string name="stopped_lock">اسکرین لاک ہونے پر سسٹم نے ریکارڈنگ روک دی</string>
     <string name="stopped_system">Android نے ریکارڈنگ روک دی: اسٹیٹس بار کے بٹن، کسی اور کیپچر ایپ یا فون کے اپنے تحفظ کی وجہ سے</string>
-    <string name="fps_repeats">تکرار %1$d%%</string>
     <string name="ev_heat_up">فون ٹھنڈا ہو گیا: بٹ ریٹ %1$s میگابٹ/سیکنڈ تک بڑھا دیا گیا</string>
     <string name="ev_rung">ابتدائی سطح %1$s: %2$s</string>
     <string name="ev_refused">شروع نہیں ہوا: %1$s، %2$s (%3$s)</string>
@@ -555,7 +549,6 @@
     <string name="phone_got">فی سیکنڈ %1$d فریمز تک انکوڈ کرتا ہے</string>
     <string name="phone_no">شروع نہیں ہوا</string>
     <string name="phone_none">جانچ نہیں ہوئی</string>
-    <string name="phone_screen">اسکرین: %1$d Hz — اس سے زیادہ نئے فریمز نہیں ہوتے</string>
     <string name="rd_exit">آخری بار کیسے ختم ہوا</string>
     <string name="rd_file">گیلری میں فائل لکھنا</string>
     <string name="rd_file_no">ناکام</string>
@@ -651,8 +644,6 @@
     <string name="mark">نشان</string>
     <string name="mark_done">%1$s پر نشان لگایا گیا</string>
     <string name="marks_n">نشانات: %1$d</string>
-    <string name="marks_title">نشانات</string>
-    <string name="mark_clip">نشان کے گرد کلپ</string>
     <string name="tiles_add">فوری ترتیبات کی ٹائلز</string>
     <string name="tiles_add_sub">فوری ترتیبات میں «اسکرین ریکارڈنگ» اور «اسکرین شاٹ» شامل کریں</string>
     <string name="tiles_manual">فوری ترتیبات کھولیں، پنسل پر ٹیپ کریں اور Zenkai کی ٹائلز اندر گھسیٹیں</string>
@@ -718,7 +709,6 @@
     <string name="redo">دوبارہ کریں</string>
     <string name="gif_saved">GIF اسکرین شاٹس میں محفوظ ہو گیا</string>
     <string name="err_gif">GIF نہیں بن سکا: %1$s</string>
-    <string name="gif_hint">GIF — 15 سیکنڈ تک کے حصے سے، 10 فریم فی سیکنڈ، بغیر واٹر مارک</string>
     <string name="h2_mic_device">آپ کے منتخب مائیکروفون سے ریکارڈ کرتا ہے؛ اگر وہ نکل جائے تو فون دوسرا چن لیتا ہے</string>
     <string name="screen_off">جب اسکرین بند ہو جائے</string>
     <string name="dark_go">ریکارڈنگ جاری رکھیں</string>
@@ -738,13 +728,8 @@
     <string name="c_start">ریکارڈنگ سے پہلے</string>
     <string name="s_back">پس منظر میں کام</string>
     <string name="m_live">ریکارڈنگ کے دوران</string>
-    <string name="grab_frame">فریم</string>
     <string name="grab_saved">فریم اسکرین شاٹس میں محفوظ ہو گیا</string>
     <string name="err_grab">فریم محفوظ نہیں ہو سکا: %1$s</string>
-    <string name="extract_audio">آڈیو</string>
-    <string name="audio_saved">آڈیو Music/Zenkai میں محفوظ ہو گئی</string>
-    <string name="audio_none_in_video">اس ریکارڈنگ میں کوئی آڈیو ٹریک نہیں ہے</string>
-    <string name="err_audio_extract">آڈیو نکالی نہیں جا سکی: %1$s</string>
     <string name="mic_test">مائیکروفون کی جانچ</string>
     <string name="mic_test_sub">ریکارڈنگ سے پہلے سگنل لیول اور خاموشی کی تشخیص چیک کریں</string>
     <string name="mic_test_start">ٹیسٹ</string>
@@ -756,11 +741,9 @@
     <string name="open_with">دوسری ایپ میں کھولیں</string>
     <string name="updates_title">اپ ڈیٹس</string>
     <string name="updates_sub">آفیشل GitHub سے تصدیق شدہ ریلیزز</string>
-    <string name="upd_installed">انسٹال شدہ: %1$s (بلڈ %2$d)</string>
     <string name="upd_idle_hint">نیٹ ورک صرف سپورٹ میں اپڈیٹس کھولنے یا GitHub سے ڈاؤن لوڈ کرنے پر استعمال ہوتا ہے۔ پس منظر میں کوئی درخواست نہیں۔</string>
     <string name="upd_checking">GitHub Releases چیک ہو رہا ہے…</string>
     <string name="upd_up_to_date">آپ کے پاس تازہ ترین ورژن ہے</string>
-    <string name="upd_latest_info">تازہ ترین مستحکم ورژن: %1$s (%2$s)</string>
     <string name="upd_available">اپ ڈیٹ دستیاب ہے: %1$s</string>
     <string name="upd_unconfirmed_code">مطابقت اور بلڈ نمبر کی تصدیق ڈاؤن لوڈ کے بعد ہو گی۔</string>
     <string name="upd_downloading">%1$s ڈاؤن لوڈ ہو رہا ہے…</string>
@@ -774,7 +757,6 @@
     <string name="upd_check_btn">اپ ڈیٹس چیک کریں</string>
     <string name="upd_download_btn">اپ ڈیٹ ڈاؤن لوڈ کریں</string>
     <string name="upd_install_btn">انسٹال کریں</string>
-    <string name="upd_open_github">GitHub Releases کھولیں</string>
     <string name="upd_err_network">GitHub تک رسائی نہیں ہو سکی۔ اپنا انٹرنیٹ کنکشن چیک کریں۔</string>
     <string name="upd_err_rate_limit">GitHub کی حد پوری ہو گئی۔ بعد میں دوبارہ کوشش کریں۔</string>
     <string name="upd_err_not_found">سرکاری ریلیز ریپازٹری نہیں ملی۔</string>
@@ -798,7 +780,6 @@
     <string name="perms_summary">%2$d میں سے %1$d کی اجازت دی گئی</string>
     <string name="hub_bg_sub">بیٹری آپٹیمائزیشن، پاور سیور، OEM آٹو اسٹارٹ</string>
     <string name="bg_summary_warn">توجہ درکار ہے</string>
-    <string name="bg_summary_check">دستی چیک کریں</string>
     <string name="hub_about">Zenkai کے بارے میں</string>
     <string name="upd_hub_value">v%1$s · چیک کریں</string>
     <string name="upd_retry_btn">دوبارہ کوشش کریں</string>

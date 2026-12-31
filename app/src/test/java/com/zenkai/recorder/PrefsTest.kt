@@ -29,4 +29,44 @@ class PrefsTest {
         val p = Settings.migrated(Prefs(), light = true)
         assertEquals(720, p.resolution); assertEquals(30, p.fps)
     }
+
+    @Test fun ownProfileSurvivesSwitchingThroughPresets() {
+        val customized = Settings.own(Prefs()) {
+            it.copy(resolution = 1440, fps = 90, bitrate = 28_000, codecAuto = false, hevc = true, av1 = false, engine = 0, bitrateMode = 1)
+        }
+        assertEquals(0, customized.profile)
+        val afterSpaceSaving = Settings.profile(customized, 4)
+        assertEquals(4, afterSpaceSaving.profile)
+        assertEquals(720, afterSpaceSaving.resolution)
+        assertEquals(30, afterSpaceSaving.fps)
+        val afterMax = Settings.profile(afterSpaceSaving, 3)
+        assertEquals(3, afterMax.profile)
+        assertEquals(0, afterMax.resolution)
+        val afterStability = Settings.profile(afterMax, 1)
+        assertEquals(1, afterStability.profile)
+        assertEquals(1080, afterStability.resolution)
+
+        val restored = Settings.profile(afterStability, 0)
+        assertEquals(0, restored.profile)
+        assertEquals(1440, restored.resolution)
+        assertEquals(90, restored.fps)
+        assertEquals(28_000, restored.bitrate)
+        assertFalse(restored.codecAuto)
+        assertTrue(restored.hevc)
+        assertFalse(restored.av1)
+        assertEquals(0, restored.engine)
+        assertEquals(1, restored.bitrateMode)
+    }
+
+    @Test fun legacyOwnProfileIsSnapshottedBeforePresetSwitch() {
+        val legacy = Prefs(profile = 0, resolution = 1080, fps = 120, bitrate = 45_000, codecAuto = false, hevc = true, ownProfile = "")
+        val switched = Settings.profile(legacy, 2)
+        assertEquals(60, switched.fps)
+        val back = Settings.profile(switched, 0)
+        assertEquals(1080, back.resolution)
+        assertEquals(120, back.fps)
+        assertEquals(45_000, back.bitrate)
+        assertFalse(back.codecAuto)
+        assertTrue(back.hevc)
+    }
 }

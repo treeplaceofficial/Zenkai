@@ -161,7 +161,6 @@
     <string name="h_shots">Screenshot</string>
     <string name="h_between">Tra le registrazioni</string>
     <string name="h_help">Aiuto</string>
-    <string name="current">Attuale: %1$s</string>
     <string name="engine_inner">Solo il metodo completo registra l\'audio delle app — viene usato automaticamente per tali registrazioni</string>
     <string name="magic">Pulsante mobile</string>
     <string name="magic_sub">Aspetto, dimensione e gesti</string>
@@ -227,7 +226,6 @@
     <string name="title_videos">Video</string>
     <string name="chosen">Selezionati: %1$d</string>
     <string name="select_all">Seleziona tutto</string>
-    <string name="delete_ask">Eliminare i file selezionati (%1$d)? Questa azione non può essere annullata.</string>
     <string name="more">Altro</string>
     <string name="info">Dettagli</string>
     <string name="empty_videos_hint">Tocca il pulsante di registrazione per iniziare.</string>
@@ -273,12 +271,11 @@
     <string name="err_join">Impossibile unire: %1$s</string>
     <string name="support">Supporto</string>
     <string name="app_title">Zenkai — registratore schermo</string>
-    <string name="version_n">Versione %1$s</string>
     <string name="share_app">Condividi questa app</string>
     <string name="err_share_app">Impossibile preparare il file</string>
     <string name="privacy">Privacy</string>
     <string name="privacy_sub">Gratuita, senza pubblicità, analisi o rete in background</string>
-    <string name="privacy_text">Zenkai è completamente gratuito: nessuna pubblicità, acquisto o abbonamento. Non raccoglie analisi e non esegue servizi di rete in background. Internet è usato solo per controllare GitHub Releases aprendo la scheda Supporto (con cache) o scaricando gli aggiornamenti. Le registrazioni restano sul telefono.</string>
+    <string name="privacy_text">Zenkai è completamente gratuito: nessuna pubblicità, acquisto o abbonamento. Non raccoglie analisi e non avvia servizi di rete in background. Internet viene usato esclusivamente per controllare nuove versioni su GitHub Releases ufficiale e scaricare aggiornamenti verificati solo quando tocchi «Scarica». Registrazioni e screenshot restano sul telefono. Microfono e fotocamera funzionano solo durante la registrazione, se li hai attivati, con notifica sempre visibile.</string>
     <string name="no_errors">Nessun errore finora</string>
     <string name="reset_sub">Le registrazioni restano</string>
     <string name="fps_screen">%1$d FPS — lo schermo arriva al massimo a %2$d Hz, non ci sarebbero altri nuovi fotogrammi</string>
@@ -403,11 +400,13 @@
     <string name="xiaomi_go">Registra</string>
     <string name="theme_t">Tema</string>
     <string name="icon_adaptive">Adattiva</string>
+    <string name="icon_gold">Oro</string>
+    <string name="core_apply_icon">Applica icona oro</string>
+    <string name="core_icon_active">Icona oro attiva</string>
     <string name="icon_adaptive_hint">Adattiva adotta i colori dello sfondo e del tema (Android 12 e successivi); sui telefoni più vecchi è cremisi</string>
     <string name="saving_pct">Creazione MP4 standard — %1$d%%</string>
     <string name="fps_top">%1$d FPS — massimo del telefono</string>
     <string name="fps_up_header">Oltre questo telefono</string>
-    <string name="br_up_header">Oltre il limite dell\'encoder (%1$s Mbit/s): il telefono non lo accetterà</string>
     <string name="codec_av1">AV1 — ancora più piccolo, supportato da meno app</string>
     <string name="codec_av1_no">AV1</string>
     <string name="codec_no_header">Nessun encoder hardware su questo telefono</string>
@@ -422,10 +421,6 @@
     <string name="i_even_no">La frequenza varia</string>
     <string name="i_even_off">%1$s · scarto oltre 10%%: %2$s%%</string>
     <string name="i_part_read">letto solo l\'inizio, %1$s</string>
-    <string name="i_lengths">Durata tracce</string>
-    <string name="i_len_video">video %1$s s</string>
-    <string name="i_len_audio">audio %1$s s, differenza %2$s ms</string>
-    <string name="i_len_audio_n">audio %1$d: %2$s s, differenza %3$s ms</string>
     <string name="rp_copy">Copia il rapporto</string>
     <string name="rp_copied">Rapporto copiato</string>
     <string name="rp_settings">IMPOSTAZIONI DI REGISTRAZIONE</string>
@@ -467,7 +462,6 @@
     <string name="frozen_stop">Ferma e salva</string>
     <string name="stopped_lock">Il sistema ha fermato la registrazione al blocco dello schermo</string>
     <string name="stopped_system">Android ha fermato la registrazione: dal suo pulsante nella barra di stato, da un\'altra app di acquisizione o dalla protezione del telefono</string>
-    <string name="fps_repeats">ripetizioni %1$d%%</string>
     <string name="ev_heat_up">Il telefono si è raffreddato: bitrate alzato a %1$s Mbit/s</string>
     <string name="ev_rung">Livello iniziale %1$s: %2$s</string>
     <string name="ev_refused">Non avviato: %1$s, %2$s (%3$s)</string>
@@ -555,7 +549,6 @@
     <string name="phone_got">Codifica fino a %1$d fotogrammi al secondo</string>
     <string name="phone_no">Non avviato</string>
     <string name="phone_none">Non verificato</string>
-    <string name="phone_screen">Schermo: %1$d Hz — non ci sono più nuovi fotogrammi di così</string>
     <string name="rd_exit">Come si è conclusa l\'ultima sessione</string>
     <string name="rd_file">Scrittura di un file nella galleria</string>
     <string name="rd_file_no">fallita</string>
@@ -651,8 +644,6 @@
     <string name="mark">Segna</string>
     <string name="mark_done">Segnato a %1$s</string>
     <string name="marks_n">Segnalibri: %1$d</string>
-    <string name="marks_title">Segnalibri</string>
-    <string name="mark_clip">Clip intorno al segnalibro</string>
     <string name="tiles_add">Riquadri impostazioni rapide</string>
     <string name="tiles_add_sub">Aggiungi «Registrazione schermo» e «Screenshot» alle impostazioni rapide</string>
     <string name="tiles_manual">Apri le impostazioni rapide, tocca la matita e trascina dentro i riquadri di Zenkai</string>
@@ -718,7 +709,6 @@
     <string name="redo">Ripeti</string>
     <string name="gif_saved">GIF salvata in Screenshot</string>
     <string name="err_gif">Impossibile creare la GIF: %1$s</string>
-    <string name="gif_hint">GIF — da un estratto fino a 15 secondi, 10 fotogrammi al secondo, senza filigrana</string>
     <string name="h2_mic_device">Registra dal microfono che scegli; se viene scollegato, il telefono ne sceglie un altro</string>
     <string name="screen_off">Quando lo schermo si spegne</string>
     <string name="dark_go">Continua a registrare</string>
@@ -738,13 +728,8 @@
     <string name="c_start">Prima della registrazione</string>
     <string name="s_back">Esecuzione in background</string>
     <string name="m_live">Durante la registrazione</string>
-    <string name="grab_frame">Fotogramma</string>
     <string name="grab_saved">Fotogramma salvato in Screenshot</string>
     <string name="err_grab">Impossibile salvare il fotogramma: %1$s</string>
-    <string name="extract_audio">Audio</string>
-    <string name="audio_saved">Audio salvato in Music/Zenkai</string>
-    <string name="audio_none_in_video">Questa registrazione non ha una traccia audio</string>
-    <string name="err_audio_extract">Impossibile estrarre l\'audio: %1$s</string>
     <string name="mic_test">Test microfono</string>
     <string name="mic_test_sub">Verifica il livello del segnale e il rilevamento del silenzio prima di registrare</string>
     <string name="mic_test_start">Test</string>
@@ -756,11 +741,9 @@
     <string name="open_with">Apri con un\'altra app</string>
     <string name="updates_title">Aggiornamenti</string>
     <string name="updates_sub">Versioni verificate da GitHub ufficiale</string>
-    <string name="upd_installed">Installata: %1$s (build %2$d)</string>
     <string name="upd_idle_hint">La rete viene usata solo aprendo la sezione aggiornamenti in Supporto o scaricando da GitHub. Nessun polling in background.</string>
     <string name="upd_checking">Controllo GitHub Releases…</string>
     <string name="upd_up_to_date">Hai già l\'ultima versione</string>
-    <string name="upd_latest_info">Ultima stabile: %1$s (%2$s)</string>
     <string name="upd_available">Aggiornamento disponibile: %1$s</string>
     <string name="upd_unconfirmed_code">Compatibilità e numero di build saranno verificati dopo il download.</string>
     <string name="upd_downloading">Download di %1$s…</string>
@@ -774,7 +757,6 @@
     <string name="upd_check_btn">Controlla aggiornamenti</string>
     <string name="upd_download_btn">Scarica aggiornamento</string>
     <string name="upd_install_btn">Installa</string>
-    <string name="upd_open_github">Apri GitHub Releases</string>
     <string name="upd_err_network">Impossibile raggiungere GitHub. Controlla la connessione Internet.</string>
     <string name="upd_err_rate_limit">Limite di richieste GitHub raggiunto. Riprova più tardi.</string>
     <string name="upd_err_not_found">Repository ufficiale delle release non trovato.</string>
@@ -798,7 +780,6 @@
     <string name="perms_summary">%1$d di %2$d consentite</string>
     <string name="hub_bg_sub">Ottimizzazione batteria, risparmio energetico, avvio automatico OEM</string>
     <string name="bg_summary_warn">Richiede attenzione</string>
-    <string name="bg_summary_check">Controlla manualmente</string>
     <string name="hub_about">Informazioni su Zenkai</string>
     <string name="upd_hub_value">v%1$s · Controlla</string>
     <string name="upd_retry_btn">Riprova</string>

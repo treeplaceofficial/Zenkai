@@ -127,11 +127,11 @@ if not m_tgt or m_tgt.group(1) != "37":
 # 2. Debuggable flag
 is_debuggable = ("application-debuggable" in badging) or bool(re.search(r"android:debuggable\([^)]*\)=true", xmltree))
 if mode in ("release-unsigned", "release-signed") and is_debuggable:
-    fail("Release APK MUST NOT be debuggable (SR-APK-005)")
+    fail("Release APK MUST NOT be debuggable")
 if mode == "debug" and not is_debuggable:
     fail("Debug APK should have debuggable=true")
 
-# 3. Permissions policy (Offline-first: strictly no INTERNET or unexpected permissions)
+# 3. Permissions policy (Offline-first: INTERNET strictly for official GitHub Releases updates)
 perms = set(re.findall(r"uses-permission:\s+name='([^']+)'", badging))
 forbidden_perms = {
     "android.permission.ACCESS_NETWORK_STATE",
@@ -205,6 +205,7 @@ allowed_exported = {
     "com.zenkai.recorder.LauncherZenkaiV2Dark",
     "com.zenkai.recorder.LauncherZenkaiV2Light",
     "com.zenkai.recorder.LauncherZenkaiV2Adaptive",
+    "com.zenkai.recorder.LauncherZenkaiV2Gold",
     "com.zenkai.recorder.LauncherZenkaiDark",
     "com.zenkai.recorder.LauncherZenkaiLight",
     "com.zenkai.recorder.LauncherZenkaiAdaptive",
@@ -287,7 +288,7 @@ if mode == "release-signed":
         actual = digests[0]
         # Standard AOSP / debug certificate subjects
         if "CN=Android Debug" in cert_out:
-            fail("Release APK is signed with an Android Debug key! (SR-CI-006)")
+            fail("Release APK is signed with an Android Debug key")
         if expected_cert and actual != expected_cert:
             fail(f"Certificate SHA-256 mismatch: got {actual}, expected {expected_cert}")
 
@@ -298,7 +299,7 @@ if errors:
     sys.exit(1)
 
 print(f"Package:   {pkg_name} v{ver_name} ({ver_code})")
-print(f"Perms:     {len(perms)} verified (background network blocked; INTERNET strictly for manual GitHub updates)")
+print(f"Perms:     {len(perms)} verified (background network blocked; INTERNET strictly for official GitHub Releases updates)")
 print(f"ABIs:      {sorted(abi_libs.keys()) if abi_libs else ['universal-no-jni']}")
 if mode == "release-signed":
     print(f"Cert SHA256: {expected_cert} (V2+V3 verified)")

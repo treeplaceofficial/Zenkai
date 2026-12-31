@@ -62,6 +62,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -120,9 +121,20 @@ fun SupportScreen(
     var updates by remember { mutableStateOf(false) }
     var permsDialog by remember { mutableStateOf(false) }
     var bgDialog by remember { mutableStateOf(false) }
-    val iconNow = com.zenkai.recorder.ui.prefs().icon
+    val pNow = com.zenkai.recorder.ui.prefs()
+    val iconNow = pNow.icon
     val icon = remember(iconNow) { com.zenkai.recorder.ui.AppIcon.bitmap(ctx, iconNow, 192)?.asImageBitmap() }
     val versionCode = remember { com.zenkai.recorder.update.ApkVerifier.installedVersionCode(ctx) }
+    val view = androidx.compose.ui.platform.LocalView.current
+    var iconTaps by remember { mutableIntStateOf(0) }
+    var lastIconTapMs by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+    var coreOverlayMode by remember { mutableStateOf<Boolean?>(null) }
+    val iconBounce = remember { androidx.compose.animation.core.Animatable(1f) }
+    val iconCharge by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = (iconTaps / 7f).coerceIn(0f, 1f),
+        animationSpec = androidx.compose.animation.core.tween(180),
+        label = "iconCharge",
+    )
 
     val updateState by com.zenkai.recorder.update.UpdateManager.state.collectAsState()
     androidx.compose.runtime.LaunchedEffect(Unit) {
@@ -147,7 +159,60 @@ fun SupportScreen(
         val navBottom = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = if (wide) 32.dp else navBottom + com.zenkai.recorder.ui.FloatingDockBottomClearance)) {
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                icon?.let { Image(it, null, Modifier.size(64.dp).clip(RoundedCornerShape(16.dp))) }
+                icon?.let {
+                    val glowRing = androidx.compose.ui.graphics.Color(0xFFE53935).copy(alpha = iconCharge * 0.75f)
+                    Box(
+                        modifier = Modifier
+                            .size(68.dp)
+                            .graphicsLayer {
+                                scaleX = iconBounce.value
+                                scaleY = iconBounce.value
+                            }
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(glowRing)
+                            .padding(2.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .combinedClickable(
+                                onClick = {
+                                    val now = System.currentTimeMillis()
+                                    val next = if (now - lastIconTapMs <= 2400L) iconTaps + 1 else 1
+                                    lastIconTapMs = now
+                                    iconTaps = next
+                                    scope.launch {
+                                        iconBounce.snapTo(1.14f)
+                                        iconBounce.animateTo(
+                                            1f,
+                                            androidx.compose.animation.core.spring(
+                                                dampingRatio = 0.55f,
+                                                stiffness = androidx.compose.animation.core.Spring.StiffnessMedium,
+                                            ),
+                                        )
+                                    }
+                                    if (next >= 7) {
+                                        view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+                                        iconTaps = 0
+                                        save { it.copy(coreUnlocked = true) }
+                                        coreOverlayMode = true
+                                    } else {
+                                        val hCode = if (Build.VERSION.SDK_INT >= 34) {
+                                            android.view.HapticFeedbackConstants.SEGMENT_FREQUENT_TICK
+                                        } else {
+                                            android.view.HapticFeedbackConstants.CLOCK_TICK
+                                        }
+                                        view.performHapticFeedback(hCode)
+                                    }
+                                },
+                                onLongClick = {
+                                    view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+                                    iconTaps = 0
+                                    coreOverlayMode = pNow.coreUnlocked
+                                },
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Image(it, null, Modifier.size(64.dp).clip(RoundedCornerShape(16.dp)))
+                    }
+                }
                 Column(Modifier.padding(start = 16.dp)) {
                     Text(stringResource(R.string.app_title), style = MaterialTheme.typography.titleLarge)
                     Text(
@@ -297,11 +362,14 @@ fun SupportScreen(
         onDismissRequest = { reset = false },
         title = { Text(stringResource(R.string.reset)) },
         text = { Text(stringResource(R.string.reset_text)) },
-        // The settings go back to their start; the library's own marks (favourites, recovered) and the icon stay.
-        confirmButton = { TextButton(onClick = { reset = false; save { Prefs(welcomed = true, version = it.version, icon = it.icon, favs = it.favs, recovered = it.recovered, tipXiaomi = it.tipXiaomi) } }) { Text(stringResource(R.string.reset)) } },
+        // The settings go back to their start; the library's own marks (favourites, recovered), icon, and unlocked badge stay.
+        confirmButton = { TextButton(onClick = { reset = false; save { Prefs(welcomed = true, version = it.version, icon = it.icon, favs = it.favs, recovered = it.recovered, tipXiaomi = it.tipXiaomi, coreUnlocked = it.coreUnlocked) } }) { Text(stringResource(R.string.reset)) } },
         dismissButton = { TextButton(onClick = { reset = false }) { Text(stringResource(R.string.cancel)) } },
     )
     if (firmwares) Firmwares { firmwares = false }
+    coreOverlayMode?.let { mode ->
+        ZenkaiCoreOverlay(initialOverdrive = mode, onClose = { coreOverlayMode = null })
+    }
     report?.let { text ->
         com.zenkai.recorder.ui.ZenkaiGlassDialog(
             onDismissRequest = { report = null },

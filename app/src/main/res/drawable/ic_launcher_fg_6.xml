@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Amber energy wedge tucked inside the Z fold -->
+    <path android:pathData="M53.5,48.5 L62.0,42.5 L60.2,52.8 L49.0,52.8 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="62" android:startY="42.5" android:endX="49" android:endY="52.8">
+                <item android:offset="0" android:color="#FFFFC845"/>
+                <item android:offset="1" android:color="#FF9E5A08"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Hero liquid-gold italic Z monogram -->
+    <path android:pathData="M36.5,35.5 L72.5,35.5 L49.5,53.8 L69.5,53.8 L65.8,60.2 L33.5,60.2 L56.5,41.8 L34.2,41.8 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="34" android:startY="35.5" android:endX="72" android:endY="60.2">
+                <item android:offset="0" android:color="#FFFFF8DE"/>
+                <item android:offset="0.5" android:color="#FFFFD466"/>
+                <item android:offset="1" android:color="#FFC6881E"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Glowing golden REC dot -->
+    <path android:pathData="M68.2,34.5a3.3,3.3 0 1,0 6.6,0a3.3,3.3 0 1,0 -6.6,0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="70.6" android:centerY="33.5" android:gradientRadius="5.0">
+                <item android:offset="0" android:color="#FFFFF1B8"/>
+                <item android:offset="0.45" android:color="#FFFFB32C"/>
+                <item android:offset="1" android:color="#FFB86B0A"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Warm champagne-gold geometric ZENKAI wordmark -->
+    <path
+        android:pathData="M36.8,66.4 L41.4,66.4 L36.8,71.6 L41.4,71.6 M48.0,66.4 L43.6,66.4 L43.6,71.6 L48.0,71.6 M43.6,69.0 L47.2,69.0 M50.4,71.6 L50.4,66.4 L54.8,71.6 L54.8,66.4 M57.4,66.4 L57.4,71.6 M61.6,66.4 L57.6,69.0 L61.8,71.6 M63.8,71.6 L66.3,66.4 L68.8,71.6 M64.6,70.0 L68.0,70.0 M71.2,66.4 L71.2,71.6"
+        android:strokeColor="#F0FFF5D6"
+        android:strokeWidth="1.4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"/>
+</vector>
