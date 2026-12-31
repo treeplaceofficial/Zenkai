@@ -243,8 +243,8 @@ fun SettingsSubScreen(
         ) {
             Column(
                 Modifier
-                    .fillMaxSize()
                     .widthIn(max = com.zenkai.recorder.ui.theme.ZenkaiDesignGrid.SettingsMaxWidth)
+                    .fillMaxSize()
                     .imePadding()
                     .verticalScroll(pageScroll)
                     .padding(bottom = navBottom + 28.dp),

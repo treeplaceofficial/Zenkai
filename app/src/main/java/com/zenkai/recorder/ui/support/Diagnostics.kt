@@ -370,8 +370,8 @@ fun DiagnosticsScreen(onClose: () -> Unit) {
         ) {
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
                     .widthIn(max = if (wide) 1120.dp else 640.dp)
+                    .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .animateContentSize(
                         animationSpec = spring(

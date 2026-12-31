@@ -28,15 +28,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -423,7 +425,10 @@ private fun Root(
                                     if (wide) {
                                         NavigationRail(
                                             containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                            modifier = Modifier.fillMaxHeight().systemBarsPadding(),
+                                            windowInsets = WindowInsets.safeDrawing.only(
+                                                WindowInsetsSides.Vertical + WindowInsetsSides.Start,
+                                            ),
+                                            modifier = Modifier.fillMaxHeight(),
                                         ) {
                                             tabs.forEachIndexed { i, navTab ->
                                                 val selected = currentTab == i
@@ -465,13 +470,13 @@ private fun Root(
                                             Box(
                                                 Modifier
                                                     .fillMaxSize()
-                                                    .balancedCutoutHorizontalPadding(),
+                                                    .then(if (!wide) Modifier.balancedCutoutHorizontalPadding() else Modifier),
                                                 contentAlignment = Alignment.TopCenter,
                                             ) {
                                                 Box(
                                                     Modifier
-                                                        .fillMaxSize()
-                                                        .widthIn(max = if (page == 0 || page == 1) 1400.dp else ZenkaiDesignGrid.SettingsMaxWidth),
+                                                        .widthIn(max = if (page == 0 || page == 1) 1400.dp else ZenkaiDesignGrid.SettingsMaxWidth)
+                                                        .fillMaxSize(),
                                                 ) {
                                                     when (page) {
                                                         0 -> VideosScreen(
@@ -500,7 +505,7 @@ private fun Root(
                                             }
                                         }
                                         if (wide) {
-                                            // Landscape: smooth FadeThrough (no horizontal slide clipping against NavigationRail).
+                                            // Landscape: smooth FadeThrough; NavigationRail absorbs Start insets, so content absorbs End + Bottom.
                                             androidx.compose.animation.AnimatedContent(
                                                 targetState = currentTab,
                                                 transitionSpec = {
@@ -509,7 +514,9 @@ private fun Root(
                                                         fadeOut(tween(140, easing = ZenkaiMotion.EmphasizedAccelerate))
                                                 },
                                                 label = "wideTabFadeThrough",
-                                                modifier = Modifier.fillMaxSize().navigationBarsPadding(),
+                                                modifier = Modifier
+                                                    .fillMaxSize()
+                                                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.End + WindowInsetsSides.Bottom)),
                                             ) { page ->
                                                 renderTabPage(page)
                                             }
@@ -523,7 +530,7 @@ private fun Root(
                                                 renderTabPage(page)
                                             }
                                         }
-                                        // Independent smooth scale+fade FAB on Videos tab (never clips against NavigationRail).
+                                        // Independent smooth scale+fade FAB on Videos tab (never clips against NavigationRail or 3-button nav bar).
                                         val fabNavBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
                                         androidx.compose.animation.AnimatedVisibility(
                                             visible = currentTab == 0 && !viewerOpen,
@@ -533,7 +540,13 @@ private fun Root(
                                                 scaleOut(tween(140, easing = ZenkaiMotion.EmphasizedAccelerate), targetScale = 0.80f),
                                             modifier = Modifier
                                                 .align(Alignment.BottomEnd)
-                                                .balancedCutoutHorizontalPadding()
+                                                .then(
+                                                    if (wide) {
+                                                        Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.End + WindowInsetsSides.Bottom))
+                                                    } else {
+                                                        Modifier.balancedCutoutHorizontalPadding()
+                                                    },
+                                                )
                                                 .padding(end = if (wide) 20.dp else 16.dp, bottom = if (wide) 20.dp else fabNavBottom + 94.dp),
                                         ) {
                                             RecordFab(onRecord = record)
@@ -638,7 +651,7 @@ private fun Root(
 
 /**
  * 100% opaque edge-to-edge container for all nested NavHost sub-screens (Diagnostics, Trim, Settings sub-pages).
- * Guarantees alpha = 1f, elevated leading edge shadow, and cutout-safe inner padding without exposing underlying tabs.
+ * Guarantees alpha = 1f, elevated leading edge shadow, and safe horizontal insets (cutout + 3-button nav bar).
  */
 @Composable
 private fun NestedSubScreenSurface(
@@ -654,7 +667,7 @@ private fun NestedSubScreenSurface(
             Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .balancedCutoutHorizontalPadding(),
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
         ) {
             content()
         }

@@ -116,7 +116,7 @@ fun TrimScreen(onTrim: (Item, Boolean) -> Unit, onBack: (() -> Unit)? = null) {
         val wide = maxWidth >= 600.dp
         LazyVerticalGrid(
             GridCells.Adaptive(380.dp),
-            Modifier.fillMaxSize().widthIn(max = 1400.dp),
+            Modifier.widthIn(max = 1400.dp).fillMaxSize(),
             contentPadding = PaddingValues(bottom = if (joining) 16.dp else navBottom + 32.dp),
         ) {
             item(key = "top", span = { GridItemSpan(maxLineSpan) }) {
