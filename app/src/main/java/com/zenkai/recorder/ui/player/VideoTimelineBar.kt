@@ -119,7 +119,7 @@ internal fun VideoTimelineBar(
                 val maxW = with(LocalDensity.current) { maxWidth.toPx() }
                 val chipWidthPx = with(LocalDensity.current) { 74.dp.toPx() }
                 val rawX = (activeFrac * maxW - chipWidthPx / 2f).coerceIn(0f, (maxW - chipWidthPx).coerceAtLeast(0f))
-                AnimatedVisibility(
+                androidx.compose.animation.AnimatedVisibility(
                     visible = dragging && safeDuration > 0L,
                     enter = fadeIn(),
                     exit = fadeOut(),

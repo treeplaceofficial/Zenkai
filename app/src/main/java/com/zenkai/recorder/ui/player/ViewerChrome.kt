@@ -351,7 +351,7 @@ internal fun HudToolButton(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@kotlin.OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun TrimOverlayPanel(
     duration: Long,
