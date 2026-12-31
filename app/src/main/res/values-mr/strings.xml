@@ -696,6 +696,8 @@
     <string name="d_hw">हार्डवेअर</string>
     <string name="d_sw">सॉफ्टवेअर</string>
     <string name="d_enc_line">%1$d×%2$d पर्यंत · स्क्रीन आकारावर %3$d FPS पर्यंत · %4$s Mbit/s पर्यंत · %5$s</string>
+    <string name="d_codec_hw">%1$s — %2$s पर्यंत, %3$d\u00A0FPS\u00A0✓</string>
+    <string name="d_codec_sw">%1$s — %2$s पर्यंत (%3$s)</string>
     <string name="d_audio">ध्वनी</string>
     <string name="d_inner_yes">ॲपचा आवाज: उपलब्ध (Android 10+) ॲप परवानगी देत असल्यास</string>
     <string name="d_inner_no">ॲपचा आवाज: या Android आवृत्तीवर उपलब्ध नाही</string>

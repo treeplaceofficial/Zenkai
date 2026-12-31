@@ -36,11 +36,12 @@ object ZenkaiMotion {
     val EmphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1.0f)
     val EmphasizedAccelerate = CubicBezierEasing(0.3f, 0.0f, 0.8f, 0.15f)
     val StandardEasing = CubicBezierEasing(0.2f, 0.0f, 0.0f, 1.0f)
+    val PushEasing = CubicBezierEasing(0.2f, 0.0f, 0.0f, 1.0f)
 
-    const val PAGE_ENTER_MS = 300
-    const val PAGE_EXIT_MS = 260
-    const val PARALLAX_FACTOR = 0.24f
-    const val PAGE_SCRIM_ALPHA = 0.18f
+    const val PAGE_ENTER_MS = 360
+    const val PAGE_EXIT_MS = 320
+    const val PARALLAX_FACTOR = 0.25f
+    const val PAGE_SCRIM_ALPHA = 0.35f
 
     const val DIALOG_ENTER_MS = 250
     const val DIALOG_EXIT_MS = 180
@@ -68,7 +69,7 @@ object ZenkaiMotion {
     )
 
     fun pageSlideSpec(durationMillis: Int = PAGE_ENTER_MS): TweenSpec<IntOffset> =
-        tween(durationMillis = durationMillis, easing = EmphasizedDecelerate)
+        tween(durationMillis = durationMillis, easing = PushEasing)
 
     fun dialogEnter(): EnterTransition =
         scaleIn(
@@ -84,31 +85,31 @@ object ZenkaiMotion {
             animationSpec = tween(DIALOG_EXIT_MS, easing = EmphasizedAccelerate),
         ) + fadeOut(tween(DIALOG_EXIT_MS, easing = EmphasizedAccelerate))
 
-    /** Smooth horizontal slide + fade-in for nested screens; mirrors automatically in RTL. */
+    /** Full-width opaque push enter (alpha = 1f, zero fadeIn); mirrors automatically in RTL. */
     fun nestedEnter(isRtl: Boolean): EnterTransition =
         slideInHorizontally(pageSlideSpec(PAGE_ENTER_MS)) { fullWidth ->
-            if (isRtl) -fullWidth / 3 else fullWidth / 3
-        } + fadeIn(tween(PAGE_ENTER_MS, easing = EmphasizedDecelerate))
+            if (isRtl) -fullWidth else fullWidth
+        }
 
-    /** Parallax shift of the underlying parent screen when pushing a nested screen. */
+    /** Parallax shift (-25%) of the underlying root screen when pushing a nested screen (alpha = 1f). */
     fun parentParallaxExit(isRtl: Boolean): ExitTransition =
         slideOutHorizontally(pageSlideSpec(PAGE_ENTER_MS)) { fullWidth ->
             val shift = (fullWidth * PARALLAX_FACTOR).roundToInt()
             if (isRtl) shift else -shift
-        } + fadeOut(tween(PAGE_ENTER_MS, easing = EmphasizedDecelerate), targetAlpha = 0.88f)
+        }
 
-    /** Underlying parent screen returns from parallax offset when popping a nested screen. */
+    /** Mirror return (-25% -> 0%) of the underlying root screen when popping a nested screen (alpha = 1f). */
     fun parentParallaxPopEnter(isRtl: Boolean): EnterTransition =
         slideInHorizontally(pageSlideSpec(PAGE_EXIT_MS)) { fullWidth ->
             val shift = (fullWidth * PARALLAX_FACTOR).roundToInt()
             if (isRtl) shift else -shift
-        } + fadeIn(tween(PAGE_EXIT_MS, easing = EmphasizedDecelerate), initialAlpha = 0.88f)
+        }
 
-    /** Top nested screen slides out + fades toward the end edge when popping back. */
+    /** Full-width opaque pop exit (alpha = 1f, zero fadeOut); mirrors automatically in RTL. */
     fun nestedPopExit(isRtl: Boolean): ExitTransition =
         slideOutHorizontally(pageSlideSpec(PAGE_EXIT_MS)) { fullWidth ->
-            if (isRtl) -fullWidth / 3 else fullWidth / 3
-        } + fadeOut(tween(PAGE_EXIT_MS, easing = EmphasizedAccelerate))
+            if (isRtl) -fullWidth else fullWidth
+        }
 }
 
 /**

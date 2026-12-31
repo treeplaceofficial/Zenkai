@@ -696,6 +696,8 @@
     <string name="d_hw">hardware</string>
     <string name="d_sw">software</string>
     <string name="d_enc_line">até %1$d×%2$d · até %3$d FPS no tamanho da tela · até %4$s Mbit/s · %5$s</string>
+    <string name="d_codec_hw">%1$s — até %2$s, %3$d\u00A0FPS\u00A0✓</string>
+    <string name="d_codec_sw">%1$s — até %2$s (%3$s)</string>
     <string name="d_audio">Som</string>
     <string name="d_inner_yes">Som dos apps: disponível (Android 10+) quando o app permite</string>
     <string name="d_inner_no">Som dos apps: indisponível nesta versão do Android</string>

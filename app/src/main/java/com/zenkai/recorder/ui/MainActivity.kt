@@ -10,13 +10,13 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.PredictiveBackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -62,22 +62,18 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.movableContentOf
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -85,15 +81,18 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.zenkai.recorder.App
 import com.zenkai.recorder.R
 import com.zenkai.recorder.core.Crash
@@ -108,7 +107,9 @@ import com.zenkai.recorder.rec.ProjectionActivity
 import com.zenkai.recorder.rec.Rec
 import com.zenkai.recorder.ui.player.GalleryViewerOverlay
 import com.zenkai.recorder.ui.settings.SettingsScreen
+import com.zenkai.recorder.ui.settings.SettingsSubScreen
 import com.zenkai.recorder.ui.shots.ShotsScreen
+import com.zenkai.recorder.ui.support.DiagnosticsScreen
 import com.zenkai.recorder.ui.support.SupportScreen
 import com.zenkai.recorder.ui.theme.Blue
 import com.zenkai.recorder.ui.theme.RecRed
@@ -119,7 +120,6 @@ import com.zenkai.recorder.ui.theme.balancedCutoutHorizontalPadding
 import com.zenkai.recorder.ui.theme.isDark
 import com.zenkai.recorder.ui.trim.TrimScreen
 import com.zenkai.recorder.ui.videos.VideosScreen
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -127,7 +127,9 @@ import kotlinx.coroutines.launch
 private object Routes {
     const val MAIN_TABS = "main_tabs"
     const val TRIM = "trim"
-    const val VIEWER = "viewer"
+    const val DIAGNOSTICS = "diagnostics"
+    const val SETTINGS_SUB = "settings/{page}"
+    fun settingsSub(page: Int) = "settings/$page"
 }
 
 class MainActivity : ComponentActivity() {
@@ -153,9 +155,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Clean crossfade rotation across all Android shells (prevents angled dual-layout doubling).
+        // Jumpcut rotation waits for the new orientation frame and swaps in 1 vsync with zero ghosting/doubling.
         window.attributes = window.attributes.apply {
-            rotationAnimation = android.view.WindowManager.LayoutParams.ROTATION_ANIMATION_CROSSFADE
+            rotationAnimation = android.view.WindowManager.LayoutParams.ROTATION_ANIMATION_JUMPCUT
         }
         handle(intent)
         lifecycle.addObserver(LifecycleEventObserver { _, e ->
@@ -313,14 +315,31 @@ private fun Root(
     val currentTab = pagerState.currentPage
     val pageProgress = pagerState.currentPage + pagerState.currentPageOffsetFraction
     val viewerOpen = vm.activeViewer != null
-    // Do NOT toggle showDock on viewerOpen: GalleryViewerOverlay renders above the entire root UI
-    // (including NavigationBar / NavigationRail) so the scrim softly fades nav bars without snapping.
-    val showDock = currentRoute == Routes.MAIN_TABS && !(currentTab == 2 && vm.settingsSubOpen) && !overlayHost.hasFullScreen
+    val subScreenOpen = currentRoute != Routes.MAIN_TABS
+    val mainScrimAlpha by animateFloatAsState(
+        targetValue = if (subScreenOpen) ZenkaiMotion.PAGE_SCRIM_ALPHA else 0f,
+        animationSpec = tween(
+            durationMillis = if (subScreenOpen) ZenkaiMotion.PAGE_ENTER_MS else ZenkaiMotion.PAGE_EXIT_MS,
+            easing = ZenkaiMotion.PushEasing,
+        ),
+        label = "mainScrim",
+    )
+
+    fun pushFromMain(route: String) {
+        if (navController.currentBackStackEntry?.destination?.route == Routes.MAIN_TABS) {
+            navController.navigate(route) { launchSingleTop = true }
+        }
+    }
+
+    fun popSubScreen(expectedRoute: String) {
+        if (navController.currentBackStackEntry?.destination?.route == expectedRoute) {
+            navController.popBackStack()
+        }
+    }
 
     BackHandler(
         enabled = currentRoute == Routes.MAIN_TABS &&
             !viewerOpen &&
-            !vm.settingsSubOpen &&
             !overlayHost.hasDialog &&
             !overlayHost.hasFullScreen &&
             pagerState.currentPage != 0,
@@ -360,8 +379,8 @@ private fun Root(
 
         Surface(
             modifier = Modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface,
+            color = MaterialTheme.colorScheme.background,
+            contentColor = MaterialTheme.colorScheme.onBackground,
         ) {
             Box(Modifier.fillMaxSize()) {
                 // Main app content layer — receives single-source RenderEffect blur (dp->px) synced with Scrim on API 31+.
@@ -374,16 +393,32 @@ private fun Root(
                         navController = navController,
                         startDestination = Routes.MAIN_TABS,
                         modifier = Modifier.fillMaxSize(),
+                        enterTransition = { ZenkaiMotion.nestedEnter(isRtl) },
+                        exitTransition = { ZenkaiMotion.parentParallaxExit(isRtl) },
+                        popEnterTransition = { ZenkaiMotion.parentParallaxPopEnter(isRtl) },
+                        popExitTransition = { ZenkaiMotion.nestedPopExit(isRtl) },
                     ) {
                         composable(
                             route = Routes.MAIN_TABS,
+                            enterTransition = { ZenkaiMotion.parentParallaxPopEnter(isRtl) },
                             exitTransition = { ZenkaiMotion.parentParallaxExit(isRtl) },
                             popEnterTransition = { ZenkaiMotion.parentParallaxPopEnter(isRtl) },
+                            popExitTransition = { ZenkaiMotion.parentParallaxExit(isRtl) },
                         ) {
-                            // Single stable Row scaffold + synchronous BoxWithConstraints: HorizontalPager never
-                            // changes parent container across portrait <-> landscape switches (zero layout doubling).
-                            BoxWithConstraints(Modifier.fillMaxSize()) {
-                                val wide = maxWidth >= 600.dp
+                            // Synchronous width check from LocalConfiguration: switches NavigationBar <-> NavigationRail
+                            // in the exact same composition pass as onConfigurationChanged (zero dual-layout frame).
+                            val wide = LocalConfiguration.current.screenWidthDp >= 600
+                            Box(
+                                Modifier
+                                    .fillMaxSize()
+                                    .background(MaterialTheme.colorScheme.surface)
+                                    .drawWithContent {
+                                        drawContent()
+                                        if (mainScrimAlpha > 0.001f) {
+                                            drawRect(Color.Black.copy(alpha = mainScrimAlpha))
+                                        }
+                                    },
+                            ) {
                                 Row(Modifier.fillMaxSize()) {
                                     if (wide) {
                                         NavigationRail(
@@ -447,13 +482,19 @@ private fun Root(
                                                                     else pagerState.animateScrollToPage(2, animationSpec = ZenkaiMotion.TabSpring)
                                                                 }
                                                             },
-                                                            onTrimTool = { navController.navigate(Routes.TRIM) { launchSingleTop = true } },
+                                                            onTrimTool = { pushFromMain(Routes.TRIM) },
                                                             fab = {},
                                                             wide = wide,
                                                         )
                                                         1 -> ShotsScreen(onOpen = { openViewerRoute(it) }, wide = wide)
-                                                        2 -> SettingsScreen(onSubPageChange = { vm.onSettingsSubChanged(it) }, wide = wide)
-                                                        else -> SupportScreen(wide = wide)
+                                                        2 -> SettingsScreen(
+                                                            onOpenSection = { section -> pushFromMain(Routes.settingsSub(section)) },
+                                                            wide = wide,
+                                                        )
+                                                        else -> SupportScreen(
+                                                            onOpenDiagnostics = { pushFromMain(Routes.DIAGNOSTICS) },
+                                                            wide = wide,
+                                                        )
                                                     }
                                                 }
                                             }
@@ -476,14 +517,14 @@ private fun Root(
                                             HorizontalPager(
                                                 state = pagerState,
                                                 beyondViewportPageCount = 1,
-                                                userScrollEnabled = !vm.settingsSubOpen && currentRoute == Routes.MAIN_TABS && !viewerOpen,
+                                                userScrollEnabled = currentRoute == Routes.MAIN_TABS && !viewerOpen,
                                                 modifier = Modifier.fillMaxSize(),
                                             ) { page ->
                                                 renderTabPage(page)
                                             }
                                         }
                                         // Independent smooth scale+fade FAB on Videos tab (never clips against NavigationRail).
-                                        val fabNavBottom = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                                        val fabNavBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
                                         androidx.compose.animation.AnimatedVisibility(
                                             visible = currentTab == 0 && !viewerOpen,
                                             enter = fadeIn(tween(180, easing = ZenkaiMotion.EmphasizedDecelerate)) +
@@ -497,7 +538,10 @@ private fun Root(
                                         ) {
                                             RecordFab(onRecord = record)
                                         }
-                                        if (!wide && showDock) {
+                                        // FloatingGlassNavBar stays permanently mounted inside MAIN_TABS in portrait:
+                                        // never snaps away when opening nested sub-screens or the gallery viewer; instead it
+                                        // slides -25% left and darkens under the scrim as one unified piece with the tab.
+                                        if (!wide) {
                                             FloatingGlassNavBar(
                                                 tabs = tabs,
                                                 selectedTab = currentTab,
@@ -533,34 +577,41 @@ private fun Root(
                             popEnterTransition = { ZenkaiMotion.parentParallaxPopEnter(isRtl) },
                             popExitTransition = { ZenkaiMotion.nestedPopExit(isRtl) },
                         ) {
-                            var trimBackProgress by remember { mutableFloatStateOf(0f) }
-                            PredictiveBackHandler(enabled = !overlayHost.hasDialog && !overlayHost.hasFullScreen && !viewerOpen) { progress ->
-                                try {
-                                    progress.collect { backEvent ->
-                                        trimBackProgress = backEvent.progress.coerceIn(0f, 1f)
-                                    }
-                                    trimBackProgress = 0f
-                                    navController.popBackStack(Routes.TRIM, inclusive = true)
-                                } catch (_: CancellationException) {
-                                    trimBackProgress = 0f
-                                }
-                            }
-                            Box(
-                                Modifier
-                                    .fillMaxSize()
-                                    .graphicsLayer {
-                                        val dir = if (isRtl) -1f else 1f
-                                        translationX = size.width * 0.12f * trimBackProgress * dir
-                                        val s = 1f - 0.03f * trimBackProgress
-                                        scaleX = s
-                                        scaleY = s
-                                    }
-                                    .background(MaterialTheme.colorScheme.background)
-                                    .balancedCutoutHorizontalPadding(),
-                            ) {
+                            NestedSubScreenSurface {
                                 TrimScreen(
                                     onTrim = { item, outside -> openViewerRoute(item, trim = true, outside = outside) },
-                                    onBack = { navController.popBackStack(Routes.TRIM, inclusive = true) },
+                                    onBack = { popSubScreen(Routes.TRIM) },
+                                )
+                            }
+                        }
+
+                        composable(
+                            route = Routes.DIAGNOSTICS,
+                            enterTransition = { ZenkaiMotion.nestedEnter(isRtl) },
+                            exitTransition = { ZenkaiMotion.parentParallaxExit(isRtl) },
+                            popEnterTransition = { ZenkaiMotion.parentParallaxPopEnter(isRtl) },
+                            popExitTransition = { ZenkaiMotion.nestedPopExit(isRtl) },
+                        ) {
+                            NestedSubScreenSurface {
+                                DiagnosticsScreen(
+                                    onClose = { popSubScreen(Routes.DIAGNOSTICS) },
+                                )
+                            }
+                        }
+
+                        composable(
+                            route = Routes.SETTINGS_SUB,
+                            arguments = listOf(navArgument("page") { type = NavType.IntType }),
+                            enterTransition = { ZenkaiMotion.nestedEnter(isRtl) },
+                            exitTransition = { ZenkaiMotion.parentParallaxExit(isRtl) },
+                            popEnterTransition = { ZenkaiMotion.parentParallaxPopEnter(isRtl) },
+                            popExitTransition = { ZenkaiMotion.nestedPopExit(isRtl) },
+                        ) { entry ->
+                            val page = entry.arguments?.getInt("page") ?: 0
+                            NestedSubScreenSurface {
+                                SettingsSubScreen(
+                                    page = page,
+                                    onBack = { popSubScreen(Routes.SETTINGS_SUB) },
                                 )
                             }
                         }
@@ -581,6 +632,31 @@ private fun Root(
                 // Root overlay host: all ZenkaiGlassDialogs, ZenkaiBottomSheets, and full-screen overlays.
                 ZenkaiOverlayHost(overlayHost)
             }
+        }
+    }
+}
+
+/**
+ * 100% opaque edge-to-edge container for all nested NavHost sub-screens (Diagnostics, Trim, Settings sub-pages).
+ * Guarantees alpha = 1f, elevated leading edge shadow, and cutout-safe inner padding without exposing underlying tabs.
+ */
+@Composable
+private fun NestedSubScreenSurface(
+    content: @Composable () -> Unit,
+) {
+    Surface(
+        modifier = Modifier.fillMaxSize().zIndex(10f),
+        color = MaterialTheme.colorScheme.background,
+        contentColor = MaterialTheme.colorScheme.onBackground,
+        shadowElevation = 12.dp,
+    ) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .balancedCutoutHorizontalPadding(),
+        ) {
+            content()
         }
     }
 }

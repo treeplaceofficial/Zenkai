@@ -695,6 +695,8 @@
     <string name="d_hw">하드웨어</string>
     <string name="d_sw">소프트웨어</string>
     <string name="d_enc_line">최대 %1$d×%2$d · 화면 크기 기준 최대 %3$d FPS · 최대 %4$s Mbit/s · %5$s</string>
+    <string name="d_codec_hw">%1$s — 최대 %2$s, %3$d\u00A0FPS\u00A0✓</string>
+    <string name="d_codec_sw">%1$s — 최대 %2$s (%3$s)</string>
     <string name="d_audio">소리</string>
     <string name="d_inner_yes">앱 소리: 사용 가능 (Android 10+, 앱 허용 시)</string>
     <string name="d_inner_no">앱 소리: 이 Android 버전에서는 사용 불가</string>

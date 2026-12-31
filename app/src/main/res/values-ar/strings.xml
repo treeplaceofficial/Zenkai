@@ -700,6 +700,8 @@
     <string name="d_hw">عتادي</string>
     <string name="d_sw">برمجي</string>
     <string name="d_enc_line">حتى %1$d×%2$d · حتى %3$d إطار/ث بحجم الشاشة · حتى %4$s ميجابت/ث · %5$s</string>
+    <string name="d_codec_hw">%1$s — حتى %2$s، %3$d\u00A0FPS\u00A0✓</string>
+    <string name="d_codec_sw">%1$s — حتى %2$s (%3$s)</string>
     <string name="d_audio">الصوت</string>
     <string name="d_inner_yes">صوت التطبيقات: متاح (Android 10+) عندما يسمح التطبيق</string>
     <string name="d_inner_no">صوت التطبيقات: غير متاح في إصدار Android هذا</string>

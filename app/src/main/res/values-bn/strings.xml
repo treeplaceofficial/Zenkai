@@ -696,6 +696,8 @@
     <string name="d_hw">হার্ডওয়্যার</string>
     <string name="d_sw">সফটওয়্যার</string>
     <string name="d_enc_line">সর্বোচ্চ %1$d×%2$d · স্ক্রিন আকারে সর্বোচ্চ %3$d FPS · সর্বোচ্চ %4$s Mbit/s · %5$s</string>
+    <string name="d_codec_hw">%1$s — সর্বোচ্চ %2$s, %3$d\u00A0FPS\u00A0✓</string>
+    <string name="d_codec_sw">%1$s — সর্বোচ্চ %2$s (%3$s)</string>
     <string name="d_audio">শব্দ</string>
     <string name="d_inner_yes">অ্যাপের শব্দ: উপলব্ধ (Android 10+) যখন অ্যাপ অনুমতি দেয়</string>
     <string name="d_inner_no">অ্যাপের শব্দ: এই Android সংস্করণে উপলব্ধ নয়</string>

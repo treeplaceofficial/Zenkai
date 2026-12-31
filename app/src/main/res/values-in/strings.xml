@@ -696,6 +696,8 @@
     <string name="d_hw">perangkat keras</string>
     <string name="d_sw">perangkat lunak</string>
     <string name="d_enc_line">hingga %1$d×%2$d · hingga %3$d FPS pada ukuran layar · hingga %4$s Mbit/s · %5$s</string>
+    <string name="d_codec_hw">%1$s — hingga %2$s, %3$d\u00A0FPS\u00A0✓</string>
+    <string name="d_codec_sw">%1$s — hingga %2$s (%3$s)</string>
     <string name="d_audio">Suara</string>
     <string name="d_inner_yes">Suara aplikasi: tersedia (Android 10+) jika aplikasi mengizinkan</string>
     <string name="d_inner_no">Suara aplikasi: tidak tersedia pada versi Android ini</string>
