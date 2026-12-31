@@ -39,6 +39,8 @@ data class Prefs(
     val micBoost: Int = 100,          // % of the microphone when mixed with the inner sound
     val innerVolume: Int = 100,       // % of the phone's own sound
     val micClean: Boolean = false,    // the phone's noise suppression on the microphone
+    val micGate: Boolean = true,      // studio noise gate + soft-knee peak limiter on microphone
+    val audioDucking: Boolean = true, // smoothly lowers app audio (~10 dB) while speaking into microphone
     val cfr: Boolean = false,
     val tipXiaomi: Boolean = false,   // the HyperOS background tip was shown         // constant frame rate: a still screen still gets every frame
     // control
@@ -178,6 +180,8 @@ class Settings(private val context: Context, scope: CoroutineScope) {
         val micBoost = intPreferencesKey("mic_boost")
         val innerVolume = intPreferencesKey("inner_volume")
         val micClean = booleanPreferencesKey("mic_clean")
+        val micGate = booleanPreferencesKey("mic_gate")
+        val audioDucking = booleanPreferencesKey("audio_ducking")
         val cfr = booleanPreferencesKey("cfr")
         val tipXiaomi = booleanPreferencesKey("tip_xiaomi")
         val countdown = intPreferencesKey("countdown")
@@ -366,6 +370,8 @@ class Settings(private val context: Context, scope: CoroutineScope) {
             libSort = p[K.libSort] ?: d.libSort, favs = p[K.favs] ?: d.favs, recovered = p[K.recovered] ?: d.recovered,
             tipApp = p[K.tipApp] ?: d.tipApp,
             uiRotation = p[K.uiRotation] ?: d.uiRotation,
+            micGate = p[K.micGate] ?: d.micGate,
+            audioDucking = p[K.audioDucking] ?: d.audioDucking,
         )
     }
 
@@ -418,6 +424,8 @@ class Settings(private val context: Context, scope: CoroutineScope) {
             p[K.heatSave] = n.heatSave; p[K.micDevice] = n.micDevice; p[K.bubbleXL] = n.bubbleXL; p[K.bubbleYL] = n.bubbleYL
             p[K.libSort] = n.libSort; p[K.favs] = n.favs; p[K.recovered] = n.recovered; p[K.tipApp] = n.tipApp
             p[K.uiRotation] = n.uiRotation
+            p[K.micGate] = n.micGate
+            p[K.audioDucking] = n.audioDucking
             K.retired.forEach { p.remove(it) }
         }
     }

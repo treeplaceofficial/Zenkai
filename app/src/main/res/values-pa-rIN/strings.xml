@@ -887,4 +887,12 @@
     <string name="exit_freezer">Frozen in background by the system</string>
     <string name="exit_pkg_state">App state changed</string>
     <string name="exit_pkg_updated">App was updated</string>
+    <string name="audio_ducking">ਆਟੋ-ਡਕਿੰਗ</string>
+    <string name="audio_ducking_sub">ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਵਿੱਚ ਬੋਲਦੇ ਸਮੇਂ ਐਪ ਦੀ ਆਵਾਜ਼ ਨਰਮੀ ਨਾਲ ਘਟਾਉਂਦਾ ਹੈ</string>
+    <string name="mic_gate">ਨੌਇਜ਼ ਗੇਟ ਅਤੇ ਸਾਫ਼ਟ ਲਿਮਿਟਰ</string>
+    <string name="mic_gate_sub">ਵਿਰਮ ਵਿੱਚ ਕਮਰੇ ਦਾ ਸ਼ੋਰ ਘਟਾਉਂਦਾ ਹੈ ਅਤੇ ਆਵਾਜ਼ ਫਟਣ ਤੋਂ ਰੋਕਦਾ ਹੈ</string>
+    <string name="oem_wizard_title">ਬੈਕਗ੍ਰਾਊਂਡ ਤਿਆਰੀ</string>
+    <string name="oem_wizard_progress">%2$d ਵਿੱਚੋਂ %1$d ਤਿਆਰ</string>
+    <string name="oem_wizard_all_ok">ਜਾਂਚੀਆਂ ਗਈਆਂ ਸਾਰੀਆਂ ਸਿਸਟਮ ਸੈਟਿੰਗਾਂ ਲੰਬੀ ਰਿਕਾਰਡਿੰਗ ਲਈ ਤਿਆਰ ਹਨ।</string>
+    <string name="oem_wizard_fix_hint">ਸਿਸਟਮ ਸੈਟਿੰਗ ਖੋਲ੍ਹਣ ਲਈ ਕਿਸੇ ਵੀ ਉਭਾਰੇ ਆਈਟਮ ਤੇ ਟੈਪ ਕਰੋ, ਫਿਰ ਇੱਥੇ ਵਾਪਸ ਆਓ।</string>
 </resources>

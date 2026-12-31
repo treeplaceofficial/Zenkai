@@ -887,4 +887,12 @@
     <string name="exit_freezer">Frozen in background by the system</string>
     <string name="exit_pkg_state">App state changed</string>
     <string name="exit_pkg_updated">App was updated</string>
+    <string name="audio_ducking">ลดเสียงแอปอัตโนมัติ</string>
+    <string name="audio_ducking_sub">ลดเสียงแอปอย่างนุ่มนวลขณะคุณพูดผ่านไมโครโฟน</string>
+    <string name="mic_gate">นอยส์เกตและซอฟต์ลิมิเตอร์</string>
+    <string name="mic_gate_sub">ตัดเสียงรบกวนช่วงเงียบและป้องกันเสียงพูดแตกพร่า</string>
+    <string name="oem_wizard_title">ความพร้อมทำงานเบื้องหลัง</string>
+    <string name="oem_wizard_progress">พร้อมแล้ว %1$d จาก %2$d</string>
+    <string name="oem_wizard_all_ok">การตั้งค่าระบบที่ตรวจสอบทั้งหมดพร้อมสำหรับการบันทึกต่อเนื่องแล้ว</string>
+    <string name="oem_wizard_fix_hint">แตะรายการที่เน้นเพื่อเปิดการตั้งค่าระบบ แล้วกลับมาที่หน้านี้</string>
 </resources>

@@ -157,9 +157,25 @@ class AudioCapture(
     /** Switched off by the person while recording: the track goes on with silence. */
     @Volatile var micOff = false
     @Volatile var innerOff = false
+    /** Live adjustable gain multipliers (updated in real time from Settings or floating panel without clicks). */
+    @Volatile var micGain: Float = p.micBoost / 100f
+    @Volatile var innerGain: Float = p.innerVolume / 100f
+    @Volatile var micGateEnabled: Boolean = p.micGate
+    @Volatile var duckingEnabled: Boolean = p.audioDucking
     /** The system gives this app silence instead of the microphone (another app or a call has it). */
     @Volatile var micSilenced = false
         private set
+
+    private val micProcessor = AudioDsp.MicProcessor(rate, channels)
+    private val autoDucker = AudioDsp.AutoDucker(rate, channels)
+
+    /** Applies live balance and DSP changes during an active recording. */
+    fun syncLivePrefs(prefs: Prefs) {
+        micGain = prefs.micBoost.coerceIn(0, 300) / 100f
+        innerGain = prefs.innerVolume.coerceIn(0, 200) / 100f
+        micGateEnabled = prefs.micGate
+        duckingEnabled = prefs.audioDucking
+    }
 
     /** One source: its recorder, its place on the time line, and how late its sound reaches us. */
     private inner class Source(val isMic: Boolean, var rec: AudioRecord?) {
@@ -168,7 +184,7 @@ class AudioCapture(
         var base = -1L
         var since = 0L
         var late = rate / 5.0
-        var level = 1f
+        var level = if (isMic) micGain else innerGain
         var bad = 0
         var retry = 0L
         val stamp = AudioTimestamp()
@@ -198,10 +214,17 @@ class AudioCapture(
             } else base = -1
             since += n
             late += ((nowF - f - n).coerceAtLeast(0) - late) * 0.05
-            val gain = when { if (isMic) micOff else innerOff -> 0f; isMic -> p.micBoost / 100f; else -> p.innerVolume / 100f }
+            val gain = when {
+                if (isMic) micOff else innerOff -> 0f
+                isMic -> micGain
+                else -> innerGain
+            }
             if (!isMic) silence(pcm, got)
-            fade(pcm, n, level, gain)
+            fade(pcm, n, level, gain, softLimit = isMic)
             level = gain
+            if (isMic && !micOff) {
+                micProcessor.process(pcm, n, gateEnabled = micGateEnabled)
+            }
             at.push(pcm, n, f)
             return true
         }
@@ -237,13 +260,17 @@ class AudioCapture(
     private fun frame(ns: Long) = ns / 1_000_000_000L * rate + ns % 1_000_000_000L * rate / 1_000_000_000L
     private fun micros(f: Long) = f / rate * 1_000_000L + f % rate * 1_000_000L / rate
 
-    /** From one loudness to another within a few milliseconds, so switching a source makes no click. */
-    private fun fade(a: ShortArray, n: Int, from: Float, to: Float) {
+    /** From one loudness to another within a few milliseconds, so switching or sliding a source makes no click. */
+    private fun fade(a: ShortArray, n: Int, from: Float, to: Float, softLimit: Boolean = false) {
         if (from == 1f && to == 1f) return
         val ramp = minOf(n, rate / 100)
         for (i in 0 until n) {
             val g = if (i < ramp) from + (to - from) * i / ramp else to
-            for (c in 0 until channels) a[i * channels + c] = (a[i * channels + c] * g).coerceIn(-32768f, 32767f).toInt().toShort()
+            for (c in 0 until channels) {
+                val raw = a[i * channels + c] * g
+                val out = if (softLimit) Mix.softLimit(raw) else raw
+                a[i * channels + c] = out.coerceIn(-32768f, 32767f).toInt().toShort()
+            }
         }
     }
 
@@ -272,7 +299,11 @@ class AudioCapture(
                     main.at.take(out, block, a)
                     if (sources.size > 1) {
                         sources[1].at.take(out, block, b)
-                        if (e2 == null) Mix.softInto(a, b, a.size, 1f)
+                        if (e2 == null) {
+                            // Auto-ducking: smoothly lower app/game audio while speaking into microphone.
+                            autoDucker.apply(a, b, block, enabled = duckingEnabled && !micOff && !innerOff)
+                            Mix.softInto(a, b, a.size, 1f)
+                        }
                     }
                     val pts = micros(out)
                     feed(e, a, a.size, pts)

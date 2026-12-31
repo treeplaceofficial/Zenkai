@@ -888,4 +888,12 @@
     <string name="exit_freezer">Frozen in background by the system</string>
     <string name="exit_pkg_state">App state changed</string>
     <string name="exit_pkg_updated">App was updated</string>
+    <string name="audio_ducking">Auto-ducking</string>
+    <string name="audio_ducking_sub">Verlaagt app-geluid soepel terwijl je in de microfoon spreekt</string>
+    <string name="mic_gate">Noise gate &amp; zachte limiter</string>
+    <string name="mic_gate_sub">Dempt achtergrondruis in pauzes en voorkomt oversturing van spraak</string>
+    <string name="oem_wizard_title">Achtergrondgereedheid</string>
+    <string name="oem_wizard_progress">%1$d van %2$d gereed</string>
+    <string name="oem_wizard_all_ok">Alle gecontroleerde systeeminstellingen zijn klaar voor lange opnamen.</string>
+    <string name="oem_wizard_fix_hint">Tik op een gemarkeerd punt om de systeeminstelling te openen en keer daarna terug.</string>
 </resources>

@@ -887,4 +887,12 @@
     <string name="exit_freezer">Frozen in background by the system</string>
     <string name="exit_pkg_state">App state changed</string>
     <string name="exit_pkg_updated">App was updated</string>
+    <string name="audio_ducking">অটো-ডাকিং</string>
+    <string name="audio_ducking_sub">মাইক্রোফোনে কথা বলার সময় অ্যাপের শব্দ মসৃণভাবে কমায়</string>
+    <string name="mic_gate">নয়েজ গেট ও সফট লিমিটার</string>
+    <string name="mic_gate_sub">বিরতিতে ঘরের শব্দ কমায় এবং কণ্ঠের ক্লিপিং আটকায়</string>
+    <string name="oem_wizard_title">ব্যাকগ্রাউন্ড প্রস্তুতি</string>
+    <string name="oem_wizard_progress">%2$dটির মধ্যে %1$dটি প্রস্তুত</string>
+    <string name="oem_wizard_all_ok">দীর্ঘ রেকর্ডিংয়ের জন্য যাচাইকৃত সব সিস্টেম সেটিংস ঠিক আছে।</string>
+    <string name="oem_wizard_fix_hint">সিস্টেম সেটিংস খুলতে চিহ্নিত আইটেমে ট্যাপ করুন, তারপর এখানে ফিরে আসুন।</string>
 </resources>

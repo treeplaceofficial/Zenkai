@@ -887,4 +887,12 @@
     <string name="exit_freezer">Frozen in background by the system</string>
     <string name="exit_pkg_state">App state changed</string>
     <string name="exit_pkg_updated">App was updated</string>
+    <string name="audio_ducking">ऑटो-डकिंग</string>
+    <string name="audio_ducking_sub">माइक्रोफ़ोन पर बोलते समय ऐप की आवाज़ को सहजता से कम करता है</string>
+    <string name="mic_gate">नॉइज़ गेट और सॉफ़्ट लिमिटर</string>
+    <string name="mic_gate_sub">विराम में कमरे का शोर कम करता है और आवाज़ को फटने से रोकता है</string>
+    <string name="oem_wizard_title">बैकग्राउंड तैयारी</string>
+    <string name="oem_wizard_progress">%2$d में से %1$d तैयार</string>
+    <string name="oem_wizard_all_ok">लंबी रिकॉर्डिंग के लिए जाँची गई सभी सिस्टम सेटिंग्स तैयार हैं।</string>
+    <string name="oem_wizard_fix_hint">सिस्टम सेटिंग खोलने के लिए किसी भी हाइलाइट आइटम पर टैप करें, फिर यहाँ लौटें।</string>
 </resources>

@@ -256,7 +256,7 @@ object Storage {
      * [classic] for a recording found in the media store after a sudden stop.
      * Publishes (IS_PENDING=0) the validated copy BEFORE deleting [uri]. Returns the published URI.
      */
-    private fun classicStore(ctx: Context, coll: Uri, uri: Uri): Uri? {
+    internal fun classicStore(ctx: Context, coll: Uri, uri: Uri): Uri? {
         if (Build.VERSION.SDK_INT < 29) return null
         val (name, path) = ctx.contentResolver.query(uri, arrayOf(MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.RELATIVE_PATH), null, null, null)?.use {
             if (it.moveToFirst()) (it.getString(0) ?: return null) to (it.getString(1) ?: return null) else return null
@@ -290,7 +290,7 @@ object Storage {
     }
 
     /** Remuxes a recovered direct file (Android 8-9) to classic MP4 safely, keeping [srcFile] if remux fails. */
-    private fun classicFile(ctx: Context, srcFile: File): File {
+    internal fun classicFile(ctx: Context, srcFile: File): File {
         val size = srcFile.length()
         if (size <= 0 || free().let { f -> f in 1 until size + 300L * 1024 * 1024 }) return srcFile
         val tmp = File(srcFile.parentFile, srcFile.nameWithoutExtension + "_zk.mp4")
@@ -312,7 +312,7 @@ object Storage {
     }
 
     /** Remuxes a recovered SAF document to classic MP4 when the user's chosen tree is still writable. */
-    private fun classicTree(ctx: Context, treeStr: String, uri: Uri, name: String): Uri {
+    internal fun classicTree(ctx: Context, treeStr: String, uri: Uri, name: String): Uri {
         if (!treeUsable(ctx, treeStr)) return uri
         val src = runCatching { ctx.contentResolver.openFileDescriptor(uri, "r") }.getOrNull() ?: return uri
         src.use { s ->
@@ -396,7 +396,7 @@ object Storage {
         if (canWriteShared(ctx)) File(Environment.getExternalStoragePublicDirectory(dir), FOLDER)
         else File(ctx.getExternalFilesDir(dir) ?: ctx.filesDir, FOLDER)
 
-    private fun scan(ctx: Context, f: File, mime: String): Uri? {
+    internal fun scan(ctx: Context, f: File, mime: String): Uri? {
         val latch = CountDownLatch(1)
         var got: Uri? = null
         MediaScannerConnection.scanFile(ctx, arrayOf(f.absolutePath), arrayOf(mime)) { _, uri -> got = uri; latch.countDown() }
@@ -428,222 +428,8 @@ object Storage {
     /** Backward-compatible entry point returning the count of recovered recordings. */
     fun dropBroken(ctx: Context, before: Long): Int = recoverAll(ctx, before).recovered
 
-    /**
-     * Recovers unfinished recordings left behind by a sudden stop across all backends:
-     * MediaStore (Android 10+), SAF custom folder (TREE), and direct files (Android 8-9).
-     *
-     * Safety policy:
-     * - Empty (0-byte) stubs are cleaned up.
-     * - Playable recordings have their duration patched, are remuxed into classic MP4 when possible,
-     *   and are published.
-     * - Non-empty files that cannot be opened/repaired are NEVER silently deleted; they are marked
-     *   [RecoveryJournal.State.QUARANTINED] so user data is preserved.
-     */
-    fun recoverAll(ctx: Context, before: Long): RecoverySummary {
-        if (com.zenkai.recorder.rec.Rec.state.value.busy) return RecoverySummary()
-        com.zenkai.recorder.rec.Rec.set(ctx) {
-            if (it.phase == com.zenkai.recorder.rec.Phase.IDLE) it.copy(phase = com.zenkai.recorder.rec.Phase.RECOVERING) else it
-        }
-        var saved = 0
-        var quarantined = 0
-        val handled = HashSet<String>()
-        val alreadyQuarantined = RecoveryJournal.quarantined(ctx).mapTo(HashSet()) { it.uri }
-        try {
-            val prefs = runCatching { (ctx.applicationContext as com.zenkai.recorder.App).settings.now() }.getOrNull()
-            // 1. Journaled sessions (works on MediaStore, SAF, and Android 8-9 direct files).
-            for (entry in RecoveryJournal.pendingBefore(ctx, before)) {
-                handled += entry.uri
-                when (entry.where) {
-                    Item.Where.STORE -> {
-                        val r = recoverStoreUri(ctx, Uri.parse(entry.uri), entry.name)
-                        when (r) {
-                            RecoverOutcome.RECOVERED -> { saved++; RecoveryJournal.complete(ctx, entry.uri) }
-                            RecoverOutcome.EMPTY_REMOVED, RecoverOutcome.MISSING -> RecoveryJournal.complete(ctx, entry.uri)
-                            RecoverOutcome.QUARANTINED -> { quarantined++; RecoveryJournal.markState(ctx, entry.uri, RecoveryJournal.State.QUARANTINED) }
-                        }
-                    }
-                    Item.Where.TREE -> {
-                        val r = recoverTreeUri(ctx, prefs?.folder.orEmpty(), Uri.parse(entry.uri), entry.name)
-                        when (r) {
-                            RecoverOutcome.RECOVERED -> { saved++; RecoveryJournal.complete(ctx, entry.uri) }
-                            RecoverOutcome.EMPTY_REMOVED, RecoverOutcome.MISSING -> RecoveryJournal.complete(ctx, entry.uri)
-                            RecoverOutcome.QUARANTINED -> { quarantined++; RecoveryJournal.markState(ctx, entry.uri, RecoveryJournal.State.QUARANTINED) }
-                        }
-                    }
-                    Item.Where.FILE -> {
-                        val r = recoverDirectFile(ctx, entry.filePath, entry.name)
-                        when (r) {
-                            RecoverOutcome.RECOVERED -> { saved++; RecoveryJournal.complete(ctx, entry.uri) }
-                            RecoverOutcome.EMPTY_REMOVED, RecoverOutcome.MISSING -> RecoveryJournal.complete(ctx, entry.uri)
-                            RecoverOutcome.QUARANTINED -> { quarantined++; RecoveryJournal.markState(ctx, entry.uri, RecoveryJournal.State.QUARANTINED) }
-                        }
-                    }
-                }
-            }
-
-            // 2. Orphaned MediaStore IS_PENDING=1 rows not present in the journal (Android 10+).
-            if (Build.VERSION.SDK_INT >= 29) {
-                for (coll in listOf(MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY))) {
-                    val proj = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DATE_ADDED, MediaStore.MediaColumns.DISPLAY_NAME)
-                    val sel = "${MediaStore.MediaColumns.IS_PENDING}=1 AND ${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?"
-                    val args = arrayOf("%/$FOLDER/%")
-                    val c = if (Build.VERSION.SDK_INT >= 30) {
-                        ctx.contentResolver.query(coll, proj, Bundle().apply {
-                            putString(android.content.ContentResolver.QUERY_ARG_SQL_SELECTION, sel)
-                            putStringArray(android.content.ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, args)
-                            putInt(MediaStore.QUERY_ARG_MATCH_PENDING, MediaStore.MATCH_INCLUDE)
-                        }, null)
-                    } else {
-                        @Suppress("DEPRECATION")
-                        ctx.contentResolver.query(MediaStore.setIncludePending(coll), proj, sel, args, null)
-                    }
-                    c?.use {
-                        while (it.moveToNext()) {
-                            if (it.getLong(1) >= before) continue
-                            val dname = it.getString(2).orEmpty()
-                            val uri = ContentUris.withAppendedId(coll, it.getLong(0))
-                            val uriStr = uri.toString()
-                            if (uriStr in handled || uriStr in alreadyQuarantined) continue
-                            if (!coll.toString().contains("video")) {
-                                // Pending image stub: delete 0-byte stubs, validate and publish readable screenshots.
-                                val imgCheck = runCatching {
-                                    ctx.contentResolver.openFileDescriptor(uri, "r")?.use { fd ->
-                                        val sz = fd.statSize
-                                        if (sz <= 0L) return@use 0
-                                        val opts = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                                        android.graphics.BitmapFactory.decodeFileDescriptor(fd.fileDescriptor, null, opts)
-                                        if (opts.outWidth > 0 && opts.outHeight > 0) 1 else -1
-                                    } ?: 0
-                                }.getOrDefault(-1)
-                                when (imgCheck) {
-                                    0 -> runCatching { ctx.contentResolver.delete(uri, null, null) }
-                                    1 -> runCatching {
-                                        ctx.contentResolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
-                                    }
-                                    // -1: non-empty but unreadable -> leave intact (never silently delete non-empty user data).
-                                }
-                                continue
-                            }
-                            when (recoverStoreUri(ctx, uri, dname)) {
-                                RecoverOutcome.RECOVERED -> saved++
-                                RecoverOutcome.QUARANTINED -> {
-                                    quarantined++
-                                    RecoveryJournal.track(ctx, RecoveryJournal.Entry(
-                                        sessionId = "orphan",
-                                        uri = uriStr,
-                                        name = dname,
-                                        where = Item.Where.STORE,
-                                        startedAtSec = it.getLong(1),
-                                        state = RecoveryJournal.State.QUARANTINED,
-                                    ))
-                                }
-                                RecoverOutcome.EMPTY_REMOVED, RecoverOutcome.MISSING -> {}
-                            }
-                        }
-                    }
-                }
-            }
-        } finally {
-            com.zenkai.recorder.rec.Rec.set(ctx) {
-                if (it.phase == com.zenkai.recorder.rec.Phase.RECOVERING) it.copy(phase = com.zenkai.recorder.rec.Phase.IDLE) else it
-            }
-        }
-        return RecoverySummary(saved, quarantined)
-    }
-
-    private enum class RecoverOutcome { RECOVERED, EMPTY_REMOVED, MISSING, QUARANTINED }
-
-    private fun noteRecovered(ctx: Context, dname: String) {
-        val name = dname.removeSuffix("_zk.mp4").let { n -> if (n.endsWith(".mp4")) n else "$n.mp4" }
-        val app = ctx.applicationContext as? com.zenkai.recorder.App ?: return
-        app.scope.launch { app.settings.update { p -> p.copy(recovered = p.recovered + name) } }
-    }
-
-    private fun recoverStoreUri(ctx: Context, uri: Uri, dname: String): RecoverOutcome {
-        if (Build.VERSION.SDK_INT < 29) return RecoverOutcome.MISSING
-        val pfd = runCatching { ctx.contentResolver.openFileDescriptor(uri, "r") }.getOrNull() ?: return RecoverOutcome.MISSING
-        val (size, plays) = pfd.use { fd ->
-            val sz = runCatching { fd.statSize }.getOrDefault(0L)
-            sz to (sz > 0L && validateFd(fd.fileDescriptor, sz))
-        }
-        if (size <= 0L) {
-            runCatching { ctx.contentResolver.delete(uri, null, null) }
-            return RecoverOutcome.EMPTY_REMOVED
-        }
-        if (!plays) return RecoverOutcome.QUARANTINED
-        runCatching {
-            ctx.contentResolver.openFileDescriptor(uri, "rw")?.use { fd ->
-                if (Remux.fragmented(fd.fileDescriptor)) {
-                    com.zenkai.recorder.rec.engine.Mp4Duration.patch(fd.fileDescriptor, com.zenkai.recorder.rec.engine.Mp4Duration.measure(fd.fileDescriptor) + 33_000)
-                }
-            }
-        }
-        val coll = MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-        val remuxed = runCatching { classicStore(ctx, coll, uri) }.getOrNull()
-        if (remuxed != null) {
-            noteRecovered(ctx, dname)
-            return RecoverOutcome.RECOVERED
-        }
-        val published = runCatching {
-            ctx.contentResolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null) > 0
-        }.getOrDefault(false)
-        if (published) {
-            noteRecovered(ctx, dname)
-            return RecoverOutcome.RECOVERED
-        }
-        return RecoverOutcome.QUARANTINED
-    }
-
-    private fun recoverTreeUri(ctx: Context, treeStr: String, uri: Uri, dname: String): RecoverOutcome {
-        val pfd = runCatching { ctx.contentResolver.openFileDescriptor(uri, "r") }.getOrNull() ?: return RecoverOutcome.MISSING
-        val (size, plays) = pfd.use { fd ->
-            val sz = runCatching { fd.statSize }.getOrDefault(0L)
-            sz to (sz > 0L && validateFd(fd.fileDescriptor, sz))
-        }
-        if (size <= 0L) {
-            runCatching { DocumentsContract.deleteDocument(ctx.contentResolver, uri) }
-            return RecoverOutcome.EMPTY_REMOVED
-        }
-        if (!plays) return RecoverOutcome.QUARANTINED
-        runCatching {
-            ctx.contentResolver.openFileDescriptor(uri, "rw")?.use { fd ->
-                if (Remux.fragmented(fd.fileDescriptor)) {
-                    com.zenkai.recorder.rec.engine.Mp4Duration.patch(fd.fileDescriptor, com.zenkai.recorder.rec.engine.Mp4Duration.measure(fd.fileDescriptor) + 33_000)
-                }
-            }
-        }
-        runCatching { classicTree(ctx, treeStr, uri, dname) }
-        noteRecovered(ctx, dname)
-        return RecoverOutcome.RECOVERED
-    }
-
-    private fun recoverDirectFile(ctx: Context, filePath: String, dname: String): RecoverOutcome {
-        if (filePath.isBlank()) return RecoverOutcome.MISSING
-        val f = File(filePath)
-        if (!f.exists()) return RecoverOutcome.MISSING
-        val size = f.length()
-        if (size <= 0L) {
-            runCatching { f.delete() }
-            return RecoverOutcome.EMPTY_REMOVED
-        }
-        val plays = runCatching {
-            ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
-                validateFd(fd.fileDescriptor, size)
-            }
-        }.getOrDefault(false)
-        if (!plays) return RecoverOutcome.QUARANTINED
-        runCatching {
-            ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_WRITE).use { fd ->
-                if (Remux.fragmented(fd.fileDescriptor)) {
-                    com.zenkai.recorder.rec.engine.Mp4Duration.patch(fd.fileDescriptor, com.zenkai.recorder.rec.engine.Mp4Duration.measure(fd.fileDescriptor) + 33_000)
-                }
-            }
-        }
-        val finalFile = runCatching { classicFile(ctx, f) }.getOrDefault(f)
-        scan(ctx, finalFile, VIDEO)?.let { Reports.move(ctx, Uri.fromFile(finalFile), it) }
-        noteRecovered(ctx, dname.ifBlank { finalFile.name })
-        return RecoverOutcome.RECOVERED
-    }
+    /** Recovers unfinished recordings left behind by a sudden stop across MediaStore, SAF, and direct files. */
+    fun recoverAll(ctx: Context, before: Long): RecoverySummary = StorageRecovery.recoverAll(ctx, before)
 
     // ---------- library ----------
 

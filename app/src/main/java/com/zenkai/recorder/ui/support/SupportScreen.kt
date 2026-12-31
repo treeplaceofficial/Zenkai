@@ -4,9 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
-import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -267,49 +265,7 @@ fun SupportScreen(
         confirmButton = { TextButton(onClick = { permsDialog = false }) { Text(stringResource(R.string.close)) } },
     )
 
-    if (bgDialog) com.zenkai.recorder.ui.ZenkaiGlassDialog(
-        onDismissRequest = { bgDialog = false },
-        title = { Text(stringResource(R.string.s_back)) },
-        text = {
-            if (Build.VERSION.SDK_INT >= 28) {
-                ItemRow(Icons.Outlined.RestartAlt, stringResource(R.string.st_bg), null, onClick = { Phone.openApp(ctx) }, value = stringResource(if (bgStates.first) R.string.st_bg_no else R.string.st_bg_ok), bad = bgStates.first, good = !bgStates.first)
-            }
-            ItemRow(Icons.Outlined.BatterySaver, stringResource(R.string.st_doze), null, value = stringResource(if (bgStates.second) R.string.st_doze_ok else R.string.st_doze_no), good = bgStates.second, warn = !bgStates.second, onClick = {
-                if (!openIntent(ctx, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))) Phone.openApp(ctx)
-            })
-            ItemRow(Icons.Outlined.BatterySaver, stringResource(R.string.st_save), null, value = stringResource(if (bgStates.third) R.string.st_save_on else R.string.st_save_off), bad = bgStates.third, good = !bgStates.third, onClick = {
-                if (!openIntent(ctx, Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS))) Phone.openApp(ctx)
-            })
-            for (r in Phone.found.entry.rows) {
-                val status = remember(resumed, r.kind) { Phone.oemStatus(ctx, r.kind) }
-                val statusLabel = when (status) {
-                    true -> stringResource(R.string.bg_state_on)
-                    false -> stringResource(R.string.bg_state_off)
-                    null -> if (r.kind == Firmware.Kind.RECENTS) stringResource(R.string.bg_state_tip) else stringResource(R.string.check_manually)
-                }
-                val subText = when (status) {
-                    true -> null
-                    false -> Phone.pathHint(ctx, r)
-                    null -> Phone.where(ctx, r)
-                }
-                ItemRow(
-                    icon = when (r.kind) {
-                        Firmware.Kind.BATTERY -> Icons.Outlined.BatterySaver
-                        Firmware.Kind.RECENTS -> Icons.Outlined.PushPin
-                        Firmware.Kind.POPUP -> Icons.Outlined.Layers
-                        else -> Icons.Outlined.RestartAlt
-                    },
-                    title = Phone.title(ctx, r.kind),
-                    sub = subText,
-                    value = statusLabel,
-                    good = status == true,
-                    warn = status == false,
-                    onClick = if (r.kind == Firmware.Kind.RECENTS) null else ({ Phone.open(ctx, r) }),
-                )
-            }
-        },
-        confirmButton = { TextButton(onClick = { bgDialog = false }) { Text(stringResource(R.string.close)) } },
-    )
+    if (bgDialog) OemReadinessWizardDialog(resumed = resumed, onDismiss = { bgDialog = false })
 
     if (changes) com.zenkai.recorder.ui.ZenkaiGlassDialog(
         onDismissRequest = { changes = false },

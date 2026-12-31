@@ -886,4 +886,12 @@
     <string name="exit_freezer">Frozen in background by the system</string>
     <string name="exit_pkg_state">App state changed</string>
     <string name="exit_pkg_updated">应用已更新</string>
+    <string name="audio_ducking">人声闪避</string>
+    <string name="audio_ducking_sub">麦克风说话时平滑降低应用和游戏音量</string>
+    <string name="mic_gate">噪声门与柔化限幅</string>
+    <string name="mic_gate_sub">在停顿时消除底噪并防止人声爆音削波</string>
+    <string name="oem_wizard_title">后台录制就绪检查</string>
+    <string name="oem_wizard_progress">已就绪 %1$d/%2$d</string>
+    <string name="oem_wizard_all_ok">所有已检测的系统设置均适合长时间稳定录制。</string>
+    <string name="oem_wizard_fix_hint">点击高亮项前往对应系统设置，完成后返回此处即可刷新。</string>
 </resources>

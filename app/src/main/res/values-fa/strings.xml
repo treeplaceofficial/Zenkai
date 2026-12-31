@@ -888,4 +888,12 @@
     <string name="exit_freezer">Frozen in background by the system</string>
     <string name="exit_pkg_state">App state changed</string>
     <string name="exit_pkg_updated">App was updated</string>
+    <string name="audio_ducking">کاهش خودکار صدا</string>
+    <string name="audio_ducking_sub">هنگام صحبت در میکروفون صدای برنامه را به‌نرمی کم می‌کند</string>
+    <string name="mic_gate">دروازه نویز و محدودکننده نرم</string>
+    <string name="mic_gate_sub">نویز محیط را در مکث‌ها حذف می‌کند و از اشباع صدا جلوگیری می‌کند</string>
+    <string name="oem_wizard_title">آمادگی اجرا در پس‌زمینه</string>
+    <string name="oem_wizard_progress">%1$d از %2$d آماده</string>
+    <string name="oem_wizard_all_ok">همه تنظیمات بررسی‌شده سیستم برای ضبط طولانی آماده هستند.</string>
+    <string name="oem_wizard_fix_hint">برای باز کردن تنظیمات سیستم روی هر مورد مشخص‌شده بزنید و سپس به اینجا برگردید.</string>
 </resources>

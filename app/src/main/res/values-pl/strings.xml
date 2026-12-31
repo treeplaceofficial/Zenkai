@@ -894,4 +894,12 @@
     <string name="exit_freezer">Frozen in background by the system</string>
     <string name="exit_pkg_state">App state changed</string>
     <string name="exit_pkg_updated">App was updated</string>
+    <string name="audio_ducking">Automatyczne ściszanie</string>
+    <string name="audio_ducking_sub">Płynnie ścisza dźwięk aplikacji, gdy mówisz do mikrofonu</string>
+    <string name="mic_gate">Bramka szumów i miękki limiter</string>
+    <string name="mic_gate_sub">Wycisza szum tła w przerwach i chroni głos przed przesterowaniem</string>
+    <string name="oem_wizard_title">Gotowość pracy w tle</string>
+    <string name="oem_wizard_progress">Gotowe: %1$d z %2$d</string>
+    <string name="oem_wizard_all_ok">Wszystkie sprawdzone ustawienia systemowe są gotowe do długiego nagrywania.</string>
+    <string name="oem_wizard_fix_hint">Stuknij wyróżniony element, aby otworzyć ustawienie systemowe, a potem wróć tutaj.</string>
 </resources>

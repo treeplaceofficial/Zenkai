@@ -80,9 +80,16 @@ object Phone {
     fun freed(ctx: Context) = ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)
     fun restricted(ctx: Context) = Build.VERSION.SDK_INT >= 28 && ctx.getSystemService(ActivityManager::class.java).isBackgroundRestricted
 
+    fun openNotifications(ctx: Context) {
+        val i = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (runCatching { ctx.startActivity(i) }.isFailure) openApp(ctx)
+    }
+
     private fun isXiaomiFamily(): Boolean {
         val id = found.entry.id
-        if (id == "hyperos" || id == "miui") return true
+        if (id == "xiaomi" || id == "hyperos" || id == "miui") return true
         val m = (Build.MANUFACTURER ?: "").lowercase()
         val b = (Build.BRAND ?: "").lowercase()
         return "xiaomi" in m || "redmi" in m || "poco" in m || "xiaomi" in b || "redmi" in b || "poco" in b
