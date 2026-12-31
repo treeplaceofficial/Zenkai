@@ -103,6 +103,7 @@ private fun shareApp(ctx: Context) {
 
 @Composable
 fun SupportScreen(
+    onOpenDiagnostics: () -> Unit = {},
     wide: Boolean = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600,
 ) {
     val ctx = LocalContext.current
@@ -116,7 +117,6 @@ fun SupportScreen(
     var firmwares by remember { mutableStateOf(false) }
     var report by remember { mutableStateOf<String?>(null) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    var diag by remember { mutableStateOf(false) }
     var updates by remember { mutableStateOf(false) }
     var permsDialog by remember { mutableStateOf(false) }
     var bgDialog by remember { mutableStateOf(false) }
@@ -168,7 +168,7 @@ fun SupportScreen(
             // 1. Помощь (Section 9.2)
             Header(stringResource(R.string.h_help))
             Group {
-                ItemRow(Icons.Outlined.MonitorHeart, stringResource(R.string.diag), stringResource(R.string.diag_sub), onClick = { diag = true }, chevron = true)
+                ItemRow(Icons.Outlined.MonitorHeart, stringResource(R.string.diag), stringResource(R.string.diag_sub), onClick = onOpenDiagnostics, chevron = true)
                 val last = remember(resumed) { Crash.lastError(ctx) }
                 ItemRow(
                     Icons.Outlined.BugReport,
@@ -325,7 +325,6 @@ fun SupportScreen(
             },
         )
     }
-    if (diag) DiagnosticsScreen { diag = false }
     error?.let { text ->
         com.zenkai.recorder.ui.ZenkaiGlassDialog(
             onDismissRequest = { error = null },

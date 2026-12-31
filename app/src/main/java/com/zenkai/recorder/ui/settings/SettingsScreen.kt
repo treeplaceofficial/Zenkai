@@ -14,11 +14,9 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
@@ -26,7 +24,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material.icons.outlined.Crop
 import androidx.compose.material.icons.outlined.SettingsVoice
 import androidx.compose.material.icons.outlined.Thermostat
@@ -51,9 +48,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.rememberScrollState
@@ -118,7 +115,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -184,128 +180,88 @@ private const val LOOK = 11
 /** Changes a video value by hand: the profile becomes "own". */
 internal fun own(change: (Prefs) -> Prefs) = save { change(it).copy(profile = 0) }
 
+private fun titleForSettingsPage(pg: Int): Int = when (pg) {
+    VIDEO -> R.string.h_video
+    SOUND -> R.string.h_audio
+    CONTROL -> R.string.h_control
+    MAGIC -> R.string.magic
+    CAMERA -> R.string.h_camera
+    LOGO -> R.string.logo
+    BANNER -> R.string.banner
+    FILES -> R.string.h_files
+    ISLAND -> R.string.h_island
+    LOOK -> R.string.h_look
+    else -> R.string.tab_settings
+}
+
 @Composable
 fun SettingsScreen(
-    onSubPageChange: (Boolean) -> Unit = {},
+    onOpenSection: (Int) -> Unit = {},
     wide: Boolean = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600,
 ) {
-    var page by rememberSaveable { mutableIntStateOf(MAIN) }
-    val isRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
-    val overlayHost = com.zenkai.recorder.ui.LocalZenkaiOverlayHost.current
-    var backProgress by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
-
-    androidx.activity.compose.PredictiveBackHandler(
-        enabled = page != MAIN && overlayHost?.hasDialog != true && overlayHost?.hasFullScreen != true,
-    ) { progress ->
-        try {
-            progress.collect { backEvent ->
-                backProgress = backEvent.progress.coerceIn(0f, 1f)
-            }
-            backProgress = 0f
-            page = MAIN
-        } catch (_: kotlinx.coroutines.CancellationException) {
-            backProgress = 0f
-        }
-    }
-
-    androidx.compose.runtime.LaunchedEffect(page) {
-        backProgress = 0f
-        onSubPageChange(page != MAIN)
-    }
-    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { onSubPageChange(false) } }
-
-    fun titleFor(pg: Int): Int = when (pg) {
-        VIDEO -> R.string.h_video
-        SOUND -> R.string.h_audio
-        CONTROL -> R.string.h_control
-        MAGIC -> R.string.magic
-        CAMERA -> R.string.h_camera
-        LOGO -> R.string.logo
-        BANNER -> R.string.banner
-        FILES -> R.string.h_files
-        ISLAND -> R.string.h_island
-        LOOK -> R.string.h_look
-        else -> R.string.tab_settings
-    }
-
     val busy by remember { Rec.state.map { it.busy }.distinctUntilChanged() }.collectAsState(initial = false)
     val mainScroll = rememberScrollState()
+    val navBottom = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        AnimatedContent(
-            targetState = page,
-            transitionSpec = {
-                val forward = targetState != MAIN
-                if (forward) {
-                    com.zenkai.recorder.ui.ZenkaiMotion.nestedEnter(isRtl) togetherWith
-                        com.zenkai.recorder.ui.ZenkaiMotion.parentParallaxExit(isRtl)
-                } else {
-                    com.zenkai.recorder.ui.ZenkaiMotion.parentParallaxPopEnter(isRtl) togetherWith
-                        com.zenkai.recorder.ui.ZenkaiMotion.nestedPopExit(isRtl)
+    Column(Modifier.fillMaxSize()) {
+        TopBar(title = stringResource(R.string.tab_settings))
+        Column(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(mainScroll)
+                .padding(bottom = if (wide) 32.dp else navBottom + com.zenkai.recorder.ui.FloatingDockBottomClearance),
+        ) {
+            if (busy) Note(stringResource(R.string.settings_busy))
+            Main { onOpenSection(it) }
+        }
+    }
+}
+
+/** Nested Settings sub-page hosted inside the root NavHost (100% opaque Push/Pop above nav bar/rail). */
+@Composable
+fun SettingsSubScreen(
+    page: Int,
+    onBack: () -> Unit,
+) {
+    val busy by remember { Rec.state.map { it.busy }.distinctUntilChanged() }.collectAsState(initial = false)
+    val pageScroll = rememberScrollState()
+    val navBottom = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        TopBar(
+            title = stringResource(titleForSettingsPage(page)),
+            nav = {
+                IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back))
                 }
             },
-            label = "settingsPage",
-        ) { pg ->
-            val navBottom = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-            val isSub = pg != MAIN
-            val pageScroll = if (isSub) rememberScrollState() else mainScroll
-
-            val pageMod = Modifier
-                .fillMaxSize()
-                .then(
-                    if (isSub && backProgress > 0f) {
-                        Modifier.graphicsLayer {
-                            val dir = if (isRtl) -1f else 1f
-                            translationX = size.width * 0.14f * backProgress * dir
-                            val s = 1f - 0.03f * backProgress
-                            scaleX = s
-                            scaleY = s
-                        }
-                    } else {
-                        Modifier
-                    },
-                )
-                .background(MaterialTheme.colorScheme.background)
-
-            Column(pageMod) {
-                TopBar(
-                    title = stringResource(titleFor(pg)),
-                    nav = if (!isSub) null else ({
-                        IconButton(onClick = { page = MAIN }) {
-                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back))
-                        }
-                    }),
-                )
-                val scrollMod = if (isSub) {
-                    Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .navigationBarsPadding()
-                        .imePadding()
-                        .verticalScroll(pageScroll)
-                        .padding(bottom = 24.dp)
-                } else {
-                    Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .verticalScroll(pageScroll)
-                        .padding(bottom = if (wide) 32.dp else navBottom + com.zenkai.recorder.ui.FloatingDockBottomClearance)
-                }
-                Column(scrollMod) {
-                    if (busy) Note(stringResource(R.string.settings_busy))
-                    when (pg) {
-                        VIDEO -> Video()
-                        SOUND -> Sound()
-                        CONTROL -> Control()
-                        MAGIC -> Magic()
-                        CAMERA -> Camera()
-                        LOGO -> Logo()
-                        BANNER -> Banner()
-                        FILES -> Files()
-                        ISLAND -> Group { Island(prefs()) }
-                        LOOK -> Look()
-                        else -> Main { page = it }
-                    }
+        )
+        Box(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .widthIn(max = com.zenkai.recorder.ui.theme.ZenkaiDesignGrid.SettingsMaxWidth)
+                    .imePadding()
+                    .verticalScroll(pageScroll)
+                    .padding(bottom = navBottom + 28.dp),
+            ) {
+                if (busy) Note(stringResource(R.string.settings_busy))
+                when (page) {
+                    VIDEO -> Video()
+                    SOUND -> Sound()
+                    CONTROL -> Control()
+                    MAGIC -> Magic()
+                    CAMERA -> Camera()
+                    LOGO -> Logo()
+                    BANNER -> Banner()
+                    FILES -> Files()
+                    ISLAND -> Group { Island(prefs()) }
+                    LOOK -> Look()
+                    else -> Main {}
                 }
             }
         }

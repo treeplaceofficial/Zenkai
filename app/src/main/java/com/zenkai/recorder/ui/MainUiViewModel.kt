@@ -69,7 +69,6 @@ class MainUiViewModel(
 ) : ViewModel() {
     companion object {
         private const val KEY_TAB = "selected_tab"
-        private const val KEY_SETTINGS_SUB = "settings_sub_open"
     }
 
     val overlayHost = ZenkaiOverlayHostState()
@@ -81,16 +80,8 @@ class MainUiViewModel(
     val initialTab: Int
         get() = (savedState.get<Int>(KEY_TAB) ?: 0).coerceIn(0, 3)
 
-    var settingsSubOpen by mutableStateOf(savedState.get<Boolean>(KEY_SETTINGS_SUB) ?: false)
-        private set
-
     fun onTabSelected(index: Int) {
         savedState[KEY_TAB] = index.coerceIn(0, 3)
-    }
-
-    fun onSettingsSubChanged(open: Boolean) {
-        settingsSubOpen = open
-        savedState[KEY_SETTINGS_SUB] = open
     }
 
     fun openViewer(request: ViewerRequest) {

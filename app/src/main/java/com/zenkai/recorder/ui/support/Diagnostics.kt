@@ -10,16 +10,24 @@ import android.view.Display
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -29,7 +37,6 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,9 +45,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zenkai.recorder.App
 import com.zenkai.recorder.BuildConfig
@@ -57,22 +67,22 @@ import com.zenkai.recorder.rec.engine.AudioCapture
 import com.zenkai.recorder.rec.engine.DeviceCapabilitiesRepository
 import com.zenkai.recorder.rec.engine.PhoneTest
 import com.zenkai.recorder.rec.engine.Quality
-import com.zenkai.recorder.ui.Header
 import com.zenkai.recorder.ui.TopBar
 import com.zenkai.recorder.ui.codecName
 import com.zenkai.recorder.ui.fmtDate
 import com.zenkai.recorder.ui.fmtDur
 import com.zenkai.recorder.ui.fmtSize
 import com.zenkai.recorder.ui.openIntent
+import com.zenkai.recorder.ui.theme.ZenkaiTokens
 import java.util.Locale
 
 /**
  * Human-first Diagnostics («Что держит телефон»):
- * 1. Readiness (permissions, battery, storage) at the very top
+ * 1. Readiness (permissions, battery, storage)
  * 2. Device (marketing name + screen + refresh rate)
- * 3. Codecs & actual container protection (fMP4 vs classic MP4, non-breaking `\u00A0✓`)
+ * 3. Codecs & actual container protection (practical display-capped limits, raw HAL values under Technical spoiler)
  * 4. Audio (deduplicated human-readable microphone summary)
- * 5. Collapsible Technical Details (raw model code, encoder names, LTPO modes, sessions)
+ * 5. Collapsible Technical Details (raw model code, raw VideoCapabilities FPS/bitrates, LTPO modes, sessions)
  *
  * Full report is still included when the user explicitly taps Share (without local filenames).
  */
@@ -81,7 +91,34 @@ object Diagnostics {
 
     private fun mbps(bps: Int) = String.format(Locale.US, "%.0f", bps / 1e6)
 
-    private fun humanEncoders(ctx: Context, sw: Int, sh: Int, hz: Int, p: Prefs): List<String> {
+    /** Practical recording resolution tier for hardware encoders (capped at 4K). */
+    internal fun practicalHardwareTier(width: Int, height: Int): String {
+        val longSide = maxOf(width, height)
+        val shortSide = minOf(width, height)
+        return when {
+            longSide >= 3840 || shortSide >= 2160 -> "4K"
+            longSide >= 2560 || shortSide >= 1440 -> "1440p"
+            longSide >= 1920 || shortSide >= 1080 -> "1080p"
+            longSide >= 1280 || shortSide >= 720 -> "720p"
+            else -> "${shortSide.coerceAtLeast(360)}p"
+        }
+    }
+
+    /** Practical real-time screen recording tier for software encoders (capped at 720p). */
+    internal fun practicalSoftwareTier(width: Int, height: Int): String {
+        val longSide = maxOf(width, height)
+        val shortSide = minOf(width, height)
+        return if (longSide >= 1280 || shortSide >= 720) "720p" else "${shortSide.coerceAtLeast(360)}p"
+    }
+
+    /** Caps raw MediaCodec VideoCapabilities FPS ceilings (e.g. 312/960 FPS) to the real display refresh rate. */
+    internal fun practicalHardwareFps(reportedFps: Int, displayMaxHz: Int): Int {
+        val displayCap = displayMaxHz.coerceIn(60, 240)
+        val normalized = if (reportedFps > 0) reportedFps else 60
+        return minOf(normalized, displayCap)
+    }
+
+    private fun humanEncoders(ctx: Context, sw: Int, sh: Int, hz: Int, maxHz: Int, p: Prefs): List<String> {
         val out = ArrayList<String>()
         val capsList = DeviceCapabilitiesRepository.inspectEncoders(sw, sh, hz)
         val byCodec = capsList.groupBy { it.codecName }
@@ -92,9 +129,15 @@ object Diagnostics {
                 out += "$label — " + ctx.getString(R.string.d_none)
                 continue
             }
-            val kind = ctx.getString(if (best.hardware) R.string.d_hw else R.string.d_sw)
-            val check = if (best.hardware) "\u00A0✓" else ""
-            out += "$label ($kind) — ${best.maxSupportedWidth}×${best.maxSupportedHeight}, ${best.maxFpsAtScreen}\u00A0FPS$check"
+            out += if (best.hardware) {
+                val tier = practicalHardwareTier(best.maxSupportedWidth, best.maxSupportedHeight)
+                val fps = practicalHardwareFps(best.maxFpsAtScreen, maxHz)
+                ctx.getString(R.string.d_codec_hw, label, tier, fps)
+            } else {
+                val tier = practicalSoftwareTier(best.maxSupportedWidth, best.maxSupportedHeight)
+                val swLabel = ctx.getString(R.string.d_sw)
+                ctx.getString(R.string.d_codec_sw, label, tier, swLabel)
+            }
         }
         // ZK-02: transparent container protection level based on actual active configuration.
         val activeCodecAv1 = !p.codecAuto && p.av1
@@ -166,7 +209,7 @@ object Diagnostics {
         )
 
         // 3. Human-readable codecs & container protection
-        res += Part(ctx.getString(R.string.d_video), humanEncoders(ctx, sw, sh, hz, p))
+        res += Part(ctx.getString(R.string.d_video), humanEncoders(ctx, sw, sh, hz, maxHz, p))
 
         // 4. Clean audio summary (deduplicated mic count instead of raw model code duplicates)
         val inputs = AudioCapture.inputs(ctx)
@@ -237,80 +280,162 @@ object Diagnostics {
     fun text(parts: List<Part>): String = parts.joinToString("\n\n") { part -> part.title.uppercase() + "\n" + part.lines.joinToString("\n") }
 }
 
+private val DiagCardOuterShape = RoundedCornerShape(ZenkaiTokens.CardRadius)
+private val DiagCardInnerShape = RoundedCornerShape(ZenkaiTokens.CardRadius - 1.dp)
+
+@Composable
+private fun DiagnosticsSectionCard(
+    part: Diagnostics.Part,
+    modifier: Modifier = Modifier,
+    subtleText: Boolean = false,
+) {
+    Column(modifier = modifier) {
+        Text(
+            text = part.title,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 8.dp)
+                .semantics { heading() },
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(DiagCardOuterShape)
+                .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
+                .padding(ZenkaiTokens.Hairline)
+                .clip(DiagCardInnerShape),
+            verticalArrangement = Arrangement.spacedBy(1.dp),
+        ) {
+            for (line in part.lines) {
+                Text(
+                    text = line,
+                    style = if (subtleText) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
+                    color = if (subtleText) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Diagnostics sub-screen hosted directly inside the root NavHost (100% opaque Push/Pop).
+ * Displays sections in Support-style rounded cards, adapts to 2 columns in landscape,
+ * and pads bottom content cleanly above system navigation bars while staying edge-to-edge.
+ */
 @Composable
 fun DiagnosticsScreen(onClose: () -> Unit) {
     val ctx = LocalContext.current
-    val parts = remember { Diagnostics.parts(ctx) }
+    val cfg = LocalConfiguration.current
+    val wide = cfg.screenWidthDp >= 600
+    val parts = remember(cfg.orientation, cfg.screenWidthDp, cfg.screenHeightDp) { Diagnostics.parts(ctx) }
     val summaryParts = remember(parts) { parts.filterNot { it.technical } }
     val technicalParts = remember(parts) { parts.filter { it.technical } }
     var showTechnical by remember { mutableStateOf(false) }
-    val isRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
-    com.zenkai.recorder.ui.ZenkaiFullScreenOverlay(onDismissRequest = onClose) {
-        var backProgress by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
-        androidx.activity.compose.PredictiveBackHandler(enabled = true) { progress ->
-            try {
-                progress.collect { backEvent ->
-                    backProgress = backEvent.progress.coerceIn(0f, 1f)
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        TopBar(
+            title = stringResource(R.string.diag),
+            nav = {
+                IconButton(onClick = onClose) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back))
                 }
-                backProgress = 0f
-                onClose()
-            } catch (_: kotlinx.coroutines.CancellationException) {
-                backProgress = 0f
+            },
+        ) {
+            // Only on the person's tap, and only this text: no video, sound or files.
+            IconButton(onClick = {
+                openIntent(
+                    ctx,
+                    Intent.createChooser(
+                        Intent(Intent.ACTION_SEND)
+                            .setType("text/plain")
+                            .putExtra(Intent.EXTRA_TEXT, Diagnostics.text(Diagnostics.parts(ctx, names = false))),
+                        null,
+                    ),
+                )
+            }) {
+                Icon(Icons.Rounded.Share, stringResource(R.string.d_share))
             }
         }
-        Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    val dir = if (isRtl) -1f else 1f
-                    translationX = size.width * 0.12f * backProgress * dir
-                    val s = 1f - 0.03f * backProgress
-                    scaleX = s
-                    scaleY = s
-                },
-            color = MaterialTheme.colorScheme.background,
-            contentColor = MaterialTheme.colorScheme.onBackground,
+
+        Box(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            Column(Modifier.fillMaxSize().navigationBarsPadding()) {
-                TopBar(stringResource(R.string.diag), nav = {
-                    IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back)) }
-                }) {
-                    // Only on the person's tap, and only this text: no video, sound or files.
-                    IconButton(onClick = {
-                        openIntent(ctx, Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Diagnostics.text(Diagnostics.parts(ctx, names = false))), null))
-                    }) { Icon(Icons.Rounded.Share, stringResource(R.string.d_share)) }
-                }
-                Column(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
-                        .animateContentSize(
-                            animationSpec = spring(
-                                dampingRatio = Spring.DampingRatioNoBouncy,
-                                stiffness = Spring.StiffnessMediumLow,
-                            ),
-                        )
-                        .padding(bottom = 24.dp),
-                ) {
-                    Text(
-                        stringResource(R.string.d_intro),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .widthIn(max = if (wide) 1120.dp else 640.dp)
+                    .verticalScroll(rememberScrollState())
+                    .animateContentSize(
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioNoBouncy,
+                            stiffness = Spring.StiffnessMediumLow,
+                        ),
                     )
-                    for (part in summaryParts) {
-                        Header(part.title)
-                        for (line in part.lines) {
-                            Text(line, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 5.dp))
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = navBottom + 28.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.d_intro),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
+                )
+
+                if (wide) {
+                    for (pair in summaryParts.chunked(2)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            DiagnosticsSectionCard(
+                                part = pair[0],
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (pair.size > 1) {
+                                DiagnosticsSectionCard(
+                                    part = pair[1],
+                                    modifier = Modifier.weight(1f),
+                                )
+                            } else {
+                                Spacer(Modifier.weight(1f))
+                            }
                         }
                     }
-                    if (technicalParts.isNotEmpty()) {
+                } else {
+                    for (part in summaryParts) {
+                        DiagnosticsSectionCard(
+                            part = part,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+
+                if (technicalParts.isNotEmpty()) {
+                    Spacer(Modifier.height(2.dp))
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(DiagCardOuterShape)
+                            .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
+                            .padding(ZenkaiTokens.Hairline)
+                            .clip(DiagCardInnerShape),
+                    ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .background(MaterialTheme.colorScheme.surfaceContainer)
                                 .clickable { showTechnical = !showTechnical }
-                                .padding(horizontal = 20.dp, vertical = 14.dp),
+                                .padding(horizontal = 16.dp, vertical = 14.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(
@@ -318,20 +443,22 @@ fun DiagnosticsScreen(onClose: () -> Unit) {
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                             )
-                            Spacer(Modifier.width(8.dp))
+                            Spacer(Modifier.width(10.dp))
                             Text(
                                 text = stringResource(R.string.d_sessions) + " / Technical",
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.primary,
                             )
                         }
-                        if (showTechnical) {
-                            for (part in technicalParts) {
-                                Header(part.title)
-                                for (line in part.lines) {
-                                    Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp))
-                                }
-                            }
+                    }
+
+                    if (showTechnical) {
+                        for (part in technicalParts) {
+                            DiagnosticsSectionCard(
+                                part = part,
+                                modifier = Modifier.fillMaxWidth(),
+                                subtleText = true,
+                            )
                         }
                     }
                 }

@@ -71,10 +71,10 @@ data class NavTab(
 )
 
 /** Extra bottom content padding so lists scroll cleanly above the floating dock. */
-val FloatingDockBottomClearance = 120.dp
+val FloatingDockBottomClearance = 144.dp
 
 /** Extra bottom content padding for VideosScreen (floating dock + FAB above it). */
-val FloatingDockFabBottomClearance = 180.dp
+val FloatingDockFabBottomClearance = 196.dp
 
 private val DockShape = RoundedCornerShape(32.dp)
 private val PillShape = RoundedCornerShape(26.dp)
@@ -133,17 +133,18 @@ fun FloatingGlassNavBar(
         label = "pillScale",
     )
 
-    val dockFill = cs.surfaceContainerHigh.copy(alpha = if (isLight) 0.95f else 0.94f)
+    // 100% opaque dock surface so scrolled card content never bleeds through tab icons/labels.
+    val dockFill = cs.surfaceContainerHigh
     val dockTopGloss = Brush.verticalGradient(
         colors = listOf(
-            cs.onSurface.copy(alpha = if (isLight) 0.06f else 0.09f),
+            cs.onSurface.copy(alpha = if (isLight) 0.05f else 0.08f),
             Color.Transparent,
         ),
     )
     val dockBorder = Brush.verticalGradient(
         colors = listOf(
-            cs.onSurface.copy(alpha = if (isLight) 0.16f else 0.22f),
-            cs.onSurface.copy(alpha = 0.05f),
+            cs.onSurface.copy(alpha = if (isLight) 0.16f else 0.24f),
+            cs.onSurface.copy(alpha = 0.06f),
         ),
     )
     val pillFill = Brush.verticalGradient(
@@ -168,12 +169,12 @@ fun FloatingGlassNavBar(
         view.performHapticFeedback(code)
     }
 
-    // Gradient reaches 100% opaque background before the bottom edge of the dock so list text
-    // never bleeds through the gap below the dock or behind 3-button system navigation bars.
+    // Backdrop reaches 100% opaque background before the top edge of the dock so scrolled card text
+    // never bleeds behind tab labels, under the dock gap, or behind 3-button system navigation bars.
     val bottomBackdrop = Brush.verticalGradient(
         0.00f to Color.Transparent,
-        0.34f to cs.background.copy(alpha = if (isLight) 0.86f else 0.90f),
-        0.52f to cs.background,
+        0.16f to cs.background.copy(alpha = 0.94f),
+        0.28f to cs.background,
         1.00f to cs.background,
     )
 
@@ -183,7 +184,7 @@ fun FloatingGlassNavBar(
             .background(bottomBackdrop)
             .navigationBarsPadding()
             .padding(horizontal = 16.dp)
-            .padding(top = 8.dp, bottom = 10.dp),
+            .padding(top = 14.dp, bottom = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         Box(

@@ -696,6 +696,8 @@
     <string name="d_hw">ہارڈویئر</string>
     <string name="d_sw">سافٹ ویئر</string>
     <string name="d_enc_line">%1$d×%2$d تک · اسکرین سائز پر %3$d FPS تک · %4$s میگابٹ/سیکنڈ تک · %5$s</string>
+    <string name="d_codec_hw">%1$s — %2$s تک، %3$d\u00A0FPS\u00A0✓</string>
+    <string name="d_codec_sw">%1$s — %2$s تک (%3$s)</string>
     <string name="d_audio">آواز</string>
     <string name="d_inner_yes">ایپ کی آواز: دستیاب (Android 10+) جب ایپ اجازت دے</string>
     <string name="d_inner_no">ایپ کی آواز: اس Android ورژن پر دستیاب نہیں</string>
