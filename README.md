@@ -65,21 +65,23 @@ See [`SECURITY.md`](SECURITY.md) for the full threat model and verification rule
 - Rotation handling without losing previously recorded segments, plus thermal and free-space monitoring.
 
 ### Audio
-- Modes: mute, microphone, internal audio (`AudioPlaybackCapture`, Android 10+), or both — mixed into one track (with soft limiter) or saved as **two separate audio tracks**.
-- Microphone input selector (built-in, wired, USB), independent source gain, sample rate, bitrate, and codec (`AAC-LC` / `HE-AAC`).
-- **Live microphone VU meter** before recording with dB level, silence/clipping/busy-mic warnings.
+- Modes: mute, microphone, internal audio (`AudioPlaybackCapture`, Android 10+), or both — mixed into one track or saved as **two separate audio tracks**.
+- **Studio DSP (`AudioDsp`):** voice-triggered **Auto-Ducking** (~−10 dB smooth app-audio dip while speaking), hysteresis **Noise Gate**, and **soft-knee peak limiter** preventing voice clipping even at up to 300% gain.
+- **Real-time volume balance:** live click-free microphone & app-sound sliders available both in Settings and inside the expanded Zenkai Dynamic Island during recording.
+- Microphone input selector (built-in, wired, USB), sample rate, bitrate, codec (`AAC-LC` / `HE-AAC`), and **live microphone VU meter** before recording with dB level and silence/clipping/busy-mic warnings.
 
 ### UI, Overlays & Navigation
 - **MD3 + Glass floating navigation dock** synced 1-to-1 with `HorizontalPager`, horizontal finger **scrubbing** with tick haptics, `NavHost` nested routing, and unified `ZenkaiOverlayHost` dialogs and bottom sheets (`alpha = 1.0f`, API 31+ `RenderEffect` blur).
 - 4 tabs (**Videos**, **Screenshots**, **Settings**, **Support**), 360° interface rotation, Light / Dark / pure AMOLED / Material You Dynamic Color themes, and 3 adaptive app icons.
-- **Zenkai Dynamic Island:** floating pill with live micro-waveform, timer, timeline, `FPS · codec` telemetry, hide-without-stopping, and accidental-stop confirmation.
+- **Zenkai Dynamic Island:** floating pill with live micro-waveform, timer, timeline, `FPS · codec` telemetry, live audio balance sliders, hide-without-stopping, and accidental-stop confirmation.
 - System notification and **Android 16+ Live Updates**, Quick Settings Tiles, facecam overlay, logo/text watermark, screen drawing, and timestamp markers.
 
 ### Reliability, Player & Tools
 - Atomic crash recovery (`RecoveryJournal` with `fd.sync()` + `.bak` backup) across `MediaStore`, SAF (`TREE`), and legacy `FILE` storage (Android 8–9), plus automatic recovery of pending screenshots.
-- Built-in HDR-safe Media3 video player (`SurfaceView` priority, 3.5 s auto-hiding HUD, priority gestures, VFR frame-by-frame stepping, real audio track selector) and 1x–5x screenshot viewer.
+- Two-tier RAM + disk thumbnail cache (`Thumbs`, `RGB_565`, bounded decoder pool, in-flight deduplication, look-ahead prefetch) + **Baseline & Startup Profiles** for smooth 120 Hz library scrolling.
+- Built-in Media3 video player (`SurfaceView` priority, OEM-neutral frosted-glass `VideoTimelineBar` scrubber with floating scrub preview and mark ticks, 3.5 s auto-hiding HUD, priority gestures, VFR frame-by-frame stepping, real audio track selector) and 1x–5x screenshot viewer.
 - Trimming in two modes: **Fast Remux** (GOP-aligned lossless) and **Exact Re-encode** (`Media3 Transformer` with MP4 edit-list trimming disabled and post-export physical sample verification), plus **Merge**, **M4A audio extraction**, **Frame Grab**, and **GIF** export.
-- Real permission & background-restriction checks (`PowerManager` and HyperOS/MIUI `AppOpsManager`).
+- Interactive **OEM Readiness Wizard** (`OemReadinessWizard`) with live checks for battery restrictions, Doze, Battery Saver, overlays, notifications, and OEM-specific autostart/background screens (HyperOS, One UI, ColorOS/OxygenOS/realme UI, OriginOS, MagicOS).
 
 ---
 
@@ -195,7 +197,7 @@ We transparently credit everyone who contributed to building Zenkai:
 | Contributor | Role & Contribution |
 | :--- | :--- |
 | **Raitorinkus** ([`@treeplaceofficial`](https://github.com/treeplaceofficial)) | Project author, repository owner, product direction, requirements, real-device testing, and release management |
-| **Antigravity** *(Google DeepMind)* | AI engineering contributor: reliability audits (P0/P1), `RecoveryJournal`, `SampleQueue`, `Mux`/`CaptureService`, 20-language localization, MD3 + Glass UI & 120 Hz optimization, CI/CD, and security |
+| **Antigravity** *(Google DeepMind)* | AI engineering contributor: reliability audits (P0/P1), `RecoveryJournal`, `SampleQueue`, `Mux`/`CaptureService`, 25-language localization, MD3 + Glass UI & 120 Hz optimization, CI/CD, and security |
 | **Claude** *(Anthropic)* | AI engineering contributor: early prototype, foundational components, and codebase iterations |
 
 ---
