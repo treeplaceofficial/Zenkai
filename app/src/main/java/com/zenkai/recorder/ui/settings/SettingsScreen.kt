@@ -388,7 +388,7 @@ private fun Look() {
             icon = Icons.Outlined.ScreenRotation,
             title = stringResource(R.string.ui_rotation),
             sub = stringResource(R.string.ui_rotation_hint),
-            on = p.uiAutoRotate,
+            checked = p.uiAutoRotate,
         ) { enabled ->
             save { it.copy(uiRotation = if (enabled) Prefs.UI_ROTATION_AUTO else Prefs.UI_ROTATION_LOCKED) }
         }
