@@ -420,6 +420,7 @@
     <string name="i_even_yes">De snelheid is stabiel</string>
     <string name="i_even_no">De snelheid varieert</string>
     <string name="i_even_off">%1$s · afwijking groter dan 10%%: %2$s%%</string>
+    <string name="i_vfr_note">Adaptieve VFR: langere intervallen op een stilstaand scherm besparen opslag en zijn geen framedrops</string>
     <string name="i_part_read">het begin is gelezen, %1$s</string>
     <string name="rp_copy">Rapport kopiëren</string>
     <string name="rp_copied">Het rapport is gekopieerd</string>

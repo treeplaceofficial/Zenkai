@@ -420,6 +420,7 @@
     <string name="i_even_yes">ریٹ مستحکم ہے</string>
     <string name="i_even_no">ریٹ بدلتا رہتا ہے</string>
     <string name="i_even_off">%1$s · 10%% سے زیادہ فرق: %2$s%%</string>
+    <string name="i_vfr_note">ایڈاپٹیو VFR: ساکن اسکرین پر طویل وقفے اسٹوریج بچاتے ہیں اور فریم ڈراپس نہیں ہیں</string>
     <string name="i_part_read">ابتدائی حصہ پڑھا گیا، %1$s</string>
     <string name="rp_copy">رپورٹ کاپی کریں</string>
     <string name="rp_copied">رپورٹ کاپی ہو گئی</string>

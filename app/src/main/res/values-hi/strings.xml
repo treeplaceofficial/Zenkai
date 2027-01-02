@@ -420,6 +420,7 @@
     <string name="i_even_yes">दर स्थिर है</string>
     <string name="i_even_no">दर बदलती है</string>
     <string name="i_even_off">%1$s · 10%% से अधिक विचलन: %2$s%%</string>
+    <string name="i_vfr_note">अनुकूली VFR: स्थिर स्क्रीन पर लंबे अंतराल स्टोरेज बचाते हैं और फ़्रेम ड्रॉप नहीं हैं</string>
     <string name="i_part_read">शुरुआत पढ़ी गई, %1$s</string>
     <string name="rp_copy">रिपोर्ट कॉपी करें</string>
     <string name="rp_copied">रिपोर्ट कॉपी की गई</string>

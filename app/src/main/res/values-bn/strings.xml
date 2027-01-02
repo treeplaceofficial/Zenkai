@@ -420,6 +420,7 @@
     <string name="i_even_yes">হার স্থিতিশীল</string>
     <string name="i_even_no">হার পরিবর্তিত হয়</string>
     <string name="i_even_off">%1$s · 10%%-এর বেশি বিচ্যুতি: %2$s%%</string>
+    <string name="i_vfr_note">অ্যাডাপ্টিভ VFR: স্থির স্ক্রিনে বড় বিরতি স্টোরেজ বাঁচায় এবং এগুলো ফ্রেম ড্রপ নয়</string>
     <string name="i_part_read">শুরুর অংশ পড়া হয়েছে, %1$s</string>
     <string name="rp_copy">প্রতিবেদন কপি করুন</string>
     <string name="rp_copied">প্রতিবেদন কপি হয়েছে</string>

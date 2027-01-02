@@ -124,22 +124,24 @@ class AudioCapture(
 
     /** Opens what can be opened. False when there is no sound at all. */
     fun prepare(): Boolean {
+        val eff = p.withEffectiveAudio()
+        if (!eff.hasAudio) return false
         if (ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             note = NOTE_NO_PERMISSION
             return false
         }
-        if (p.needsMic) {
+        if (eff.needsMic) {
             micSrc = openMic()?.let { Source(true, it) }
             if (micSrc == null) note = NOTE_NO_MIC
         }
-        if (p.needsInner) {
+        if (eff.needsInner) {
             innerSrc = openInner()?.let { Source(false, it) }
             if (innerSrc == null) note = NOTE_NO_INNER
         }
         if (micSrc == null && innerSrc == null) return false
         enc = encoder()
         if (enc == null) { releaseRecords(); return false }
-        if (p.split && micSrc != null && innerSrc != null) enc2 = encoder()
+        if (eff.split && micSrc != null && innerSrc != null) enc2 = encoder()
         return true
     }
 
@@ -149,7 +151,10 @@ class AudioCapture(
         enc2?.start()
         listOfNotNull(micSrc, innerSrc).forEach { s -> runCatching { s.rec?.startRecording() }.onFailure { Log.w(TAG, "start", it) } }
         running = true
-        thread = Thread({ loop(e, enc2) }, "rec-audio").apply { priority = Thread.MAX_PRIORITY; start() }
+        thread = Thread({
+            runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_AUDIO) }
+            loop(e, enc2)
+        }, "ZenkaiAudioCaptureThread").apply { priority = Thread.MAX_PRIORITY; start() }
     }
 
     /** Something worth a line in the report: "mic_lost", "mic_back", "inner_lost", "inner_back". */
@@ -199,15 +204,17 @@ class AudioCapture(
             if (got < 0) { broken(got); return false }
             bad = 0
             val n = got / channels
-            val now = System.nanoTime()
+            val now = MediaClock.nowNs()
             val nowF = frame(now)
             val first = read
             read += n
-            // The system says when a frame was heard; that time is on the same clock as the picture.
+            // Unified CLOCK_BOOTTIME (matches MediaClock.nowNs() & SurfaceFlinger/VirtualDisplay).
             var f = -1L
-            if (r.getTimestamp(stamp, AudioTimestamp.TIMEBASE_MONOTONIC) == AudioRecord.SUCCESS && stamp.nanoTime > 0) f = frame(stamp.nanoTime) + first - stamp.framePosition
+            if (r.getTimestamp(stamp, AudioTimestamp.TIMEBASE_BOOTTIME) == AudioRecord.SUCCESS && stamp.nanoTime > 0) {
+                f = frame(stamp.nanoTime) + first - stamp.framePosition
+            }
             // A sound read now was heard a moment ago, never in the future and never seconds back:
-            // a time outside that comes from a broken driver, so count from the clock instead.
+            // a time outside that comes from a broken driver, so count deterministically from sample count.
             if (f < nowF - 3L * rate || f + n > nowF + rate / 5) {
                 if (base < 0) { base = nowF - n; since = 0 }
                 f = base + since
@@ -243,12 +250,12 @@ class AudioCapture(
             rec = null
             if (isMic) unwatch(r)
             runCatching { r.stop() }; runCatching { r.release() }
-            retry = System.nanoTime() + 300_000_000L
+            retry = MediaClock.nowNs() + 300_000_000L
         }
 
         private fun reopen() {
-            if (System.nanoTime() < retry) return
-            retry = System.nanoTime() + 1_000_000_000L
+            if (MediaClock.nowNs() < retry) return
+            retry = MediaClock.nowNs() + 1_000_000_000L
             val r = (if (isMic) openMic() else openInner()) ?: return
             if (runCatching { r.startRecording() }.isFailure || r.recordingState != AudioRecord.RECORDSTATE_RECORDING) { runCatching { r.release() }; return }
             read = 0; base = -1
@@ -274,7 +281,7 @@ class AudioCapture(
         }
     }
 
-    /** Until when (raw system time, µs) the sound is wanted; set when the recording stops. */
+    /** Until when (raw monotonic BOOTTIME, µs) the sound is wanted; set when the recording stops. */
     @Volatile private var until = Long.MAX_VALUE
 
     private var behind = false
@@ -286,13 +293,14 @@ class AudioCapture(
         val info = MediaCodec.BufferInfo()
         val info2 = MediaCodec.BufferInfo()
         val sources = listOfNotNull(micSrc, innerSrc)
-        val began = System.nanoTime()
+        val ptsClock = AudioPtsClock(rate)
+        val began = MediaClock.nowNs()
         var out = frame(began)
         try {
             while (running) {
                 var any = false
                 for (s in sources) while (s.pull()) any = true
-                val now = frame(System.nanoTime())
+                val now = frame(MediaClock.nowNs())
                 // A piece is ready when every source has it, or is more than 40 ms later than it usually is.
                 while (running && sources.all { s -> s.at.end >= out + block || now > out + block + s.late + rate / 25 }) {
                     val main = sources[0]
@@ -305,16 +313,24 @@ class AudioCapture(
                             Mix.softInto(a, b, a.size, 1f)
                         }
                     }
-                    val pts = micros(out)
+                    // Deterministic sample-counter PTS anchored to BOOTTIME hardware clock (0 ± 2 ms A/V sync).
+                    val pts = ptsClock.nextPtsUs(block, micros(out))
+                    if (pts > until) {
+                        running = false
+                        break
+                    }
                     feed(e, a, a.size, pts)
                     drain(e, info, false, Mux.AUDIO)
                     if (e2 != null) { feed(e2, b, b.size, pts); drain(e2, info2, false, Mux.AUDIO2) }
                     out += block
-                    val to = AudioLine.catchUp(out, frame(System.nanoTime()), rate)
-                    if (to != out) { out = to; if (!behind) { behind = true; onEvent?.invoke("sound_behind") } }
-                    if (pts > until) running = false
+                    val to = AudioLine.catchUp(out, frame(MediaClock.nowNs()), rate)
+                    if (to != out) {
+                        out = to
+                        ptsClock.reset()
+                        if (!behind) { behind = true; onEvent?.invoke("sound_behind") }
+                    }
                 }
-                if (!any && running) Thread.sleep(5)
+                if (!any && running) Thread.sleep(4)
             }
             end(e, info, Mux.AUDIO)
             if (e2 != null) end(e2, info2, Mux.AUDIO2)
@@ -344,6 +360,8 @@ class AudioCapture(
     private fun openMic(): AudioRecord? {
         val sources = buildList {
             if (p.micRaw && hasRaw(ctx)) add(MediaRecorder.AudioSource.UNPROCESSED)
+            // Clean voice capture without aggressive OEM noise suppression when system micClean is off.
+            if (!p.micClean) add(MediaRecorder.AudioSource.VOICE_RECOGNITION)
             add(MediaRecorder.AudioSource.MIC)
         }
         for (src in sources) {
@@ -415,8 +433,9 @@ class AudioCapture(
                 idx >= 0 -> {
                     val buf = e.getOutputBuffer(idx)
                     if (buf != null && info.size > 0 && info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG == 0) {
-                        val t = clock.map(info.presentationTimeUs)
-                        if (t >= 0 && t >= baseUs) {
+                        val rawUs = info.presentationTimeUs
+                        val t = clock.map(rawUs)
+                        if (t >= 0 && t >= baseUs && rawUs <= until + 2_000L) {
                             info.presentationTimeUs = t - baseUs
                             mux.m.write(kind, buf, info)
                         }

@@ -423,6 +423,7 @@
     <string name="i_even_yes">Częstotliwość jest stała</string>
     <string name="i_even_no">Częstotliwość jest zmienna</string>
     <string name="i_even_off">%1$s · odchylenie powyżej 10%%: %2$s%%</string>
+    <string name="i_vfr_note">Adaptacyjny VFR: dłuższe odstępy na statycznym ekranie oszczędzają miejsce i nie oznaczają spadków klatek</string>
     <string name="i_part_read">odczytano początek, %1$s</string>
     <string name="rp_copy">Kopiuj raport</string>
     <string name="rp_copied">Skopiowano raport</string>

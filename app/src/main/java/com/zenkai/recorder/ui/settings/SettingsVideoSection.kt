@@ -66,7 +66,7 @@ import java.util.Locale
 private class FpsMenu(val values: List<Int>, val names: List<String>, val off: Set<Int>, val heads: Map<Int, String>, val headNotes: Map<Int, String> = emptyMap())
 private const val CUSTOM_BR = -2
 private val BITRATE = listOf(-1, 0, 1000, 2000, 4000, 6000, 8000, 10000, 12000, 16000, 20000, 25000, 30000, 40000, 50000, 60000, 80000, 100000, 120000, 150000, 200000, CUSTOM_BR)
-private val KEYS = listOf(1, 2, 3, 5)
+private val KEYS = listOf(1, 2, 3, 4, 5)
 private val RES_NAMES = mapOf(2160 to "2160p (4K)", 1440 to "1440p (2K)", 1080 to "1080p (Full HD)", 900 to "900p", 720 to "720p (HD)", 540 to "540p", 480 to "480p", 360 to "360p", 240 to "240p")
 private val ASPECT_NOTES = mapOf(1 to R.string.asp_vertical, 2 to R.string.asp_horizontal, 5 to R.string.asp_square, 6 to R.string.asp_insta, 10 to R.string.asp_cinema)
 /** Picture: what will come out, then the choices from the simple to the special. */

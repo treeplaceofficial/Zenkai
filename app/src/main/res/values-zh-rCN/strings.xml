@@ -419,6 +419,7 @@
     <string name="i_even_yes">帧率稳定</string>
     <string name="i_even_no">帧率波动</string>
     <string name="i_even_off">%1$s · 偏差超过 10%%：%2$s%%</string>
+    <string name="i_vfr_note">自适应 VFR：静止画面下的较长帧间隔属于正常的省空间机制，并非掉帧</string>
     <string name="i_part_read">仅读取了开头部分，%1$s</string>
     <string name="rp_copy">复制报告</string>
     <string name="rp_copied">报告已复制</string>

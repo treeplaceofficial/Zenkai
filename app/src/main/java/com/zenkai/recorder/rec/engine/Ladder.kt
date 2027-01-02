@@ -68,7 +68,13 @@ object Ladder {
             q.bitrate < 0 -> c.bitrates.last
             else -> Geometry.autoBitrate(w, h, fps, c.mime != AVC)
         }).coerceIn(c.bitrates.first, c.bitrates.last)
-        val mode = (when (q.mode) { 1 -> CBR; 2 -> CQ; else -> VBR }).let { if (it in c.modes) it else VBR }
+        val wantedMode = when (q.mode) { 1 -> CBR; 2 -> CQ; else -> VBR }
+        val mode = when {
+            wantedMode in c.modes -> wantedMode
+            VBR in c.modes -> VBR
+            CBR in c.modes -> CBR
+            else -> c.modes.firstOrNull() ?: VBR
+        }
         return Pick(c.name, c.mime, w, h, fps, br, mode, c.profile, q.keySec.coerceIn(1, 10))
     }
 

@@ -420,6 +420,7 @@
     <string name="i_even_yes">ਰੇਟ ਸਥਿਰ ਹੈ</string>
     <string name="i_even_no">ਰੇਟ ਬਦਲਦਾ ਹੈ</string>
     <string name="i_even_off">%1$s · 10%% ਤੋਂ ਵੱਧ ਫ਼ਰਕ: %2$s%%</string>
+    <string name="i_vfr_note">ਅਡੈਪਟਿਵ VFR: ਸਥਿਰ ਸਕ੍ਰੀਨ ਉੱਤੇ ਲੰਬੇ ਅੰਤਰਾਲ ਸਟੋਰੇਜ ਬਚਾਉਂਦੇ ਹਨ ਅਤੇ ਫ੍ਰੇਮ ਡ੍ਰੌਪ ਨਹੀਂ ਹਨ</string>
     <string name="i_part_read">ਸ਼ੁਰੂਆਤ ਪੜ੍ਹੀ ਗਈ, %1$s</string>
     <string name="rp_copy">ਰਿਪੋਰਟ ਕਾਪੀ ਕਰੋ</string>
     <string name="rp_copied">ਰਿਪੋਰਟ ਕਾਪੀ ਹੋ ਗਈ</string>

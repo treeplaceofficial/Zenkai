@@ -44,9 +44,25 @@ data class Caps(val name: String, val hardware: Boolean, val maxBitrate: Int, va
 object Encoders {
     private const val TAG = "Encoders"
 
+    private val HW_VENDOR_PREFIXES = listOf(
+        "OMX.qcom.", "OMX.MTK.", "OMX.Exynos.", "OMX.IMG.", "OMX.hisi.", "OMX.sprd.", "OMX.unisoc.",
+        "OMX.Intel.", "OMX.Nvidia.", "c2.qti.", "c2.mtk.", "c2.exynos.", "c2.google.", "c2.unisoc.",
+        "c2.hisi.", "c2.arm.",
+    )
+    private val SW_PREFIXES = listOf("OMX.google.", "c2.android.", "OMX.ffmpeg.")
+
+    /** Pure cross-vendor codec name classifier used on API 26–28 (and testable without Android). */
+    internal fun isHardwareCodecName(name: String): Boolean {
+        if (SW_PREFIXES.any { name.startsWith(it, ignoreCase = true) } || name.contains(".sw.", ignoreCase = true) || name.contains("sw", ignoreCase = true) && !HW_VENDOR_PREFIXES.any { name.startsWith(it, ignoreCase = true) }) {
+            return false
+        }
+        if (HW_VENDOR_PREFIXES.any { name.startsWith(it, ignoreCase = true) }) return true
+        return !(name.startsWith("OMX.google.", ignoreCase = true) || name.startsWith("c2.android.", ignoreCase = true) || name.contains("sw", ignoreCase = true))
+    }
+
     private fun hardware(i: MediaCodecInfo): Boolean =
-        if (Build.VERSION.SDK_INT >= 29) i.isHardwareAccelerated
-        else !(i.name.startsWith("OMX.google.") || i.name.startsWith("c2.android.") || i.name.contains("sw", true))
+        if (Build.VERSION.SDK_INT >= 29) i.isHardwareAccelerated && !i.isSoftwareOnly
+        else isHardwareCodecName(i.name)
 
     fun has(mime: String): Boolean = MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.any { i ->
         i.isEncoder && i.supportedTypes.any { it.equals(mime, true) }
@@ -59,17 +75,24 @@ object Encoders {
             // What the phone plays: a file it cannot open is no use to anyone.
             val players = all.filter { i -> !i.isEncoder && i.supportedTypes.any { it.equals(mime, true) } }
                 .mapNotNull { runCatching { it.getCapabilitiesForType(mime).videoCapabilities }.getOrNull() }
-            all.filter { i -> i.isEncoder && i.supportedTypes.any { it.equals(mime, true) } }.mapNotNull { info ->
+            all.filter { i ->
+                i.isEncoder &&
+                    (Build.VERSION.SDK_INT < 29 || !i.isAlias) &&
+                    i.supportedTypes.any { it.equals(mime, true) }
+            }.mapNotNull { info ->
                 val caps = runCatching { info.getCapabilitiesForType(mime) }.getOrNull() ?: return@mapNotNull null
                 if (caps.colorFormats.none { it == MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface }) return@mapNotNull null
                 val vc = caps.videoCapabilities ?: return@mapNotNull null
                 val listed = caps.profileLevels.map { it.profile }.toSet()
                 val better = profile8Bit(mime, listed)
+                // Enforce 16px macroblock alignment for hardware encoders (prevents CodecException on MediaTek/Exynos/Unisoc/API 26-29).
+                val alignW = maxOf(16, vc.widthAlignment)
+                val alignH = maxOf(16, vc.heightAlignment)
                 object : Ladder.Coder {
                     override val name = info.name
                     override val mime = mime
                     override val hardware = hardware(info)
-                    override val align = vc.widthAlignment to vc.heightAlignment
+                    override val align = alignW to alignH
                     override val bitrates = vc.bitrateRange.lower..vc.bitrateRange.upper
                     override val modes = (0..2).filter { m -> runCatching { caps.encoderCapabilities?.isBitrateModeSupported(m) == true }.getOrDefault(false) }.toSet()
                     override val profile = better
@@ -83,7 +106,7 @@ object Encoders {
 
     /**
      * What to try to record with, best first (see [Ladder]). [fps] 0 means [maxFps]; [bitrate] 0 is the optimal amount
-     * for the size, -1 the most the encoder takes. [mode] 0 VBR, 1 CBR, 2 CQ (each falls back to VBR when the encoder lacks it).
+     * for the size, -1 the most the encoder takes. [mode] 0 VBR, 1 CBR, 2 CQ (each falls back to VBR/CBR when the encoder lacks it).
      */
     fun ladder(mime: String, w: Int, h: Int, fps: Int, bitrate: Int, mode: Int = 0, keySec: Int = 1, maxFps: Int = 60): List<Pick> =
         Ladder.rungs(Ladder.Want(mime, w, h, if (fps <= 0) maxFps else fps, bitrate, mode, keySec), coders())
@@ -115,12 +138,12 @@ object Encoders {
 
     fun caps(mime: String, w: Int, h: Int): Caps? {
         val info = MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos
-            .filter { i -> i.isEncoder && i.supportedTypes.any { it.equals(mime, true) } && (mime != AV1 || hardware(i)) }
+            .filter { i -> i.isEncoder && (Build.VERSION.SDK_INT < 29 || !i.isAlias) && i.supportedTypes.any { it.equals(mime, true) } && (mime != AV1 || hardware(i)) }
             .sortedByDescending { hardware(it) }.firstOrNull() ?: return null
         val c = runCatching { info.getCapabilitiesForType(mime) }.getOrNull() ?: return null
         val vc = c.videoCapabilities ?: return null
-        val aw = Geometry.align(w, vc.widthAlignment)
-        val ah = Geometry.align(h, vc.heightAlignment)
+        val aw = Geometry.alignDimension(w, maxOf(16, vc.widthAlignment))
+        val ah = Geometry.alignDimension(h, maxOf(16, vc.heightAlignment))
         val top = runCatching { vc.getSupportedFrameRatesFor(aw, ah).upper.toInt() }.getOrDefault(vc.supportedFrameRates.upper)
         val ec = c.encoderCapabilities
         fun has(m: Int) = runCatching { ec?.isBitrateModeSupported(m) == true }.getOrDefault(false)
@@ -158,8 +181,8 @@ object Encoders {
         val infos = MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos
             .filter { i -> i.isEncoder && i.supportedTypes.any { it.equals(mime, true) } }.sortedByDescending { hardware(it) }
         val vc = infos.firstNotNullOfOrNull { runCatching { it.getCapabilitiesForType(mime).videoCapabilities }.getOrNull() } ?: return rates.associateWith { 1 }
-        val aw = Geometry.align(w, vc.widthAlignment)
-        val ah = Geometry.align(h, vc.heightAlignment)
+        val aw = Geometry.alignDimension(w, maxOf(16, vc.widthAlignment))
+        val ah = Geometry.alignDimension(h, maxOf(16, vc.heightAlignment))
         return rates.associateWith { r ->
             when {
                 !vc.isSizeSupported(aw, ah) -> 1
@@ -177,21 +200,27 @@ object Encoders {
         setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
         setInteger(MediaFormat.KEY_BIT_RATE, p.bitrate)
         setInteger(MediaFormat.KEY_FRAME_RATE, p.fps)
+        runCatching { setInteger(MediaFormat.KEY_CAPTURE_RATE, p.fps) }
         setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, p.keySec)
         setInteger(MediaFormat.KEY_BITRATE_MODE, p.mode)
         if (p.mode == MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CQ) setInteger(MediaFormat.KEY_QUALITY, 100)
         if (p.profile != 0) setInteger(MediaFormat.KEY_PROFILE, p.profile)
-        // A still screen gives no new frames: the encoder repeats the last one so the video keeps time.
-        // Not sooner than 100 ms: a repeat close before a real frame would only add a doubled frame.
-        setLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, 100_000L)
-        if (Build.VERSION.SDK_INT >= 29) setFloat(MediaFormat.KEY_MAX_FPS_TO_ENCODER, p.fps.toFloat())
+        // Adaptive VFR: a still screen gives no new frames, so repeat after 100 ms to save space without stalls.
+        runCatching { setLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, 100_000L) }
+        if (Build.VERSION.SDK_INT >= 29) {
+            runCatching { setFloat(MediaFormat.KEY_MAX_FPS_TO_ENCODER, p.fps.toFloat()) }
+            runCatching { setInteger(MediaFormat.KEY_MAX_B_FRAMES, 0) }
+        }
         // The screen is 8-bit SDR BT.709, as SurfaceFlinger composes it: say so to the encoder and the players.
         setInteger(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT709)
         setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_LIMITED)
         setInteger(MediaFormat.KEY_COLOR_TRANSFER, MediaFormat.COLOR_TRANSFER_SDR_VIDEO)
-        // Real time, at the full rate: the encoder must not save power by working slower.
-        setInteger(MediaFormat.KEY_PRIORITY, 0)
-        setInteger(MediaFormat.KEY_OPERATING_RATE, p.fps)
+        // Real-time priority and low-latency pipeline (isolated try/catch for legacy OMX drivers on API 26-28).
+        runCatching { setInteger(MediaFormat.KEY_PRIORITY, 0) }
+        runCatching { setInteger(MediaFormat.KEY_OPERATING_RATE, p.fps) }
+        if (Build.VERSION.SDK_INT >= 30) {
+            runCatching { setInteger(MediaFormat.KEY_LOW_LATENCY, 1) }
+        }
     }
 }
 
@@ -305,6 +334,7 @@ class Mux(private val fd: FileDescriptor, tracks: Int, private val fragmented: B
         private set
 
     private val sampleQueue = SampleQueue(onOverflow = { onOverflow?.invoke() })
+    private val reusableInfo = MediaCodec.BufferInfo()
     private var writerThread: Thread? = null
     private val released = java.util.concurrent.atomic.AtomicBoolean(false)
 
@@ -362,19 +392,20 @@ class Mux(private val fd: FileDescriptor, tracks: Int, private val fragmented: B
         started = true
         for (item in early) sampleQueue.offer(item)
         early.clear(); earlyBytes = 0
-        writerThread = Thread(::drainLoop, "mux-writer").apply { start() }
+        writerThread = Thread(::drainLoop, "ZenkaiMuxWriterThread").apply { start() }
     }
 
     /**
      * Non-blocking sample enqueue for MediaCodec / AudioCapture callbacks.
-     * Copies encoded bytes and hands them to the dedicated mux-writer thread.
+     * Copies encoded bytes into a pooled buffer (zero steady-state GC allocations) and hands it to the writer thread.
      */
     fun write(kind: Int, buf: ByteBuffer, info: MediaCodec.BufferInfo) {
-        if (info.size <= 0) return
-        val data = ByteArray(info.size)
+        val size = info.size
+        if (size <= 0) return
+        val data = sampleQueue.borrow(size)
         buf.position(info.offset)
-        buf.limit(info.offset + info.size)
-        buf.get(data)
+        buf.limit(info.offset + size)
+        buf.get(data, 0, size)
         val item = SampleQueue.Item(
             kind = kind,
             data = data,
@@ -382,20 +413,30 @@ class Mux(private val fd: FileDescriptor, tracks: Int, private val fragmented: B
             flags = info.flags,
             isVideo = kind == VIDEO,
             isKeyFrame = info.flags and MediaCodec.BUFFER_FLAG_KEY_FRAME != 0,
+            length = size,
+            pooled = true,
         )
         var enqueueNow = false
         var earlyOverflow = false
+        var dropped = false
         synchronized(stateLock) {
-            if (stopped) return
+            if (stopped) {
+                dropped = true
+                return@synchronized
+            }
             if (!started) {
                 // The sound never gave its format (a silent or blocked source): go on with the picture alone.
                 if (kind == VIDEO && ++earlyVideo > 150 && expected > 1) {
                     for (k in 1..2) if (ids[k] < 0) abandon(k)
                     if (started) { enqueueNow = true; return@synchronized }
                 }
-                earlyBytes += data.size
+                earlyBytes += size
                 if (earlyBytes > EARLY_MAX) {
-                    while (earlyBytes > EARLY_MAX / 2 && early.isNotEmpty()) earlyBytes -= early.removeAt(0).data.size
+                    while (earlyBytes > EARLY_MAX / 2 && early.isNotEmpty()) {
+                        val removed = early.removeAt(0)
+                        earlyBytes -= removed.length
+                        sampleQueue.recycle(removed)
+                    }
                     earlyOverflow = true
                 }
                 early += item
@@ -403,11 +444,13 @@ class Mux(private val fd: FileDescriptor, tracks: Int, private val fragmented: B
             }
             enqueueNow = true
         }
+        if (dropped) { sampleQueue.recycle(item); return }
         if (earlyOverflow) onOverflow?.invoke()
         if (enqueueNow) sampleQueue.offer(item)
     }
 
     private fun drainLoop() {
+        runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO) }
         while (true) {
             val item = sampleQueue.take() ?: break
             putOnWriter(item)
@@ -415,33 +458,37 @@ class Mux(private val fd: FileDescriptor, tracks: Int, private val fragmented: B
     }
 
     private fun putOnWriter(item: SampleQueue.Item) {
-        val kind = item.kind
-        val id = synchronized(stateLock) { ids[kind] }
-        if (id < 0) return
-        if (zero < 0) {
-            // The file begins with a whole picture; sound before it belongs to the file before.
-            if (kind != VIDEO || !item.isKeyFrame) return
-            zero = item.ptsUs
-        }
-        val t = item.ptsUs - zero
-        if (t < 0) return
-        val pts = ptsTracks[kind].normalize(t)
-        val i = MediaCodec.BufferInfo().apply { set(0, item.data.size, pts, item.flags) }
-        val bb = ByteBuffer.wrap(item.data)
         try {
-            muxer.write(id, bb, i)
-        } catch (e: Exception) {
-            if (failures++ == 0) Log.e("Mux", "write", e)
-            val now = System.nanoTime()
-            if (goodAt == 0L) goodAt = now
-            // One bad sample is nothing; ten in a row or a second without a good one means the file is not being written.
-            if (failures >= 10 || now - goodAt > 1_000_000_000L) onBroken?.also { onBroken = null }?.invoke(e)
-            return
+            val kind = item.kind
+            val id = synchronized(stateLock) { ids[kind] }
+            if (id < 0) return
+            if (zero < 0) {
+                // The file begins with a whole picture; sound before it belongs to the file before.
+                if (kind != VIDEO || !item.isKeyFrame) return
+                zero = item.ptsUs
+            }
+            val t = item.ptsUs - zero
+            if (t < 0) return
+            val pts = ptsTracks[kind].normalize(t)
+            reusableInfo.set(0, item.length, pts, item.flags)
+            val bb = ByteBuffer.wrap(item.data, 0, item.length)
+            try {
+                muxer.write(id, bb, reusableInfo)
+            } catch (e: Exception) {
+                if (failures++ == 0) Log.e("Mux", "write", e)
+                val now = MediaClock.nowNs()
+                if (goodAt == 0L) goodAt = now
+                // One bad sample is nothing; ten in a row or a second without a good one means the file is not being written.
+                if (failures >= 10 || now - goodAt > 1_000_000_000L) onBroken?.also { onBroken = null }?.invoke(e)
+                return
+            }
+            failures = 0
+            goodAt = MediaClock.nowNs()
+            bytes += item.length
+            if (kind == VIDEO) videoSamples++
+        } finally {
+            sampleQueue.recycle(item)
         }
-        failures = 0
-        goodAt = System.nanoTime()
-        bytes += item.data.size
-        if (kind == VIDEO) videoSamples++
     }
 
     @Volatile var writerTimedOut = false
@@ -462,6 +509,7 @@ class Mux(private val fd: FileDescriptor, tracks: Int, private val fragmented: B
             stopped = true
             wt = writerThread
             wasStarted = started
+            for (item in early) sampleQueue.recycle(item)
             early.clear()
             earlyBytes = 0
         }

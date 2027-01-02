@@ -72,4 +72,26 @@ class SdrEncoderConfigTest {
             assertFalse(Encoders.plainFormat(p).containsKey(MediaFormat.KEY_PROFILE))
         }
     }
+
+    @Test
+    fun videoFormatSetsLowLatencyCaptureRateAndAdaptiveVfr() {
+        val pick = Pick(
+            codec = "c2.qti.hevc.encoder",
+            mime = MediaFormat.MIMETYPE_VIDEO_HEVC,
+            w = 1200,
+            h = 2656,
+            fps = 120,
+            bitrate = 50_000_000,
+            keySec = 4,
+            profile = CodecProfileLevel.HEVCProfileMain,
+        )
+        val f = Encoders.videoFormat(pick)
+        assertEquals(120, f.getInteger(MediaFormat.KEY_FRAME_RATE))
+        assertEquals(120, f.getInteger(MediaFormat.KEY_CAPTURE_RATE))
+        assertEquals(4, f.getInteger(MediaFormat.KEY_I_FRAME_INTERVAL))
+        assertEquals(100_000L, f.getLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER))
+        assertEquals(0, f.getInteger(MediaFormat.KEY_MAX_B_FRAMES))
+        assertEquals(0, f.getInteger(MediaFormat.KEY_PRIORITY))
+        assertEquals(1, f.getInteger(MediaFormat.KEY_LOW_LATENCY))
+    }
 }

@@ -27,10 +27,16 @@ object Geometry {
 
     fun even(v: Int) = max(2, v and 1.inv())
 
-    fun align(v: Int, a: Int): Int {
-        val step = max(2, a)
-        return max(step, (v / step) * step)
+    /**
+     * Aligns [value] down to a multiple of [alignment] (default 16px macroblocks for MediaTek,
+     * Exynos, Unisoc, and legacy OMX hardware encoders), never returning less than [alignment].
+     */
+    fun alignDimension(value: Int, alignment: Int = 16): Int {
+        val step = max(2, alignment)
+        return max(step, (value / step) * step)
     }
+
+    fun align(v: Int, a: Int): Int = alignDimension(v, a)
 
     /** Bits per second that keep screen text sharp without wasting space. */
     fun autoBitrate(w: Int, h: Int, fps: Int, hevc: Boolean, max: Boolean = false): Int {
