@@ -271,14 +271,14 @@ class CaptureService : LifecycleService() {
 
     private fun goForeground(): Boolean {
         val n = notification(getString(R.string.n_preparing), null)
-        var types = if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION else 0
+        var types = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
         if (Build.VERSION.SDK_INT >= 30 && mode == MODE_RECORD) {
             if (p.hasAudio && granted(Manifest.permission.RECORD_AUDIO)) types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
             if (p.cam && granted(Manifest.permission.CAMERA)) types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA
         }
         return runCatching { ServiceCompat.startForeground(this, NID, n, types) }.recoverCatching {
             Log.w(TAG, "startForeground with $types", it)
-            ServiceCompat.startForeground(this, NID, n, if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION else 0)
+            ServiceCompat.startForeground(this, NID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
             // Without its type the microphone would give silence without a word: record without it and say so.
             if (p.hasAudio && p.needsMic) {
                 p = p.copy(audio = if (p.audio == Prefs.AUDIO_BOTH) Prefs.AUDIO_INNER else Prefs.AUDIO_NONE)
@@ -543,13 +543,11 @@ class CaptureService : LifecycleService() {
         // The encoder may have made the video a little smaller: the screen picture follows it.
         val k = minOf(1.0, pick.w.toDouble() / pl.outW)
         val pace = (e as? CodecEngine)?.pacing
-        // Android 8 and 9 have no limiter in the encoder: frames above the chosen rate are dropped here.
-        val limit = pace != null && Build.VERSION.SDK_INT < 29 && pick.fps < pl.screenHz
         val old = comp
         var w = pick.w
         var h = pick.h
         var target = surface
-        if (!bare && (pl.compose || pace?.strict == true || limit)) {
+        if (!bare && (pl.compose || pace?.strict == true)) {
             if (pl.compose && (pl.outW != pl.srcW || pl.outH != pl.srcH)) { w = Geometry.even((pl.srcW * k).toInt()); h = Geometry.even((pl.srcH * k).toInt()) }
             val c = runCatching { compositor(surface, pick, w, h, pl.crop, pace) }.onFailure {
                 Log.w(TAG, "compositor", it); Crash.note(this, "compositor", it); log.event("compositor", why(it))
@@ -809,7 +807,7 @@ class CaptureService : LifecycleService() {
             // Keep room for the end of the file: at 160 Mbit/s that is 20 MB a second.
             val perSec = ((e as? CodecEngine)?.bitrate ?: 16_000_000) / 8L
             if (free < maxOf(300L * 1024 * 1024, perSec * 30)) { toast(getString(R.string.low_space)); stopRecording("space"); break }
-            val status = if (Build.VERSION.SDK_INT >= 29) runCatching { pm.currentThermalStatus }.getOrDefault(0) else 0
+            val status = runCatching { pm.currentThermalStatus }.getOrDefault(0)
             // The forecast may be asked for only now and then; Android gives nothing when asked too often.
             if (Build.VERSION.SDK_INT >= 30 && ticks % 10 == 1) room = runCatching { pm.getThermalHeadroom(10) }.getOrDefault(Float.NaN)
             if (e is CodecEngine) {

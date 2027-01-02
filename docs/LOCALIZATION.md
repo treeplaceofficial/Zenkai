@@ -32,12 +32,12 @@
 | `uz` | `values-uz/strings.xml` | Oʻzbekcha | LTR |
 | `pl` | `values-pl/strings.xml` | Polski | LTR |
 
-> Для индонезийского языка используется каталог `values-in` (квалификатор `"in"` в `localeFilters`), чтобы обеспечить совместимость на Android 8–17.
+> Для индонезийского языка используется каталог `values-in` (квалификатор `"in"` в `localeFilters`), чтобы обеспечить совместимость на Android 10–17.
 
 ## Как работает выбор языка
 
 1. При первом запуске [`LocaleHelper`](../app/src/main/java/com/zenkai/recorder/core/LocaleHelper.kt) использует системный язык Android, если он входит в список 25 поддерживаемых (иначе — английский `en`).
-2. Пользователь может выбрать любой язык вручную в «Настройки → Внешний вид → Язык» (работает на Android 8–17). Выбор сохраняется локально в `SharedPreferences`, применяется в `attachBaseContext` (`App`, `MainActivity`, `CaptureService`, `BubbleService`) и синхронизируется с `LocaleManager` на Android 13+.
+2. Пользователь может выбрать любой язык вручную в «Настройки → Внешний вид → Язык» (работает на Android 10–17). Выбор сохраняется локально в `SharedPreferences`, применяется в `attachBaseContext` (`App`, `MainActivity`, `CaptureService`, `BubbleService`) и синхронизируется с `LocaleManager` на Android 13+.
 3. Для арабского (`ar`), персидского (`fa`) и урду (`ur`) автоматически применяется RTL-компоновка (`android:supportsRtl="true"`).
 
 ## Правила добавления и проверки переводов

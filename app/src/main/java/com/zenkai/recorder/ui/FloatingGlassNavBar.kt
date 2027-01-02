@@ -84,7 +84,7 @@ private val PillShape = RoundedCornerShape(26.dp)
  * and continuous horizontal finger scrubbing (tap or press-and-drag across tabs).
  *
  * All colors derive strictly from [MaterialTheme.colorScheme] so Light, Dark, and AMOLED
- * themes remain balanced across Android 8–17 without heavy third-party blur dependencies.
+ * themes remain balanced across Android 10–17 without heavy third-party blur dependencies.
  */
 @Composable
 fun FloatingGlassNavBar(

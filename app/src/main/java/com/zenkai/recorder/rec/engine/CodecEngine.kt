@@ -228,10 +228,8 @@ class CodecEngine(
         private fun pace(f: MediaFormat) {
             if (!strict) return
             runCatching { f.setLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, 0) }
-            if (android.os.Build.VERSION.SDK_INT >= 29) {
-                runCatching { f.removeKey(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER) }
-                runCatching { f.removeKey(MediaFormat.KEY_MAX_FPS_TO_ENCODER) }
-            }
+            runCatching { f.removeKey(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER) }
+            runCatching { f.removeKey(MediaFormat.KEY_MAX_FPS_TO_ENCODER) }
         }
 
         private fun coloured(f: MediaFormat): MediaFormat = f.apply {

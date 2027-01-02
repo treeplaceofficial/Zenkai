@@ -18,7 +18,7 @@ android {
     compileSdk = 37
     defaultConfig {
         applicationId = "com.zenkai.recorder"
-        minSdk = 26
+        minSdk = 29
         targetSdk = 37
         versionCode = 20000
         versionName = "2.0.0"

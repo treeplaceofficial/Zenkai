@@ -28,10 +28,8 @@ object ApkVerifier {
 
     class VerificationException(val reason: Reason) : SecurityException(reason.name)
 
-    fun installedVersionCode(ctx: Context): Long {
-        val info = getInstalledPackageInfo(ctx)
-        return if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else @Suppress("DEPRECATION") info.versionCode.toLong()
-    }
+    fun installedVersionCode(ctx: Context): Long =
+        getInstalledPackageInfo(ctx).longVersionCode
 
     fun installedVersionName(ctx: Context): String =
         runCatching { getInstalledPackageInfo(ctx).versionName.orEmpty() }.getOrDefault("")
@@ -61,7 +59,7 @@ object ApkVerifier {
             throw VerificationException(Reason.WRONG_PACKAGE)
         }
 
-        val archiveCode = if (Build.VERSION.SDK_INT >= 28) archiveInfo.longVersionCode else @Suppress("DEPRECATION") archiveInfo.versionCode.toLong()
+        val archiveCode = archiveInfo.longVersionCode
         val currentCode = installedVersionCode(ctx)
         if (UpdateSecurity.compareVersionCode(archiveCode, currentCode) != UpdateSecurity.VersionComparison.UPGRADE) {
             throw VerificationException(Reason.DOWNGRADE_OR_SAME)
@@ -98,10 +96,8 @@ object ApkVerifier {
         val pm = ctx.packageManager
         return if (Build.VERSION.SDK_INT >= 33) {
             pm.getPackageInfo(ctx.packageName, PackageManager.PackageInfoFlags.of(PackageManager.GET_SIGNING_CERTIFICATES.toLong()))
-        } else if (Build.VERSION.SDK_INT >= 28) {
-            pm.getPackageInfo(ctx.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
         } else {
-            pm.getPackageInfo(ctx.packageName, PackageManager.GET_SIGNATURES)
+            pm.getPackageInfo(ctx.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
         }
     }
 
@@ -110,24 +106,17 @@ object ApkVerifier {
         val pm = ctx.packageManager
         return if (Build.VERSION.SDK_INT >= 33) {
             pm.getPackageArchiveInfo(apkFile.absolutePath, PackageManager.PackageInfoFlags.of(PackageManager.GET_SIGNING_CERTIFICATES.toLong()))
-        } else if (Build.VERSION.SDK_INT >= 28) {
-            pm.getPackageArchiveInfo(apkFile.absolutePath, PackageManager.GET_SIGNING_CERTIFICATES)
         } else {
-            pm.getPackageArchiveInfo(apkFile.absolutePath, PackageManager.GET_SIGNATURES)
+            pm.getPackageArchiveInfo(apkFile.absolutePath, PackageManager.GET_SIGNING_CERTIFICATES)
         }
     }
 
-    @Suppress("DEPRECATION")
     private fun extractCertHistorySha256(info: PackageInfo): List<String> {
         val out = ArrayList<String>()
-        if (Build.VERSION.SDK_INT >= 28) {
-            val si = info.signingInfo
-            if (si != null) {
-                val list = if (si.hasMultipleSigners()) si.apkContentsSigners else (si.signingCertificateHistory ?: si.apkContentsSigners)
-                list?.forEach { sig -> out += sha256Bytes(sig.toByteArray()) }
-            }
-        } else {
-            info.signatures?.forEach { sig -> out += sha256Bytes(sig.toByteArray()) }
+        val si = info.signingInfo
+        if (si != null) {
+            val list = if (si.hasMultipleSigners()) si.apkContentsSigners else (si.signingCertificateHistory ?: si.apkContentsSigners)
+            list?.forEach { sig -> out += sha256Bytes(sig.toByteArray()) }
         }
         return out
     }

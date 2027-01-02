@@ -102,16 +102,14 @@ object Storage {
             closePfdOnce()
             val published = when (where) {
                 Item.Where.STORE -> {
-                    if (Build.VERSION.SDK_INT >= 29) {
-                        val updated = ctx.contentResolver.update(
-                            uri,
-                            ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) },
-                            null,
-                            null,
-                        )
-                        if (updated <= 0) {
-                            throw java.io.IOException("MediaStore failed to publish IS_PENDING=0 for $uri (rows=$updated)")
-                        }
+                    val updated = ctx.contentResolver.update(
+                        uri,
+                        ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) },
+                        null,
+                        null,
+                    )
+                    if (updated <= 0) {
+                        throw java.io.IOException("MediaStore failed to publish IS_PENDING=0 for $uri (rows=$updated)")
                     }
                     uri
                 }
@@ -257,7 +255,6 @@ object Storage {
      * Publishes (IS_PENDING=0) the validated copy BEFORE deleting [uri]. Returns the published URI.
      */
     internal fun classicStore(ctx: Context, coll: Uri, uri: Uri): Uri? {
-        if (Build.VERSION.SDK_INT < 29) return null
         val (name, path) = ctx.contentResolver.query(uri, arrayOf(MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.RELATIVE_PATH), null, null, null)?.use {
             if (it.moveToFirst()) (it.getString(0) ?: return null) to (it.getString(1) ?: return null) else return null
         } ?: return null
@@ -360,41 +357,26 @@ object Storage {
                 return Out(ctx, f.uri, pfd, Item.Where.TREE, null, mime, name)
             }
         }
-        if (Build.VERSION.SDK_INT >= 29) {
-            val values = ContentValues().apply {
-                put(MediaStore.MediaColumns.DISPLAY_NAME, name)
-                put(MediaStore.MediaColumns.MIME_TYPE, mime)
-                put(MediaStore.MediaColumns.RELATIVE_PATH, "$dir/$FOLDER")
-                put(MediaStore.MediaColumns.IS_PENDING, 1)
-            }
-            val coll = when {
-                mime.startsWith("video") -> MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-                mime.startsWith("audio") -> MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-                else -> MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-            }
-            val uri = ctx.contentResolver.insert(coll, values) ?: error("MediaStore refused a new file")
-            val pfd = try {
-                ctx.contentResolver.openFileDescriptor(uri, "rw") ?: error("no descriptor")
-            } catch (e: Exception) {
-                runCatching { ctx.contentResolver.delete(uri, null, null) }
-                throw e
-            }
-            return Out(ctx, uri, pfd, Item.Where.STORE, null, mime, name).apply { fellBack = p.folder.isNotBlank() }
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+            put(MediaStore.MediaColumns.MIME_TYPE, mime)
+            put(MediaStore.MediaColumns.RELATIVE_PATH, "$dir/$FOLDER")
+            put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
-        val folder = legacyDir(ctx, dir)
-        folder.mkdirs()
-        val file = File(folder, name)
-        val pfd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_WRITE or ParcelFileDescriptor.MODE_CREATE or ParcelFileDescriptor.MODE_TRUNCATE)
-        return Out(ctx, Uri.fromFile(file), pfd, Item.Where.FILE, file, mime, name).apply { fellBack = p.folder.isNotBlank() }
+        val coll = when {
+            mime.startsWith("video") -> MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+            mime.startsWith("audio") -> MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+            else -> MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        }
+        val uri = ctx.contentResolver.insert(coll, values) ?: error("MediaStore refused a new file")
+        val pfd = try {
+            ctx.contentResolver.openFileDescriptor(uri, "rw") ?: error("no descriptor")
+        } catch (e: Exception) {
+            runCatching { ctx.contentResolver.delete(uri, null, null) }
+            throw e
+        }
+        return Out(ctx, uri, pfd, Item.Where.STORE, null, mime, name).apply { fellBack = p.folder.isNotBlank() }
     }
-
-    private fun canWriteShared(ctx: Context) =
-        ctx.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
-
-    @Suppress("DEPRECATION")
-    private fun legacyDir(ctx: Context, dir: String): File =
-        if (canWriteShared(ctx)) File(Environment.getExternalStoragePublicDirectory(dir), FOLDER)
-        else File(ctx.getExternalFilesDir(dir) ?: ctx.filesDir, FOLDER)
 
     internal fun scan(ctx: Context, f: File, mime: String): Uri? {
         val latch = CountDownLatch(1)
@@ -428,7 +410,7 @@ object Storage {
     /** Backward-compatible entry point returning the count of recovered recordings. */
     fun dropBroken(ctx: Context, before: Long): Int = recoverAll(ctx, before).recovered
 
-    /** Recovers unfinished recordings left behind by a sudden stop across MediaStore, SAF, and direct files. */
+    /** Recovers unfinished recordings left behind by a sudden stop across MediaStore and SAF. */
     fun recoverAll(ctx: Context, before: Long): RecoverySummary = StorageRecovery.recoverAll(ctx, before)
 
     // ---------- library ----------
@@ -438,7 +420,6 @@ object Storage {
         val out = ArrayList<Item>()
         out += listStore(ctx, video)
         if (treeUsable(ctx, p.folder)) runCatching { out += listTree(ctx, p.folder, video) }
-        if (Build.VERSION.SDK_INT < 29) runCatching { out += listPrivate(ctx, video) }
         return out.distinctBy { it.uri }.sortedByDescending { it.date }
     }
 
@@ -449,14 +430,9 @@ object Storage {
             MediaStore.MediaColumns.DATE_ADDED, MediaStore.MediaColumns.WIDTH, MediaStore.MediaColumns.HEIGHT,
         )
         if (video) proj += MediaStore.Video.VideoColumns.DURATION
-        val (sel, args) = if (Build.VERSION.SDK_INT >= 29) {
-            val col = MediaStore.MediaColumns.RELATIVE_PATH
-            "$col LIKE ?" to arrayOf("%/$FOLDER/%")
-        } else {
-            @Suppress("DEPRECATION")
-            val col = MediaStore.MediaColumns.DATA
-            "$col LIKE ?" to arrayOf("%/$FOLDER/%")
-        }
+        val col = MediaStore.MediaColumns.RELATIVE_PATH
+        val sel = "$col LIKE ?"
+        val args = arrayOf("%/$FOLDER/%")
         val list = ArrayList<Item>()
         val cursor = ctx.contentResolver.query(coll, proj.toTypedArray(), sel, args, "${MediaStore.MediaColumns.DATE_ADDED} DESC")
             ?: throw IllegalStateException("media store did not answer")
@@ -483,14 +459,6 @@ object Storage {
         val dir = DocumentFile.fromTreeUri(ctx, Uri.parse(tree)) ?: return emptyList()
         return dir.listFiles().filter { f -> f.isFile && (f.type ?: "").startsWith(if (video) "video/" else "image/") }.take(300).map { f ->
             Item(f.uri, f.name ?: "", video, f.length(), f.lastModified(), if (video) duration(ctx, f.uri) else 0, 0, 0, Item.Where.TREE)
-        }
-    }
-
-    private fun listPrivate(ctx: Context, video: Boolean): List<Item> {
-        val dir = File(ctx.getExternalFilesDir(if (video) Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_PICTURES) ?: return emptyList(), FOLDER)
-        return (dir.listFiles() ?: return emptyList()).filter { it.isFile }.map { f ->
-            val u = Uri.fromFile(f)
-            Item(u, f.name, video, f.length(), f.lastModified(), if (video) duration(ctx, u) else 0, 0, 0, Item.Where.FILE)
         }
     }
 

@@ -213,7 +213,7 @@ private fun aspect(w: Int, h: Int): String {
 }
 
 private fun folder(ctx: Context, item: Item): String? {
-    if (item.where != Item.Where.STORE || Build.VERSION.SDK_INT < 29) return null
+    if (item.where != Item.Where.STORE) return null
     return runCatching {
         ctx.contentResolver.query(item.uri, arrayOf(android.provider.MediaStore.MediaColumns.RELATIVE_PATH), null, null, null)?.use {
             if (it.moveToFirst()) it.getString(0)?.trimEnd('/') else null
@@ -233,11 +233,10 @@ private fun scan(ex: MediaExtractor, track: Int, budgetMs: Long): Scan {
     ex.selectTrack(track)
     ex.seekTo(0, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
     val began = android.os.SystemClock.elapsedRealtime()
-    val buf = if (Build.VERSION.SDK_INT < 28) java.nio.ByteBuffer.allocate(8 shl 20) else null
     while (true) {
         val t = ex.sampleTime
         if (t < 0) break
-        val size = if (Build.VERSION.SDK_INT >= 28) ex.sampleSize else ex.readSampleData(buf!!, 0).toLong()
+        val size = ex.sampleSize
         if (size > 0) bytes += size
         if (n == times.size) times = times.copyOf(n * 2)
         times[n++] = t
@@ -330,7 +329,7 @@ private fun facts(ctx: Context, item: Item): Facts {
         o.outMimeType?.let { m ->
             rows += R.string.i_format to when (m) { "image/png" -> ctx.getString(R.string.fmt_png); "image/jpeg" -> "JPEG"; "image/webp" -> "WebP"; else -> m.removePrefix("image/").uppercase() }
         }
-        if (Build.VERSION.SDK_INT >= 26) o.outColorSpace?.let { rows += R.string.i_color to it.name }
+        o.outColorSpace?.let { rows += R.string.i_color to it.name }
         folder(ctx, item)?.let { rows += R.string.i_folder to it }
         return Facts(rows)
     }

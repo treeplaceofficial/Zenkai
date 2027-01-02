@@ -83,7 +83,7 @@ object Phone {
 
     fun powerSave(ctx: Context) = ctx.getSystemService(PowerManager::class.java).isPowerSaveMode
     fun freed(ctx: Context) = ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)
-    fun restricted(ctx: Context) = Build.VERSION.SDK_INT >= 28 && ctx.getSystemService(ActivityManager::class.java).isBackgroundRestricted
+    fun restricted(ctx: Context) = ctx.getSystemService(ActivityManager::class.java).isBackgroundRestricted
 
     fun openNotifications(ctx: Context) {
         val i = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)

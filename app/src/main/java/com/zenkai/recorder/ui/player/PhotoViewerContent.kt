@@ -193,7 +193,7 @@ internal fun PhotoViewerContent(
         }
     }
 
-    val isGif = item.name.endsWith(".gif", true) && android.os.Build.VERSION.SDK_INT >= 28
+    val isGif = item.name.endsWith(".gif", true)
     val bmp by produceState<Bitmap?>(null, item.uri, isGif) {
         if (isGif) return@produceState
         value = withContext(Dispatchers.IO) {
@@ -270,7 +270,7 @@ internal fun PhotoViewerContent(
             },
     ) {
         Box(modifier = mediaClipModifier, contentAlignment = Alignment.Center) {
-            if (isGif && android.os.Build.VERSION.SDK_INT >= 28 && transitionProgress >= 0.995f) {
+            if (isGif && transitionProgress >= 0.995f) {
                 GifPart(item)
             } else {
                 val displayBmp = bmp ?: cachedThumb

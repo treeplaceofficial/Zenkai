@@ -61,9 +61,7 @@ class AudioCapture(
                 .distinctBy { it.key }
         }.getOrDefault(emptyList())
 
-        /** The device address exists only from Android 9 (API 28); older phones get an empty one instead of a crash. */
-        private fun addressOf(d: android.media.AudioDeviceInfo): String =
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) d.address.orEmpty() else ""
+        private fun addressOf(d: android.media.AudioDeviceInfo): String = d.address.orEmpty()
 
         private fun device(ctx: Context, key: String): android.media.AudioDeviceInfo? {
             if (key.isEmpty()) return null
@@ -390,8 +388,7 @@ class AudioCapture(
 
     @SuppressLint("MissingPermission")
     private fun openInner(): AudioRecord? {
-        val mp = projection
-        if (Build.VERSION.SDK_INT < 29 || mp == null) return null
+        val mp = projection ?: return null
         return runCatching {
             val cfg = AudioPlaybackCaptureConfiguration.Builder(mp)
                 .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
@@ -480,7 +477,6 @@ class AudioCapture(
             if (id != -1) lastRouteId = id
         }
         runCatching { r.addOnRoutingChangedListener(route, null); routingWatcher = route }.onFailure { Log.w(TAG, "route", it) }
-        if (Build.VERSION.SDK_INT < 29) return
         val w = object : android.media.AudioManager.AudioRecordingCallback() {
             override fun onRecordingConfigChanged(configs: MutableList<android.media.AudioRecordingConfiguration>) {
                 configs.firstOrNull { it.clientAudioSessionId == r.audioSessionId }?.let { micSilenced = it.isClientSilenced }
@@ -493,7 +489,6 @@ class AudioCapture(
         routingWatcher?.let { rw -> runCatching { r.removeOnRoutingChangedListener(rw) } }
         routingWatcher = null
         lastRouteId = -1
-        if (Build.VERSION.SDK_INT < 29) return
         (watcher as? android.media.AudioManager.AudioRecordingCallback)?.let { w -> runCatching { r.unregisterAudioRecordingCallback(w) } }
         watcher = null
     }

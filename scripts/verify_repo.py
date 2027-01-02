@@ -98,7 +98,7 @@ def check_gradle_and_licenses(errors: list[str]) -> tuple[list[str], list[str]]:
 
     expected_settings = {
         'applicationId = "com.zenkai.recorder"': "applicationId",
-        "minSdk = 26": "minSdk",
+        "minSdk = 29": "minSdk",
         "targetSdk = 37": "targetSdk",
         "compileSdk = 37": "compileSdk",
         "includeInApk = false": "dependenciesInfo.includeInApk",
@@ -273,14 +273,14 @@ def main() -> int:
     print(f"Required files:    {docs_count}/{len(REQUIRED_FILES)}")
     print(f"Localizations:     {locale_count} languages ({string_count} base strings)")
     print(f"Audited deps:      {len(deps)} Gradle coordinates/plugins (GPL-3.0 compatible)")
-    print("Manifest & SDK:    minSdk=26, targetSdk=37, supportsRtl=true, MediaProjection FGS")
+    print("Manifest & SDK:    minSdk=29, targetSdk=37, supportsRtl=true, MediaProjection FGS")
 
     summary = [
         "### Zenkai Repository & Governance Gate",
         f"- **Required OSS & governance files**: {docs_count}/{len(REQUIRED_FILES)}",
         f"- **Built-in localizations**: {locale_count} languages × {string_count} strings",
         f"- **Audited dependencies/plugins**: {len(deps)} (all GPL-3.0 compatible)",
-        "- **Android compatibility invariants**: `minSdk=26`, `targetSdk=37`, `supportsRtl=true`, `MediaProjection` FGS",
+        "- **Android compatibility invariants**: `minSdk=29`, `targetSdk=37`, `supportsRtl=true`, `MediaProjection` FGS",
     ]
 
     if errors:

@@ -328,7 +328,7 @@ private fun StateHints(p: Prefs, canOverlay: Boolean, canRead: Boolean, loaded: 
             else -> R.string.note_no_audio_perm
         }), stringResource(R.string.close), { Rec.set(null) { st -> st.copy(audioNote = 0) } })
         error?.let { Hint(it, stringResource(R.string.close), { Rec.set(null) { st -> st.copy(error = null) } }) }
-        if (!canRead && Build.VERSION.SDK_INT >= 29 && loaded && videosEmpty) Hint(stringResource(R.string.hint_read), stringResource(R.string.allow), onAllowRead)
+        if (!canRead && loaded && videosEmpty) Hint(stringResource(R.string.hint_read), stringResource(R.string.allow), onAllowRead)
     }
 }
 

@@ -14,7 +14,7 @@
   <a href="https://github.com/treeplaceofficial/Zenkai/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/treeplaceofficial/Zenkai/ci.yml?branch=main&label=CI&style=flat-square" alt="Статус CI"></a>
   <a href="https://github.com/treeplaceofficial/Zenkai/actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/treeplaceofficial/Zenkai/codeql.yml?branch=main&label=CodeQL&style=flat-square" alt="Статус CodeQL"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0--or--later-blue?style=flat-square" alt="Лицензия GPL-3.0-or-later"></a>
-  <a href="#совместимость-с-android"><img src="https://img.shields.io/badge/Android-8.0%E2%80%9317%20(API%2026%E2%80%9337)-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0-17"></a>
+  <a href="#совместимость-с-android"><img src="https://img.shields.io/badge/Android-10%E2%80%9317%20(API%2029%E2%80%9337)-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 10-17"></a>
   <a href="#встроенные-языки"><img src="https://img.shields.io/badge/Languages-25%20built--in-6C63FF?style=flat-square" alt="25 встроенных языков"></a>
 </p>
 
@@ -67,7 +67,7 @@
 - Обработка поворота и складных экранов без потери записанной части, `PARTIAL_WAKE_LOCK` для выживания в фоне и плавный 6-ступенчатый контроль нагрева (гистерезис `≥ 5 с`) и свободного места.
 
 ### Аудио
-- Режимы: без звука, микрофон, системный звук (`AudioPlaybackCapture`, Android 10+; автоматическая деградация на Android 8–9) или оба источника — в одной дорожке или **двумя раздельными аудиодорожками**.
+- Режимы: без звука, микрофон, системный звук (`AudioPlaybackCapture`) или оба источника — в одной дорожке или **двумя раздельными аудиодорожками**.
 - **Студийная обработка (`AudioDsp`):** **автоприглушение (Auto-Ducking)** звука приложений (~−10 дБ) во время речи, гистерезисный **шумопорог (Noise Gate)** и **мягкий лимитер пиков** для защиты от перегруза даже при усилении микрофона до 300%.
 - **Баланс громкости в реальном времени:** плавные ползунки громкости микрофона и приложений без щелчков прямо во время записи — и в Настройках, и в раскрытом Zenkai Dynamic Island.
 - Выбор микрофона (встроенный, проводной, USB), частота дискретизации, битрейт, кодек (`AAC-LC` / `HE-AAC`), детерминированный счётчик сэмплов `AudioPtsClock` и **живой VU-метр микрофона** до начала записи с уровнем в дБ и предупреждениями о тишине, перегрузе или занятости.
@@ -79,7 +79,7 @@
 - Системное уведомление и **Android 16+ Live Updates**, плитки Quick Settings, камера поверх экрана, водяной знак (логотип / текст), рисование и отметки моментов.
 
 ### Надёжность, плеер и инструменты
-- Атомарное восстановление после сбоев (`RecoveryJournal` с `fd.sync()` + `.bak`) для `MediaStore`, SAF (`TREE`) и Android 8–9 (`FILE`), плюс восстановление незавершённых скриншотов.
+- Атомарное восстановление после сбоев (`RecoveryJournal` с `fd.sync()` + `.bak`) для `MediaStore` и SAF (`TREE`), плюс восстановление незавершённых скриншотов.
 - Двухуровневый кэш превью RAM + диск (`Thumbs`, `RGB_565`, ограниченный пул декодеров, дедупликация запросов, предзагрузка на скролле) и **Baseline + Startup Profiles** для плавной прокрутки 120 Гц.
 - Встроенный видеоплеер Media3 (`TextureView` с бесшовным переходом `16:9 ↔ Fit` и свайпом вниз, нейтральная стеклянная временная шкала `VideoTimelineBar` с всплывающим превью времени и метками, автоскрытие HUD 3.5 с, приоритетные жесты, покадровый шаг VFR, выбор реальных аудиодорожек) и просмотрщик скриншотов с зумом 1x–5x.
 - Обрезка в двух режимах: **Быстрый Remux** (по GOP без перекодирования) и **Точное перекодирование** (`Media3 Transformer` без MP4 edit-list trimming с пост-экспортной проверкой физического удаления сэмплов), а также **Merge**, **извлечение M4A**, **снимок кадра** и экспорт **GIF**.
@@ -89,12 +89,11 @@
 
 ## Совместимость с Android
 
-Собрано с `minSdk = 26`, `targetSdk = 37`, `compileSdk = 37` ([`app/build.gradle.kts`](app/build.gradle.kts)).
+Собрано с `minSdk = 29`, `targetSdk = 37`, `compileSdk = 37` ([`app/build.gradle.kts`](app/build.gradle.kts)).
 
 | Версия Android | API | Поддержка и возможности |
 | :--- | :---: | :--- |
-| **Android 8.0–9** | 26–28 | Полная запись экрана (H.264 / H.265), запись микрофона, инструменты без перекодирования, хранилище `FILE` + `RecoveryJournal`, 25 языков. Системный звук (`AudioPlaybackCapture`) недоступен на API < 29. |
-| **Android 10–11** | 29–30 | Добавляется `AudioPlaybackCapture` (системный звук и две раздельные дорожки), Scoped Storage (`MediaStore` + SAF) и аппаратная телеметрия кодеков. |
+| **Android 10–11** | 29–30 | Полная запись экрана (H.264 / H.265), `AudioPlaybackCapture` (системный звук и две раздельные дорожки), Scoped Storage (`MediaStore` + SAF), `RecoveryJournal`, инструменты без перекодирования и 25 встроенных языков. |
 | **Android 12–13** | 31–33 | Добавляется Material You («Цвет из обоев»), системная синхронизация языка (`LocaleManager` на API 33+), разрешение `POST_NOTIFICATIONS` и раздельные медиа-разрешения. |
 | **Android 14–15** | 34–35 | Полное соответствие Foreground Service `MediaProjection`, тактильный отклик `SEGMENT_FREQUENT_TICK` при скраббинге дока и аппаратный AV1 при поддержке процессора. |
 | **Android 16–17** | 36–37 | Системные **Live Updates** (`POST_PROMOTED_NOTIFICATIONS`) в статус-баре / островке прошивки и полная поддержка целевого API 37. |

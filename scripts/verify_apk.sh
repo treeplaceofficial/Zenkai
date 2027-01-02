@@ -119,8 +119,8 @@ else:
 
 m_min = re.search(r"minSdkVersion:'(\d+)'", badging)
 m_tgt = re.search(r"targetSdkVersion:'(\d+)'", badging)
-if not m_min or m_min.group(1) != "26":
-    fail(f"Unexpected minSdkVersion: {m_min.group(1) if m_min else 'missing'} (expected 26)")
+if not m_min or m_min.group(1) != "29":
+    fail(f"Unexpected minSdkVersion: {m_min.group(1) if m_min else 'missing'} (expected 29)")
 if not m_tgt or m_tgt.group(1) != "37":
     fail(f"Unexpected targetSdkVersion: {m_tgt.group(1) if m_tgt else 'missing'} (expected 37)")
 
@@ -161,7 +161,6 @@ allowed_perms = {
     "android.permission.READ_MEDIA_VIDEO",
     "android.permission.READ_MEDIA_IMAGES",
     "android.permission.READ_EXTERNAL_STORAGE",
-    "android.permission.WRITE_EXTERNAL_STORAGE",
     "android.permission.WAKE_LOCK",
     "android.permission.INTERNET",
     "android.permission.REQUEST_INSTALL_PACKAGES",

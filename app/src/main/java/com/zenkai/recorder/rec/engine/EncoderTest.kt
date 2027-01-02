@@ -41,10 +41,8 @@ object EncoderTest {
             val f = Encoders.videoFormat(pick).apply {
                 // As fast as it can: here the limit of the encoder is what is measured.
                 setInteger(MediaFormat.KEY_OPERATING_RATE, Short.MAX_VALUE.toInt())
-                if (android.os.Build.VERSION.SDK_INT >= 29) {
-                    removeKey(MediaFormat.KEY_MAX_FPS_TO_ENCODER)
-                    removeKey(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER)
-                }
+                removeKey(MediaFormat.KEY_MAX_FPS_TO_ENCODER)
+                removeKey(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER)
             }
             try {
                 codec.configure(f, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
