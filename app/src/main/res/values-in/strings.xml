@@ -275,7 +275,7 @@
     <string name="err_share_app">Tidak dapat menyiapkan file</string>
     <string name="privacy">Privasi</string>
     <string name="privacy_sub">Gratis, tanpa iklan, analitik, atau jaringan latar belakang</string>
-    <string name="privacy_text">Zenkai sepenuhnya gratis: tanpa iklan, pembelian, atau langganan. Tidak mengumpulkan analitik dan tidak menjalankan layanan jaringan latar belakang. Internet hanya digunakan untuk memeriksa versi baru di GitHub Releases resmi dan mengunduh pembaruan terverifikasi saat Anda mengetuk «Unduh». Rekaman dan tangkapan layar tetap di ponsel Anda. Mikrofon dan kamera hanya bekerja saat merekam bila Anda mengaktifkannya, dan notifikasi selalu ditampilkan.</string>
+    <string name="privacy_text">Zenkai sepenuhnya gratis, tanpa iklan, analitik, atau permintaan jaringan di latar belakang. Internet hanya digunakan untuk memeriksa dan mengunduh pembaruan dari GitHub atas permintaan Anda. Laporan bug dibuat secara lokal dan hanya dibagikan dengan persetujuan Anda. Rekaman, tangkapan layar, dan pengaturan tetap tersimpan lokal di perangkat (cadangan cloud dinonaktifkan).</string>
     <string name="no_errors">Belum ada kesalahan sejauh ini</string>
     <string name="reset_sub">Rekaman tetap tersimpan</string>
     <string name="fps_screen">%1$d FPS — layar hanya menampilkan hingga %2$d Hz, tidak akan ada frame baru lebih dari itu</string>
@@ -523,6 +523,7 @@
     <string name="full_report">Salin laporan</string>
     <string name="full_report_sub">Model, firmware, encoder, uji ponsel, dan 5 rekaman terakhir untuk menelusuri kegagalan</string>
     <string name="full_report_look">Ini adalah seluruh teksnya. Aplikasi tidak mengirim apa pun secara otomatis; tidak ada nama file atau aplikasi di sini</string>
+    <string name="bug_note_hint">Jelaskan apa yang terjadi (opsional)</string>
     <string name="fw_autostart">Mulai otomatis</string>
     <string name="fw_background">Berjalan di latar belakang</string>
     <string name="fw_battery">Baterai tanpa batas</string>
@@ -815,8 +816,8 @@
     <string name="upd_hub_offline">v%1$s · Tidak ada koneksi internet</string>
     <string name="upd_hub_tap_install">Saat ini v%1$s · ketuk untuk memasang</string>
     <string name="upd_hub_offline_sub">Aplikasi bekerja sepenuhnya offline</string>
-    <string name="ui_rotation">Rotasi antarmuka</string>
-    <string name="ui_rotation_hint">Mengatur rotasi aplikasi pada 0°, 90°, 180°, dan 270° jika didukung</string>
+    <string name="ui_rotation">Putar otomatis</string>
+    <string name="ui_rotation_hint">Aktif: mengikuti orientasi perangkat; nonaktif: mempertahankan orientasi saat ini (tombol putar sistem tetap tersedia)</string>
     <string name="ui_rot_free">Otomatis (bebas 360°)</string>
     <string name="ui_rot_system">Ikuti sistem</string>
     <string name="ui_rot_portrait">Potret saja</string>

@@ -98,4 +98,23 @@ class SampleQueueTest {
         }
         assertTrue(q.peakBytes <= 250L)
     }
+
+    @Test
+    fun keyframeEvictionPurgesDependentNonKeyVideoFramesWhileKeepingAudio() {
+        // GOP 1: K1(100B) + A1(30B) + P1(100B); GOP 2: K2(100B)
+        // Queue maxBytes = 250 -> offering K2 forces eviction: P1 is evicted first, then if another
+        // keyframe K3 arrives when K1+A1+P1b remain, evicting K1 must also purge dependent P1b.
+        val q = SampleQueue(maxBytes = 260, maxItems = 10)
+        assertTrue(q.offer(video(10, 100, key = true)))   // K1
+        assertTrue(q.offer(audio(15, 20)))                // A1
+        assertTrue(q.offer(video(20, 40, key = false)))   // P1
+        assertTrue(q.offer(video(30, 100, key = true)))   // K2 -> total 260B
+        // Offer K3 (150B): P1 (40B) drops -> 220B, still > 110B room -> K1 (100B) drops -> 120B (A1+K2) -> 270B > 260B -> K2 (100B) drops -> A1+K3 (170B).
+        assertTrue(q.offer(video(40, 150, key = true)))
+        q.close()
+        val items = generateSequence { q.take() }.toList()
+        val videoItems = items.filter { it.isVideo }
+        assertTrue("First retained video frame must be a keyframe (no orphan P-frames)", videoItems.first().isKeyFrame)
+        assertTrue("Audio sample must survive video GOP eviction", items.any { !it.isVideo && it.ptsUs == 15L })
+    }
 }

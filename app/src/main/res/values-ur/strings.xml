@@ -275,7 +275,7 @@
     <string name="err_share_app">فائل تیار نہیں کی جا سکی</string>
     <string name="privacy">رازداری</string>
     <string name="privacy_sub">مفت، بغیر اشتہارات، اینالیٹکس یا پس منظر کے نیٹ ورک کے</string>
-    <string name="privacy_text">Zenkai مکمل طور پر مفت ہے: کوئی اشتہار، خریداری یا سبسکرپشن نہیں۔ یہ کوئی اینالیٹکس جمع نہیں کرتا اور پس منظر میں کوئی نیٹ ورک سروس نہیں چلاتا۔ انٹرنیٹ صرف آفیشل GitHub Releases پر نئے ورژن کی جانچ اور آپ کے «ڈاؤن لوڈ» دبانے پر تصدیق شدہ اپ ڈیٹس ڈاؤن لوڈ کرنے کے لیے استعمال ہوتا ہے۔ ریکارڈنگز اور اسکرین شاٹس صرف آپ کے فون پر رہتے ہیں۔ مائیکروفون اور کیمرا صرف ریکارڈنگ کے دوران آپ کے آن کرنے پر کام کرتے ہیں اور اطلاع ہمیشہ نظر آتی ہے۔</string>
+    <string name="privacy_text">Zenkai مکمل طور پر مفت ہے، اس میں کوئی اشتہار، اینالیٹکس یا بیک گراؤنڈ نیٹ ورک درخواستیں نہیں ہیں۔ انٹرنیٹ صرف آپ کی درخواست پر GitHub سے اپ ڈیٹس چیک اور ڈاؤن لوڈ کرنے کے لیے استعمال ہوتا ہے۔ بگ رپورٹس مقامی طور پر تیار ہوتی ہیں اور صرف آپ کی رضامندی سے شیئر کی جاتی ہیں۔ ریکارڈنگز، اسکرین شاٹس اور سیٹنگز صرف ڈیوائس پر رہتی ہیں (کلاؤڈ بیک اپ بند ہے)۔</string>
     <string name="no_errors">اب تک کوئی خرابی نہیں</string>
     <string name="reset_sub">ریکارڈنگز محفوظ رہتی ہیں</string>
     <string name="fps_screen">%1$d FPS — اسکرین زیادہ سے زیادہ %2$d Hz دکھاتی ہے، اس سے زیادہ نئے فریمز نہیں ہوں گے</string>
@@ -523,6 +523,7 @@
     <string name="full_report">رپورٹ کاپی کریں</string>
     <string name="full_report_sub">خرابی سمجھنے کے لیے ماڈل، فرم ویئر، انکوڈرز، فون کی جانچ اور آخری 5 ریکارڈنگز</string>
     <string name="full_report_look">یہ پورا متن ہے۔ ایپ خود سے کچھ نہیں بھیجتی؛ اس میں فائلوں یا ایپس کے نام نہیں ہیں</string>
+    <string name="bug_note_hint">بیان کریں کہ کیا ہوا (اختیاری)</string>
     <string name="fw_autostart">آٹو اسٹارٹ</string>
     <string name="fw_background">پس منظر میں کام</string>
     <string name="fw_battery">بغیر پابندی بیٹری</string>
@@ -815,8 +816,8 @@
     <string name="upd_hub_offline">v%1$s · انٹرنیٹ کنکشن نہیں ہے</string>
     <string name="upd_hub_tap_install">موجودہ v%1$s · انسٹال کرنے کے لیے ٹیپ کریں</string>
     <string name="upd_hub_offline_sub">ایپ مکمل طور پر آف لائن کام کرتی ہے</string>
-    <string name="ui_rotation">انٹرفیس گردش</string>
-    <string name="ui_rotation_hint">سپورٹ ہونے پر 0°، 90°، 180° اور 270° گردش کو کنٹرول کرتا ہے</string>
+    <string name="ui_rotation">آٹو روٹیٹ</string>
+    <string name="ui_rotation_hint">آن ہونے پر ڈیوائس کی سمت کی پیروی کرتا ہے؛ آف ہونے پر موجودہ سمت برقرار رکھتا ہے (سسٹم روٹیٹ بٹن دستیاب رہتا ہے)</string>
     <string name="ui_rot_free">خودکار (آزاد 360°)</string>
     <string name="ui_rot_system">سسٹم کے مطابق</string>
     <string name="ui_rot_portrait">صرف عمودی</string>

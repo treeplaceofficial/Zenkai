@@ -275,7 +275,7 @@
     <string name="err_share_app">Kan het bestand niet voorbereiden</string>
     <string name="privacy">Privacybescherming</string>
     <string name="privacy_sub">Gratis, zonder advertenties, analyses of achtergrondverkeer</string>
-    <string name="privacy_text">Zenkai is volledig gratis: geen advertenties, aankopen of abonnementen. Het verzamelt geen analyses en draait geen netwerkservices op de achtergrond. Internet wordt uitsluitend gebruikt om officiële GitHub Releases op nieuwe versies te controleren en geverifieerde updates te downloaden wanneer je op “Update downloaden” tikt. Opnamen en schermafbeeldingen blijven op je telefoon. Microfoon en camera werken alleen tijdens opnamen wanneer je ze hebt ingeschakeld, met altijd een melding.</string>
+    <string name="privacy_text">Zenkai is volledig gratis, zonder advertenties, analyses of achtergrondverzoeken. Internet wordt uitsluitend op jouw verzoek gebruikt om updates via GitHub te controleren en te downloaden. Bugrapporten worden lokaal opgesteld en alleen met jouw expliciete toestemming gedeeld. Opnamen, screenshots en instellingen blijven lokaal op het apparaat (cloudback-up uitgeschakeld).</string>
     <string name="no_errors">Tot nu toe geen fouten</string>
     <string name="reset_sub">Opnamen blijven bewaard</string>
     <string name="fps_screen">%1$d FPS — het scherm toont maximaal %2$d Hz, er zouden niet meer nieuwe frames zijn</string>
@@ -523,6 +523,7 @@
     <string name="full_report">Rapport kopiëren</string>
     <string name="full_report_sub">Model, firmware, encoders, de telefooncheck en de laatste 5 opnamen, om een storing te onderzoeken</string>
     <string name="full_report_look">Dit is de volledige tekst. De app verzendt zelf niets; er staan geen bestands- of appnamen in</string>
+    <string name="bug_note_hint">Beschrijf wat er is gebeurd (optioneel)</string>
     <string name="fw_autostart">Automatisch starten</string>
     <string name="fw_background">Werken op de achtergrond</string>
     <string name="fw_battery">Batterij zonder beperkingen</string>
@@ -815,8 +816,8 @@
     <string name="upd_hub_offline">v%1$s · Geen internetverbinding</string>
     <string name="upd_hub_tap_install">Huidige v%1$s · tik om te installeren</string>
     <string name="upd_hub_offline_sub">De app werkt volledig offline</string>
-    <string name="ui_rotation">Interfacerotatie</string>
-    <string name="ui_rotation_hint">Bepaalt hoe de app draait op 0°, 90°, 180° en 270° waar ondersteund</string>
+    <string name="ui_rotation">Automatisch draaien</string>
+    <string name="ui_rotation_hint">Aan: volgt de schermstand van het apparaat; uit: behoudt de huidige stand (systeemdraaiknop blijft beschikbaar)</string>
     <string name="ui_rot_free">Automatisch (vrij 360°)</string>
     <string name="ui_rot_system">Systeem volgen</string>
     <string name="ui_rot_portrait">Alleen staand</string>

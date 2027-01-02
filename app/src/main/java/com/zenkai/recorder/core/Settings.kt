@@ -150,6 +150,8 @@ data class Prefs(
     val hasAudio get() = audio != AUDIO_NONE
     val needsMic get() = audio == AUDIO_MIC || audio == AUDIO_BOTH
     val needsInner get() = audio == AUDIO_INNER || audio == AUDIO_BOTH
+    /** Two-state UI auto-rotation policy: ON follows device orientation, OFF locks current orientation. */
+    val uiAutoRotate: Boolean get() = uiRotation != UI_ROTATION_LOCKED
 
     /**
      * Graceful API-level audio degradation: AudioPlaybackCapture (internal app audio) is only
@@ -175,6 +177,8 @@ data class Prefs(
         const val AUDIO_INNER = 2
         const val AUDIO_BOTH = 3
 
+        const val UI_ROTATION_AUTO = 0
+        const val UI_ROTATION_LOCKED = 2
         const val UI_ROTATION_FREE = 0
         const val UI_ROTATION_SYSTEM = 1
         const val UI_ROTATION_PORTRAIT = 2

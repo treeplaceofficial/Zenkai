@@ -275,7 +275,7 @@
     <string name="err_share_app">Impossible de préparer le fichier</string>
     <string name="privacy">Confidentialité</string>
     <string name="privacy_sub">Gratuit, sans pub, sans télémétrie ni réseau en arrière-plan</string>
-    <string name="privacy_text">Zenkai est entièrement gratuit : sans publicité, achat ni abonnement. Il ne collecte aucune statistique et n\'exécute aucun service réseau en arrière-plan. Internet sert uniquement à vérifier les nouvelles versions sur GitHub Releases officiel et à télécharger les mises à jour vérifiées lorsque vous appuyez sur « Télécharger ». Vos enregistrements et captures restent sur votre téléphone. Le micro et la caméra ne fonctionnent que pendant l\'enregistrement, si vous les avez activés, avec une notification toujours visible.</string>
+    <string name="privacy_text">Zenkai est entièrement gratuit, sans publicité, sans analyse ni requête réseau en arrière-plan. Internet sert uniquement à vérifier et télécharger les mises à jour depuis GitHub à votre demande. Les rapports de bug sont créés localement et partagés uniquement avec votre accord explicite. Les enregistrements, captures et réglages restent sur votre appareil (sauvegarde cloud désactivée).</string>
     <string name="no_errors">Aucune erreur pour le moment</string>
     <string name="reset_sub">Les enregistrements sont conservés</string>
     <string name="fps_screen">%1$d FPS — l\'écran affiche au maximum %2$d Hz, il n\'y aurait pas plus de nouvelles images</string>
@@ -523,6 +523,7 @@
     <string name="full_report">Copier le rapport</string>
     <string name="full_report_sub">Modèle, surcouche, encodeurs, test du téléphone et 5 derniers enregistrements pour diagnostiquer un échec</string>
     <string name="full_report_look">Voici le texte complet. L\'appli n\'envoie rien d\'elle-même ; aucun nom de fichier ni d\'appli n\'y figure</string>
+    <string name="bug_note_hint">Décrivez ce qui s\'est passé (facultatif)</string>
     <string name="fw_autostart">Démarrage automatique</string>
     <string name="fw_background">Fonctionnement en arrière-plan</string>
     <string name="fw_battery">Batterie sans restriction</string>
@@ -815,8 +816,8 @@
     <string name="upd_hub_offline">v%1$s · Aucune connexion internet</string>
     <string name="upd_hub_tap_install">Actuelle v%1$s · appuyer pour installer</string>
     <string name="upd_hub_offline_sub">L\'application fonctionne entièrement hors ligne</string>
-    <string name="ui_rotation">Rotation de l\'interface</string>
-    <string name="ui_rotation_hint">Contrôle la rotation à 0°, 90°, 180° et 270° si prise en charge</string>
+    <string name="ui_rotation">Rotation automatique</string>
+    <string name="ui_rotation_hint">Activé : suit l\'orientation de l\'appareil ; désactivé : conserve l\'orientation actuelle (bouton système disponible)</string>
     <string name="ui_rot_free">Automatique (libre 360°)</string>
     <string name="ui_rot_system">Selon le système</string>
     <string name="ui_rot_portrait">Portrait uniquement</string>

@@ -138,7 +138,7 @@ fun SupportScreen(
 
     val updateState by com.zenkai.recorder.update.UpdateManager.state.collectAsState()
     androidx.compose.runtime.LaunchedEffect(Unit) {
-        com.zenkai.recorder.update.UpdateManager.checkOnSupportOpen(ctx)
+        com.zenkai.recorder.update.UpdateManager.hydrateLocalState(ctx)
     }
 
     fun has(perm: String) = ctx.checkSelfPermission(perm) == PackageManager.PERMISSION_GRANTED
@@ -371,22 +371,36 @@ fun SupportScreen(
         ZenkaiCoreOverlay(initialOverdrive = mode, onClose = { coreOverlayMode = null })
     }
     report?.let { text ->
+        var userNote by remember(text) { mutableStateOf("") }
+        val composedReport = remember(text, userNote) {
+            val trimmed = userNote.trim()
+            if (trimmed.isEmpty()) text else "Note:\n$trimmed\n\n$text"
+        }
         com.zenkai.recorder.ui.ZenkaiGlassDialog(
             onDismissRequest = { report = null },
             title = { Text(stringResource(R.string.full_report)) },
             text = {
                 Text(stringResource(R.string.full_report_look), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(8.dp))
+                androidx.compose.material3.OutlinedTextField(
+                    value = userNote,
+                    onValueChange = { userNote = it.take(500) },
+                    label = { Text(stringResource(R.string.bug_note_hint)) },
+                    minLines = 2,
+                    maxLines = 4,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(8.dp))
                 Text(text, style = MaterialTheme.typography.bodySmall)
             },
             confirmButton = {
                 TextButton(onClick = {
-                    openIntent(ctx, Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)); report = null
+                    openIntent(ctx, Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, composedReport), null)); report = null
                 }) { Text(stringResource(R.string.share)) }
             },
             dismissButton = {
                 TextButton(onClick = {
-                    ctx.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("Zenkai", text))
+                    ctx.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("Zenkai", composedReport))
                     if (Build.VERSION.SDK_INT < 33) Toast.makeText(ctx, R.string.copied, Toast.LENGTH_SHORT).show()
                     report = null
                 }) { Text(stringResource(R.string.copy)) }

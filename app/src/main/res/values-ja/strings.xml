@@ -275,7 +275,7 @@
     <string name="err_share_app">ファイルを準備できませんでした</string>
     <string name="privacy">プライバシー</string>
     <string name="privacy_sub">完全無料、広告・解析・バックグラウンド通信なし</string>
-    <string name="privacy_text">Zenkai は完全無料です。広告、課金、サブスクリプションはありません。分析データを収集せず、バックグラウンドのネットワークサービスも実行しません。インターネットは公式 GitHub Releases の新バージョン確認と、「ダウンロード」をタップした際の検証済みアップデートの取得にのみ使用されます。録画とスクリーンショットは端末内にのみ保存されます。マイクとカメラは有効にした録画中のみ動作し、常に通知が表示されます。</string>
+    <string name="privacy_text">Zenkaiは完全無料で、広告・解析・バックグラウンド通信はありません。インターネットはユーザーの操作によるGitHubからのアップデート確認とダウンロードにのみ使用されます。不具合レポートは端末内で作成され、明示的な同意なしに送信されません。録画・スクリーンショット・設定は端末内のみに保存されます（クラウドバックアップ無効）。</string>
     <string name="no_errors">これまでのエラーはありません</string>
     <string name="reset_sub">録画ファイルは残ります</string>
     <string name="fps_screen">%1$d FPS — 画面は最大 %2$d Hz のため、それ以上の新規フレームは生成されません</string>
@@ -522,6 +522,7 @@
     <string name="full_report">レポートをコピー</string>
     <string name="full_report_sub">機種、ファームウェア、エンコーダー、端末チェック、直近 5 件の録画記録（不具合調査用）</string>
     <string name="full_report_look">これが全文です。アプリが自動で送信することはなく、ファイル名やアプリ名も含まれません</string>
+    <string name="bug_note_hint">発生した状況を記入（任意）</string>
     <string name="fw_autostart">自動起動</string>
     <string name="fw_background">バックグラウンド動作</string>
     <string name="fw_battery">バッテリー制限なし</string>
@@ -814,8 +815,8 @@
     <string name="upd_hub_offline">v%1$s · インターネット未接続</string>
     <string name="upd_hub_tap_install">現在 v%1$s · タップしてインストール</string>
     <string name="upd_hub_offline_sub">アプリは完全にオフラインで動作します</string>
-    <string name="ui_rotation">画面の回転</string>
-    <string name="ui_rotation_hint">対応端末で 0°・90°・180°・270° の回転を制御します</string>
+    <string name="ui_rotation">自動回転</string>
+    <string name="ui_rotation_hint">オン時は端末の向きに追従し、オフ時は現在の向きを維持します（システムの回転ボタンは利用可能）</string>
     <string name="ui_rot_free">自動（360°自由）</string>
     <string name="ui_rot_system">システムに従う</string>
     <string name="ui_rot_portrait">縦向きのみ</string>

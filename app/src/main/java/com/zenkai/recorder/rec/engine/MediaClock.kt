@@ -29,9 +29,10 @@ internal class WarmupGate(
     private val maxWaitUs: Long = DEFAULT_MAX_WAIT_US,
 ) {
     companion object {
-        const val DEFAULT_WARMUP_US = 180_000L
-        const val DEFAULT_MAX_WAIT_US = 650_000L
-        private const val SYNC_LEAD_US = 30_000L
+        /** Minimal warm-up window strictly sized to clear the measured 91.68 ms cold-start GraphicBuffer spike. */
+        const val DEFAULT_WARMUP_US = 120_000L
+        const val DEFAULT_MAX_WAIT_US = 500_000L
+        private const val SYNC_LEAD_US = 25_000L
     }
 
     private var firstSeenUs = Long.MIN_VALUE

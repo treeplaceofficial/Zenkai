@@ -275,7 +275,7 @@
     <string name="err_share_app">无法准备安装包</string>
     <string name="privacy">隐私</string>
     <string name="privacy_sub">完全免费，无广告、无数据统计、无后台联网</string>
-    <string name="privacy_text">Zenkai 完全免费：无广告、无内购、无订阅。不收集任何统计数据，也不运行后台网络服务。网络仅用于检查官方 GitHub Releases 是否有新版本，以及在您点击「下载」后获取经校验的更新。录屏和截图仅保存在您的手机本地。麦克风和摄像头仅在您开启并录制时工作，且始终显示通知。</string>
+    <string name="privacy_text">Zenkai 完全免费，无广告、无统计分析、无后台网络请求。网络仅在您主动操作时用于从 GitHub 检查并下载更新。错误报告在本地生成，仅在获得您明确同意后才可手动分享，不会自动上传服务器。录屏、截图与设置均仅保存在本地设备中（已禁用云备份）。</string>
     <string name="no_errors">目前没有错误</string>
     <string name="reset_sub">已录制的视频不会删除</string>
     <string name="fps_screen">%1$d FPS — 屏幕最高仅刷新 %2$d Hz，不会产生更多新画面</string>
@@ -522,6 +522,7 @@
     <string name="full_report">复制诊断报告</string>
     <string name="full_report_sub">包含机型、系统固件、编码器、性能检测及最近 5 次录制记录，用于排查问题</string>
     <string name="full_report_look">以上为全部文本。应用不会自动上传任何内容，其中也不包含文件名或应用名</string>
+    <string name="bug_note_hint">描述发生了什么（可选）</string>
     <string name="fw_autostart">自启动</string>
     <string name="fw_background">后台运行</string>
     <string name="fw_battery">无限制耗电</string>
@@ -814,8 +815,8 @@
     <string name="upd_hub_offline">v%1$s · 无网络连接</string>
     <string name="upd_hub_tap_install">当前 v%1$s · 点击安装</string>
     <string name="upd_hub_offline_sub">应用可完全离线运行</string>
-    <string name="ui_rotation">界面旋转</string>
-    <string name="ui_rotation_hint">在支持的设备上控制 0°、90°、180° 和 270° 旋转</string>
+    <string name="ui_rotation">自动旋转</string>
+    <string name="ui_rotation_hint">开启时跟随设备方向旋转；关闭时保持当前方向（仍可使用系统旋转按钮）</string>
     <string name="ui_rot_free">自动（360° 自由）</string>
     <string name="ui_rot_system">跟随系统</string>
     <string name="ui_rot_portrait">仅竖屏</string>

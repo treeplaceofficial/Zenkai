@@ -86,7 +86,7 @@ fun UpdateDialog(onDismiss: () -> Unit) {
     val busy = state is UpdateState.Downloading || state is UpdateState.Verifying
 
     androidx.compose.runtime.LaunchedEffect(Unit) {
-        UpdateManager.checkOnSupportOpen(ctx)
+        UpdateManager.hydrateLocalState(ctx)
     }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {

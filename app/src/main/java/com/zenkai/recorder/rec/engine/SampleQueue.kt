@@ -137,10 +137,7 @@ internal class SampleQueue(
             while ((currentBytes + itemSize > maxBytes || queue.size >= maxItems) && queue.isNotEmpty()) {
                 val victimIdx = findDropIndex(allowKeyFrame = !item.isVideo || item.isKeyFrame, allowAudio = false)
                 if (victimIdx < 0) break
-                val removed = queue.removeAt(victimIdx)
-                currentBytes -= removed.length.toLong()
-                recycleLocked(removed)
-                droppedVideoSamples++
+                evictAtLocked(victimIdx)
                 notifyOverflow = true
             }
             if (item.isVideo && (currentBytes + itemSize > maxBytes || queue.size >= maxItems)) {
@@ -157,10 +154,7 @@ internal class SampleQueue(
             while ((currentBytes + itemSize > maxBytes || queue.size >= maxItems) && queue.isNotEmpty()) {
                 val victimIdx = findDropIndex(allowKeyFrame = true, allowAudio = true)
                 if (victimIdx < 0) break
-                val removed = queue.removeAt(victimIdx)
-                currentBytes -= removed.length.toLong()
-                recycleLocked(removed)
-                if (removed.isVideo) droppedVideoSamples++ else droppedAudioSamples++
+                evictAtLocked(victimIdx)
                 notifyOverflow = true
             }
             if (currentBytes + itemSize > maxBytes || queue.size >= maxItems) {
@@ -177,6 +171,33 @@ internal class SampleQueue(
         }
         if (notifyOverflow) maybeFireOverflow()
         return accepted
+    }
+
+    /**
+     * Evicts the sample at [idx]. If it is a video keyframe, atomically evicts all immediately
+     * following dependent non-keyframe video frames belonging to that same GOP (never leaving
+     * unplayable orphan P/B frames, while preserving interleaved audio samples).
+     */
+    private fun evictAtLocked(idx: Int) {
+        val removed = queue.removeAt(idx)
+        currentBytes -= removed.length.toLong()
+        recycleLocked(removed)
+        if (removed.isVideo) droppedVideoSamples++ else droppedAudioSamples++
+        if (removed.isVideo && removed.isKeyFrame) {
+            var cursor = idx
+            while (cursor < queue.size) {
+                val next = queue[cursor]
+                if (!next.isVideo) {
+                    cursor++
+                    continue
+                }
+                if (next.isKeyFrame) break
+                queue.removeAt(cursor)
+                currentBytes -= next.length.toLong()
+                recycleLocked(next)
+                droppedVideoSamples++
+            }
+        }
     }
 
     /**

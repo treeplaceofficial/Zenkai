@@ -19,6 +19,30 @@ import com.zenkai.recorder.core.Prefs
  * Never multiplies supportedWidths.upper × supportedHeights.upper and never filters out encoders by "*.cq".
  */
 object DeviceCapabilitiesRepository {
+    /**
+     * Explicit 7-state hardware capability classification (never assumes a feature works
+     * solely because it appears in MediaCodecList).
+     */
+    enum class CapabilityStatus {
+        SUPPORTED,
+        UNSUPPORTED,
+        RESTRICTED_BY_OS,
+        RESTRICTED_BY_OEM,
+        REQUIRES_PERMISSION,
+        TEMPORARILY_UNAVAILABLE,
+        UNKNOWN_NOT_TESTED,
+    }
+
+    /** Independent AV1 encoder and AV1 decoder capability probe result. */
+    data class Av1Support(
+        val encoderStatus: CapabilityStatus,
+        val decoderStatus: CapabilityStatus,
+        val encoderHardware: Boolean = false,
+        val decoderHardware: Boolean = false,
+        val encoderName: String? = null,
+        val decoderName: String? = null,
+    )
+
     data class DisplaySnapshot(
         val width: Int,
         val height: Int,
@@ -39,10 +63,12 @@ object DeviceCapabilitiesRepository {
         val declaredMaxBitrateBps: Int,
         val recommendedBitrateBps: Int,
         val bitrateModes: List<String>,
+        val status: CapabilityStatus = CapabilityStatus.UNKNOWN_NOT_TESTED,
     )
 
     data class AudioSnapshot(
         val internalCaptureSupported: Boolean,
+        val internalCaptureStatus: CapabilityStatus,
         val rawMicSupported: Boolean,
         val inputNames: List<String>,
     )
@@ -50,6 +76,7 @@ object DeviceCapabilitiesRepository {
     data class DeviceSnapshot(
         val display: DisplaySnapshot,
         val codecs: List<CodecCapability>,
+        val av1: Av1Support,
         val audio: AudioSnapshot,
         val measured: Verified,
     )
@@ -78,14 +105,53 @@ object DeviceCapabilitiesRepository {
         )
 
         val codecs = inspectEncoders(screen.w, screen.h, effectiveMaxHz)
+        val av1 = inspectAv1Support(codecs)
+        val hasAudioPerm = ctx.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        val internalStatus = when {
+            Build.VERSION.SDK_INT < 29 -> CapabilityStatus.RESTRICTED_BY_OS
+            !hasAudioPerm -> CapabilityStatus.REQUIRES_PERMISSION
+            else -> CapabilityStatus.SUPPORTED
+        }
         val audio = AudioSnapshot(
             internalCaptureSupported = Build.VERSION.SDK_INT >= 29,
+            internalCaptureStatus = internalStatus,
             rawMicSupported = AudioCapture.hasRaw(ctx),
             inputNames = AudioCapture.inputs(ctx).map { (it.product.ifBlank { it.address }).ifBlank { "#${it.type}" } },
         )
         val measured = PhoneTest.of(p, effectiveMaxHz)
-        return DeviceSnapshot(displaySnap, codecs, audio, measured)
+        return DeviceSnapshot(displaySnap, codecs, av1, audio, measured)
     }
+
+    /** Independently probes AV1 Encoder and AV1 Decoder without assuming symmetry. */
+    fun inspectAv1Support(encoders: List<CodecCapability> = emptyList()): Av1Support {
+        val av1Enc = encoders.filter { it.mime.equals(Encoders.AV1, ignoreCase = true) }
+            .let { list -> list.firstOrNull { it.hardware } ?: list.firstOrNull() }
+        val decoders = runCatching {
+            MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.filter { !it.isEncoder }
+        }.getOrDefault(emptyList())
+        val av1DecInfos = decoders.filter { info -> info.supportedTypes.any { it.equals(Encoders.AV1, ignoreCase = true) } }
+        val av1Dec = av1DecInfos.firstOrNull { isHardware(it) } ?: av1DecInfos.firstOrNull()
+        val decHw = av1Dec?.let(::isHardware) ?: false
+        return Av1Support(
+            encoderStatus = when {
+                av1Enc == null -> CapabilityStatus.UNSUPPORTED
+                av1Enc.maxSupportedWidth > 0 -> CapabilityStatus.SUPPORTED
+                else -> CapabilityStatus.UNKNOWN_NOT_TESTED
+            },
+            decoderStatus = if (av1Dec != null) CapabilityStatus.SUPPORTED else CapabilityStatus.UNSUPPORTED,
+            encoderHardware = av1Enc?.hardware == true,
+            decoderHardware = decHw,
+            encoderName = av1Enc?.encoderName,
+            decoderName = av1Dec?.name,
+        )
+    }
+
+    private fun isHardware(info: MediaCodecInfo): Boolean =
+        if (Build.VERSION.SDK_INT >= 29) {
+            info.isHardwareAccelerated && !info.isSoftwareOnly
+        } else {
+            Encoders.isHardwareCodecName(info.name)
+        }
 
     /**
      * Queries all regular video encoders for H.265, H.264, and AV1 without excluding `*.cq` names.
@@ -99,14 +165,11 @@ object DeviceCapabilitiesRepository {
         for ((mime, label) in TRACKED_MIMES) {
             val matching = list.filter { info -> info.supportedTypes.any { it.equals(mime, ignoreCase = true) } }
             for (info in matching) {
+                if (Build.VERSION.SDK_INT >= 29 && info.isAlias) continue
                 val caps = runCatching { info.getCapabilitiesForType(mime) }.getOrNull() ?: continue
                 val vc = caps.videoCapabilities ?: continue
                 val ec = caps.encoderCapabilities
-                val hw = if (Build.VERSION.SDK_INT >= 29) {
-                    info.isHardwareAccelerated
-                } else {
-                    !info.name.startsWith("c2.android") && !info.name.startsWith("OMX.google")
-                }
+                val hw = isHardware(info)
                 val (bestW, bestH) = resolveMaxSupportedSize(vc, screenW, screenH)
                 val maxFps = resolveMaxFpsForScreen(vc, screenW, screenH, targetHz)
                 val modes = buildList {

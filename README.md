@@ -45,8 +45,10 @@
 
 Internet access is used **exclusively** for checking and downloading updates from official stable [GitHub Releases](https://github.com/treeplaceofficial/Zenkai/releases):
 
-- Zero background network services, periodic workers, reboot checks, telemetry, analytics, ads, accounts, or remote configs.
-- A lightweight cached release check (12-hour TTL) runs quietly on launch or when opening the **Support** tab to show a status badge/notification if a newer version exists; **APK download and installation happen strictly on explicit user tap** — never automatically. An active user-started download displays a cancellable system notification and removes partial files immediately on cancel or failure.
+- Zero background network services, periodic workers, startup checks, telemetry, analytics, ads, accounts, or remote configs.
+- **Strictly user-initiated updates:** Zenkai makes zero network requests on launch or while browsing tabs. GitHub Releases API is contacted **only when you explicitly tap Check for updates** (and APK download/installation runs strictly on explicit user tap). An active user-started download displays a cancellable system notification and removes partial files immediately on cancel or failure.
+- **Honest Bug Reports:** diagnostic reports are assembled locally with full preview and optional user note, and shared only via the system Share/Copy sheet with explicit consent (no automatic upload to GitHub Issues without a configured backend).
+- **Local-only storage:** `android:allowBackup="false"` and `<cloud-backup>` exclusion ensure preferences, local logs, recordings, and screenshots are never uploaded to cloud backup.
 - Every request and redirect (`301`/`302`/`307`/`308`) is manually validated against a static HTTPS-only GitHub host allowlist.
 - Before handing an APK to the Android system installer, Zenkai verifies the **ECDSA P-256 signed update manifest** ([`docs/UPDATE_MANIFEST.md`](docs/UPDATE_MANIFEST.md)), **V2/V3 signing certificate lineage**, `applicationId`, strict `versionCode` growth (anti-downgrade), `minSdk`, free space, and **SHA-256** checksum.
 
@@ -57,22 +59,22 @@ See [`SECURITY.md`](SECURITY.md) for the full threat model and verification rule
 ## Implemented Features
 
 ### Video & Encoding
-- Real hardware capability discovery via `DeviceCapabilitiesRepository` (`isSizeSupported()` / `isSizeAndRateSupported()`) plus a built-in device codec test (**What this phone holds**).
-- Resolution (native screen, standard presets, custom dimensions), 12 aspect ratios + custom ratio, fit/crop modes.
+- Real hardware capability discovery via `DeviceCapabilitiesRepository` (7-state capability model, independent **AV1 Encoder** & **AV1 Decoder** probing, `isSizeSupported()` / `isSizeAndRateSupported()`) plus a user-triggered device codec test (**What this phone holds**).
+- Resolution (native screen, standard presets, custom dimensions, 16 px macroblock alignment), 12 aspect ratios + custom ratio, fit/crop modes.
 - Hardware **H.264 / AVC**, **H.265 / HEVC**, and **AV1** (when supported by the device encoder) in an 8-bit SDR BT.709 pipeline.
-- Quality profiles with a **persistent Own profile** (manual resolution, FPS, bitrate, codec, bitrate mode, and engine settings are remembered and restored whenever you return to **Own**, regardless of preset switches in between), manual FPS up to display refresh rate (60 / 90 / 120 FPS), bitrate, `VBR` / `CBR` / `CQ`, and keyframe interval.
-- Dedicated `mux-writer` disk thread with bounded queue (`32 MiB` / `512` samples), monotonic `PTS`, and timeout-safe finalization.
-- Rotation handling without losing previously recorded segments, plus smooth 6-step thermal and free-space monitoring.
+- Quality profiles with a **persistent Own profile** (manual resolution, FPS, bitrate, codec, bitrate mode, and engine settings are remembered and restored whenever you return to **Own**, regardless of preset switches in between), manual FPS up to display refresh rate (60 / 90 / 120 FPS), bitrate, `VBR` / `CBR` / `CQ`, and keyframe interval (1–5 s).
+- Unified monotonic `MediaClock` (`CLOCK_BOOTTIME`), real-time encoder/audio threads (`THREAD_PRIORITY_URGENT_AUDIO`), dedicated `ZenkaiMuxWriterThread` with GOP-safe bounded `SampleQueue` (`32 MiB` / `512` samples, pooled byte buffers), standalone GOP-aware `ReplayBuffer`, monotonic `PTS`, and timeout-safe finalization.
+- Rotation & foldable handling without losing previously recorded segments, `PARTIAL_WAKE_LOCK` background survival, plus smooth 6-step thermal (`≥ 5 s` hysteresis) and free-space monitoring.
 
 ### Audio
-- Modes: mute, microphone, internal audio (`AudioPlaybackCapture`, Android 10+), or both — mixed into one track or saved as **two separate audio tracks**.
+- Modes: mute, microphone, internal audio (`AudioPlaybackCapture`, Android 10+; gracefully degraded on Android 8–9), or both — mixed into one track or saved as **two separate audio tracks**.
 - **Studio DSP (`AudioDsp`):** voice-triggered **Auto-Ducking** (~−10 dB smooth app-audio dip while speaking), hysteresis **Noise Gate**, and **soft-knee peak limiter** preventing voice clipping even at up to 300% gain.
 - **Real-time volume balance:** live click-free microphone & app-sound sliders available both in Settings and inside the expanded Zenkai Dynamic Island during recording.
-- Microphone input selector (built-in, wired, USB), sample rate, bitrate, codec (`AAC-LC` / `HE-AAC`), and **live microphone VU meter** before recording with dB level and silence/clipping/busy-mic warnings.
+- Microphone input selector (built-in, wired, USB), sample rate, bitrate, codec (`AAC-LC` / `HE-AAC`), deterministic sample-counter `AudioPtsClock`, and **live microphone VU meter** before recording with dB level and silence/clipping/busy-mic warnings.
 
 ### UI, Overlays & Navigation
-- **Opaque Push/Pop nested navigation (`NavHost`)** with `-25%` parallax + black scrim over the entire root screen (including `NavigationBar`/`NavigationRail`), **MD3 + Glass floating navigation dock** synced 1-to-1 with `HorizontalPager`, horizontal finger **scrubbing** with tick haptics, edge-to-edge landscape `NavigationRail`, and unified `ZenkaiOverlayHost` dialogs and bottom sheets (`alpha = 1.0f`, API 31+ `RenderEffect` blur).
-- 4 tabs (**Videos**, **Screenshots**, **Settings**, **Support**), 360° interface rotation (`ROTATION_ANIMATION_JUMPCUT`), Light / Dark / pure AMOLED / Material You Dynamic Color themes, and adaptive app icons.
+- **Opaque Push/Pop nested navigation (`NavHost`)** with `-25%` parallax + black scrim over the entire root screen (including `NavigationBar`/`NavigationRail`), **MD3 + Glass floating navigation dock** synced 1-to-1 with a single shared `HorizontalPager` (`beyondViewportPageCount = 3`), horizontal finger **scrubbing** with tick haptics, edge-to-edge landscape `NavigationRail`, and unified `ZenkaiOverlayHost` for all dialogs and bottom sheets (`alpha = 1.0f`, `translationY = 0f`, API 31+ `RenderEffect` blur, zero system `Dialog`/`AlertDialog`).
+- 4 tabs (**Videos**, **Screenshots**, **Settings**, **Support**), two-state **Auto-rotate** (`ON` follows device orientation / `OFF` locks current orientation while keeping the system rotation button available), Light / Dark / pure AMOLED / Material You Dynamic Color themes, and adaptive app icons.
 - **Zenkai Dynamic Island:** floating pill with live micro-waveform, timer, timeline, `FPS · codec` telemetry, live audio balance sliders, hide-without-stopping, and accidental-stop confirmation.
 - System notification and **Android 16+ Live Updates**, Quick Settings Tiles, facecam overlay, logo/text watermark, screen drawing, and timestamp markers.
 

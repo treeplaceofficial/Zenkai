@@ -275,7 +275,7 @@
     <string name="err_share_app">Không thể chuẩn bị tệp</string>
     <string name="privacy">Quyền riêng tư</string>
     <string name="privacy_sub">Miễn phí, không quảng cáo, không phân tích hay mạng chạy nền</string>
-    <string name="privacy_text">Zenkai hoàn toàn miễn phí: không quảng cáo, không mua hàng hay đăng ký. Ứng dụng không thu thập dữ liệu phân tích và không chạy dịch vụ mạng nền. Internet chỉ dùng để kiểm tra phiên bản mới trên GitHub Releases chính thức và tải bản cập nhật đã xác minh khi bạn nhấn «Tải xuống». Video và ảnh chụp màn hình luôn nằm trên điện thoại của bạn. Micro và camera chỉ hoạt động khi ghi hình nếu bạn bật, và luôn hiển thị thông báo.</string>
+    <string name="privacy_text">Zenkai hoàn toàn miễn phí, không quảng cáo, không phân tích và không gửi yêu cầu mạng chạy nền. Internet chỉ được dùng để kiểm tra và tải bản cập nhật từ GitHub khi bạn chủ động yêu cầu. Báo cáo lỗi được tạo cục bộ và chỉ chia sẻ khi có sự đồng ý rõ ràng của bạn. Video, ảnh chụp và cài đặt chỉ lưu trên thiết bị (đã tắt sao lưu đám mây).</string>
     <string name="no_errors">Chưa có lỗi nào</string>
     <string name="reset_sub">Các bản ghi vẫn được giữ nguyên</string>
     <string name="fps_screen">%1$d FPS — màn hình hiển thị tối đa %2$d Hz, sẽ không có thêm khung hình mới</string>
@@ -523,6 +523,7 @@
     <string name="full_report">Sao chép báo cáo</string>
     <string name="full_report_sub">Kiểu máy, phần mềm hệ thống, bộ mã hóa, kết quả kiểm tra máy và 5 bản ghi gần nhất để xử lý sự cố</string>
     <string name="full_report_look">Đây là toàn bộ nội dung. Ứng dụng không tự gửi đi bất cứ thứ gì; không có tên tệp hay tên ứng dụng nào ở đây</string>
+    <string name="bug_note_hint">Mô tả điều đã xảy ra (không bắt buộc)</string>
     <string name="fw_autostart">Tự khởi chạy</string>
     <string name="fw_background">Hoạt động trong nền</string>
     <string name="fw_battery">Pin không giới hạn</string>
@@ -815,8 +816,8 @@
     <string name="upd_hub_offline">v%1$s · Không có kết nối mạng</string>
     <string name="upd_hub_tap_install">Hiện tại v%1$s · chạm để cài đặt</string>
     <string name="upd_hub_offline_sub">Ứng dụng hoạt động hoàn toàn ngoại tuyến</string>
-    <string name="ui_rotation">Xoay giao diện</string>
-    <string name="ui_rotation_hint">Điều khiển xoay ứng dụng ở 0°, 90°, 180° và 270° khi được hỗ trợ</string>
+    <string name="ui_rotation">Tự động xoay</string>
+    <string name="ui_rotation_hint">Khi bật sẽ xoay theo thiết bị; khi tắt sẽ giữ hướng hiện tại (nút xoay của hệ thống vẫn khả dụng)</string>
     <string name="ui_rot_free">Tự động (tự do 360°)</string>
     <string name="ui_rot_system">Theo hệ thống</string>
     <string name="ui_rot_portrait">Chỉ dọc</string>
