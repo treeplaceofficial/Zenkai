@@ -420,6 +420,7 @@
     <string name="i_even_yes">อัตราคงที่</string>
     <string name="i_even_no">อัตราแปรผัน</string>
     <string name="i_even_off">%1$s · คลาดเคลื่อนเกิน 10%%: %2$s%%</string>
+    <string name="i_vfr_note">VFR แบบปรับอัตโนมัติ: ช่วงห่างที่ยาวขึ้นเมื่อหน้าจอนิ่งช่วยประหยัดพื้นที่และไม่ใช่เฟรมตก</string>
     <string name="i_part_read">อ่านเฉพาะช่วงต้น, %1$s</string>
     <string name="rp_copy">คัดลอกรายงาน</string>
     <string name="rp_copied">คัดลอกรายงานแล้ว</string>

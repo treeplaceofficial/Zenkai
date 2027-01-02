@@ -25,6 +25,9 @@ internal class SampleQueue(
     companion object {
         const val DEFAULT_MAX_BYTES = 32L shl 20 // 32 MiB
         const val DEFAULT_MAX_ITEMS = 512
+        private const val POOL_MAX_BYTES = 8L shl 20 // 8 MiB max retained pool memory
+        private const val POOL_MAX_BUFFERS = 64
+        private const val POOL_MAX_SINGLE = 2 shl 20 // do not pool giant >2 MiB keyframes
     }
 
     class Item(
@@ -34,11 +37,15 @@ internal class SampleQueue(
         val flags: Int,
         val isVideo: Boolean,
         val isKeyFrame: Boolean,
+        val length: Int = data.size,
+        val pooled: Boolean = false,
     )
 
     private val lock = ReentrantLock()
     private val notEmpty = lock.newCondition()
     private val queue = ArrayDeque<Item>()
+    private val pool = ArrayDeque<ByteArray>()
+    private var poolBytes = 0L
     private var closed = false
     private var currentBytes = 0L
     private var lastOverflowAt = Long.MIN_VALUE
@@ -49,9 +56,64 @@ internal class SampleQueue(
         private set
     @Volatile var peakBytes = 0L
         private set
+    @Volatile var poolHits = 0L
+        private set
 
     val sizeBytes: Long get() = lock.withLock { currentBytes }
     val sizeItems: Int get() = lock.withLock { queue.size }
+
+    /**
+     * Borrows a reusable byte array of at least [minSize] bytes to avoid per-frame GC allocations
+     * on the 120 FPS MediaCodec callback hot path.
+     */
+    fun borrow(minSize: Int): ByteArray {
+        if (minSize <= 0) return ByteArray(0)
+        lock.withLock {
+            var bestIdx = -1
+            var bestLen = Int.MAX_VALUE
+            for (i in pool.indices) {
+                val len = pool[i].size
+                if (len >= minSize && len < bestLen && len <= minSize * 2 + 4096) {
+                    bestIdx = i
+                    bestLen = len
+                }
+            }
+            if (bestIdx >= 0) {
+                val buf = pool.removeAt(bestIdx)
+                poolBytes -= buf.size.toLong()
+                poolHits++
+                return buf
+            }
+        }
+        val cap = if (minSize <= 4096) 4096 else Integer.highestOneBit(minSize - 1) shl 1
+        return ByteArray(cap.coerceAtLeast(minSize))
+    }
+
+    /** Returns a borrowed [Item]'s buffer back to the bounded pool after the muxer has consumed it. */
+    fun recycle(item: Item) {
+        if (!item.pooled) return
+        recycleBuffer(item.data)
+    }
+
+    private fun recycleBuffer(buf: ByteArray) {
+        val len = buf.size
+        if (len == 0 || len > POOL_MAX_SINGLE) return
+        lock.withLock {
+            if (closed || pool.size >= POOL_MAX_BUFFERS || poolBytes + len > POOL_MAX_BYTES) return
+            pool.addLast(buf)
+            poolBytes += len.toLong()
+        }
+    }
+
+    private fun recycleLocked(item: Item) {
+        if (!item.pooled) return
+        val len = item.data.size
+        if (len == 0 || len > POOL_MAX_SINGLE || closed) return
+        if (pool.size < POOL_MAX_BUFFERS && poolBytes + len <= POOL_MAX_BYTES) {
+            pool.addLast(item.data)
+            poolBytes += len.toLong()
+        }
+    }
 
     /**
      * Enqueues a sample without blocking on disk I/O while strictly enforcing [maxBytes] and [maxItems].
@@ -60,11 +122,15 @@ internal class SampleQueue(
     fun offer(item: Item): Boolean {
         var notifyOverflow = false
         val accepted = lock.withLock {
-            if (closed) return false
-            val itemSize = item.data.size.toLong()
+            if (closed) {
+                recycleLocked(item)
+                return false
+            }
+            val itemSize = item.length.toLong()
             // Never allow a single pathological sample to breach the hard memory ceiling.
             if (itemSize > maxBytes || maxItems <= 0) {
                 if (item.isVideo) droppedVideoSamples++ else droppedAudioSamples++
+                recycleLocked(item)
                 notifyOverflow = true
                 return@withLock false
             }
@@ -72,7 +138,8 @@ internal class SampleQueue(
                 val victimIdx = findDropIndex(allowKeyFrame = !item.isVideo || item.isKeyFrame, allowAudio = false)
                 if (victimIdx < 0) break
                 val removed = queue.removeAt(victimIdx)
-                currentBytes -= removed.data.size.toLong()
+                currentBytes -= removed.length.toLong()
+                recycleLocked(removed)
                 droppedVideoSamples++
                 notifyOverflow = true
             }
@@ -80,6 +147,7 @@ internal class SampleQueue(
                 // Still no room even after evicting older video samples: drop incoming non-keyframe first.
                 if (!item.isKeyFrame) {
                     droppedVideoSamples++
+                    recycleLocked(item)
                     notifyOverflow = true
                     return@withLock false
                 }
@@ -90,12 +158,14 @@ internal class SampleQueue(
                 val victimIdx = findDropIndex(allowKeyFrame = true, allowAudio = true)
                 if (victimIdx < 0) break
                 val removed = queue.removeAt(victimIdx)
-                currentBytes -= removed.data.size.toLong()
+                currentBytes -= removed.length.toLong()
+                recycleLocked(removed)
                 if (removed.isVideo) droppedVideoSamples++ else droppedAudioSamples++
                 notifyOverflow = true
             }
             if (currentBytes + itemSize > maxBytes || queue.size >= maxItems) {
                 if (item.isVideo) droppedVideoSamples++ else droppedAudioSamples++
+                recycleLocked(item)
                 notifyOverflow = true
                 return@withLock false
             }
@@ -123,13 +193,15 @@ internal class SampleQueue(
         }
         if (queue.isEmpty()) return null
         val item = queue.removeFirst()
-        currentBytes -= item.data.size.toLong()
+        currentBytes -= item.length.toLong()
         item
     }
 
-    /** Marks the queue closed; existing items remain drainable via [take]. */
+    /** Marks the queue closed; existing items remain drainable via [take], and pooled buffers are freed. */
     fun close() = lock.withLock {
         closed = true
+        pool.clear()
+        poolBytes = 0L
         notEmpty.signalAll()
     }
 

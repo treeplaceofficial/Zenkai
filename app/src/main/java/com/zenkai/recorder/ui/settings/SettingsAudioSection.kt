@@ -68,7 +68,7 @@ private val ABR = listOf(64, 96, 128, 160, 192, 256, 320)
 @Composable
 internal fun Sound() {
     val ctx = LocalContext.current
-    val p = prefs()
+    val p = prefs().withEffectiveAudio()
     val perms = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {}
     Group {
         SwitchRow(Icons.Outlined.Mic, stringResource(R.string.record_audio), stringResource(R.string.record_audio_sub), p.hasAudio) { v ->
@@ -79,10 +79,11 @@ internal fun Sound() {
         ChoiceRow(Icons.Outlined.SpeakerGroup, stringResource(R.string.source), src, (p.audio - 1).coerceAtLeast(0), enabled = p.hasAudio,
             disabled = if (Build.VERSION.SDK_INT < 29) setOf(1, 2) else emptySet(), headers = if (Build.VERSION.SDK_INT < 29) mapOf(1 to ctx.getString(R.string.rd_inner_no)) else emptyMap(),
             sub = if (p.needsInner) ctx.getString(R.string.inner_hint) else null, hint = stringResource(R.string.h2_source)) { i ->
-            save { it.copy(audio = i + 1) }
+            val chosen = if (Build.VERSION.SDK_INT < 29) Prefs.AUDIO_MIC else i + 1
+            save { it.copy(audio = chosen) }
             if (ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) perms.launch(arrayOf(Manifest.permission.RECORD_AUDIO))
         }
-        if (p.audio == Prefs.AUDIO_BOTH) {
+        if (p.audio == Prefs.AUDIO_BOTH && Build.VERSION.SDK_INT >= 29) {
             SwitchRow(Icons.AutoMirrored.Outlined.CallSplit, stringResource(R.string.split), stringResource(R.string.split_sub), p.split) { v -> save { it.copy(split = v) } }
             if (!p.split) {
                 SwitchRow(Icons.Outlined.GraphicEq, stringResource(R.string.audio_ducking), stringResource(R.string.audio_ducking_sub), p.audioDucking) { v -> save { it.copy(audioDucking = v) } }

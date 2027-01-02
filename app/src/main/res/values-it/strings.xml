@@ -420,6 +420,7 @@
     <string name="i_even_yes">La frequenza è stabile</string>
     <string name="i_even_no">La frequenza varia</string>
     <string name="i_even_off">%1$s · scarto oltre 10%%: %2$s%%</string>
+    <string name="i_vfr_note">VFR adattivo: intervalli più lunghi su schermo statico risparmiano spazio e non sono cali di fotogrammi</string>
     <string name="i_part_read">letto solo l\'inizio, %1$s</string>
     <string name="rp_copy">Copia il rapporto</string>
     <string name="rp_copied">Rapporto copiato</string>

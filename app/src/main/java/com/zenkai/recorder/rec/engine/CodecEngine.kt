@@ -76,7 +76,7 @@ class CodecEngine(
 
     /** Recorded time (µs from the start, pauses left out) of a moment of the system clock; -1 inside a pause. */
     fun recorded(rawUs: Long): Long { val t = clock.map(rawUs); return if (t < baseUs) -1 else t - baseUs }
-    private fun nowUs() = System.nanoTime() / 1000
+    private fun nowUs() = MediaClock.nowUs()
 
     /** New screen frames in the last second, never more than chosen. */
     fun liveFps(): Int { val t = recorded(nowUs()); return if (t < 0) 0 else meter.live(t) }
@@ -91,13 +91,19 @@ class CodecEngine(
         fun count(t: Long, fresh: Boolean) { if (fresh) freshAt = android.os.SystemClock.elapsedRealtime(); meter.frame(t, fresh) }
     }
 
-    private inner class Video(val pick: Pick, @Volatile var m: Mux) {
-        private val thread = HandlerThread("rec-video").apply { start() }
+    private inner class Video(val pick: Pick, @Volatile var m: Mux, private val skipWarmup: Boolean = false) {
+        private val thread = object : HandlerThread("ZenkaiVideoEncoderThread") {
+            override fun onLooperPrepared() {
+                // Real-time priority (-19) suppresses OS scheduler jitter at 120/144/165 FPS.
+                runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_AUDIO) }
+            }
+        }.apply { start() }
         val handler = Handler(thread.looper)
         private val codec = MediaCodec.createByCodecName(pick.codec)
         lateinit var input: Surface
         private val eos = CountDownLatch(1)
         private val grid = TimeGrid(pick.fps)
+        private val warmup = WarmupGate(warmupUs = if (strict || skipWarmup) 0L else WarmupGate.DEFAULT_WARMUP_US)
         @Volatile var needKey = false
         private var shift = Long.MIN_VALUE
         private val repeats = Repeats()
@@ -108,9 +114,15 @@ class CodecEngine(
             private set
         @Volatile var bitrate = pick.bitrate
             private set
+        private var lastBitrateUpdateMs = 0L
+        private val syncBundle = Bundle(1).apply { putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0) }
+        private val bitrateBundle = Bundle(1)
         val first = CountDownLatch(1)
         /** Recorded time of the last picture written. */
         @Volatile var lastPts = -1L
+            private set
+        /** Raw unified BOOTTIME timestamp (µs) of the last picture written, for exact A/V stop alignment. */
+        @Volatile var lastRawUs = -1L
             private set
 
         private fun failed(e: Throwable) {
@@ -147,16 +159,28 @@ class CodecEngine(
             first.countDown()
             lastFrameAt = android.os.SystemClock.elapsedRealtime()
             val key = info.flags and MediaCodec.BUFFER_FLAG_KEY_FRAME != 0
+            val rawUs: Long
             val t: Long
-            if (strict) t = info.presentationTimeUs - baseUs // already the time of its slot
-            else {
-                // Frames carry the system clock; a phone that stamps them otherwise is moved onto it.
-                if (shift == Long.MIN_VALUE) shift = if (kotlin.math.abs(info.presentationTimeUs - nowUs()) > 5_000_000L) nowUs() - info.presentationTimeUs else 0L
-                t = recorded(info.presentationTimeUs + shift)
+            if (strict) {
+                rawUs = info.presentationTimeUs
+                t = rawUs - baseUs // already the time of its slot
+            } else {
+                // Align SurfaceFlinger/VirtualDisplay timestamps (CLOCK_MONOTONIC or BOOTTIME) onto unified MediaClock.
+                val now = nowUs()
+                if (shift == Long.MIN_VALUE) {
+                    shift = if (kotlin.math.abs(info.presentationTimeUs - now) > 50_000L) now - info.presentationTimeUs else 0L
+                }
+                rawUs = info.presentationTimeUs + shift
+                // Phase 1/2 Warm-up Gate: discard cold-start GraphicBuffer allocation spike and start on a clean keyframe.
+                if (!warmup.accept(rawUs, key) { sync() }) return
+                t = recorded(rawUs)
             }
             if (t < 0 || (needKey && !key)) return
             needKey = false
-            info.presentationTimeUs = if (strict) t else grid.place(t)
+            val outPts = if (strict) t else grid.place(t)
+            // Strictly monotonic PTS validation: drop duplicate timestamps before copying into mux queue.
+            if (lastPts >= 0L && outPts <= lastPts) return
+            info.presentationTimeUs = outPts
             if (!strict) {
                 // The encoder itself repeats a still picture after 100 ms: that is not a new frame of the screen.
                 pacing.count(t, repeats.fresh(t))
@@ -166,7 +190,8 @@ class CodecEngine(
                     if (!flooded) { flooded = true; onFlood?.invoke() }
                 }
             }
-            lastPts = info.presentationTimeUs
+            lastPts = outPts
+            lastRawUs = rawUs
             m.write(Mux.VIDEO, buf, info)
         }
 
@@ -202,8 +227,11 @@ class CodecEngine(
         /** On the strict grid the compositor repeats and drops frames; the encoder must do neither. */
         private fun pace(f: MediaFormat) {
             if (!strict) return
-            f.setLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, 0)
-            if (android.os.Build.VERSION.SDK_INT >= 29) { f.removeKey(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER); f.removeKey(MediaFormat.KEY_MAX_FPS_TO_ENCODER) }
+            runCatching { f.setLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, 0) }
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                runCatching { f.removeKey(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER) }
+                runCatching { f.removeKey(MediaFormat.KEY_MAX_FPS_TO_ENCODER) }
+            }
         }
 
         private fun coloured(f: MediaFormat): MediaFormat = f.apply {
@@ -225,12 +253,20 @@ class CodecEngine(
         }
 
         fun begin() { handler.postDelayed(keyTick, pick.keySec.coerceIn(1, 10) * 1000L) }
-        private fun sync() { runCatching { codec.setParameters(Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0) }) } }
+        private fun sync() { runCatching { codec.setParameters(syncBundle) } }
         fun ask() { needKey = true; sync() }
 
-        fun setBitrate(bps: Int) {
+        /** Dynamic bitrate update with >= 5 s thermal hysteresis (no codec restart). */
+        fun setBitrate(bps: Int, force: Boolean = false) {
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (!force && lastBitrateUpdateMs != 0L && now - lastBitrateUpdateMs < 5_000L) return
             val v = bps.coerceAtLeast(1_000_000)
-            if (runCatching { codec.setParameters(Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_VIDEO_BITRATE, v) }) }.isSuccess) bitrate = v
+            if (v == bitrate) return
+            bitrateBundle.putInt(MediaCodec.PARAMETER_KEY_VIDEO_BITRATE, v)
+            if (runCatching { codec.setParameters(bitrateBundle) }.isSuccess) {
+                bitrate = v
+                lastBitrateUpdateMs = now
+            }
         }
 
         /** Lets the encoder finish what it has and closes it. */
@@ -332,7 +368,7 @@ class CodecEngine(
         val oldMux = mux.m
         if (oldFirst || old.dead) { detach(); old.close() }
         val m = oldMux.soundSuccessor(o.pfd.fileDescriptor, safe(p))
-        val v = Video(p, m)
+        val v = Video(p, m, skipWarmup = true)
         try { v.open() } catch (e: Exception) { v.drop(); m.stop(); throw e }
         try { attach(v.input) } catch (e: Exception) { v.drop(); m.stop(); throw e }
         video = v
@@ -347,12 +383,14 @@ class CodecEngine(
     }
 
     override fun stop(): Boolean {
-        val end = nowUs()
+        val stopNow = nowUs()
         stopping = true
-        val a = audio
-        // The sound is read out to the moment of the stop while the encoder finishes the picture.
-        val t = Thread { runCatching { a?.stop(end) } }.apply { start() }
+        // Close video first so we know the exact final video frame timestamp on the unified clock,
+        // preventing +20 ms audio overhang at the tail of the MP4 container.
         video.close()
+        val end = video.lastRawUs.takeIf { it > 0L && kotlin.math.abs(stopNow - it) <= 150_000L } ?: stopNow
+        val a = audio
+        val t = Thread({ runCatching { a?.stop(end) } }, "ZenkaiAudioStopThread").apply { start() }
         t.join(5000)
         return mux.m.stop()
     }

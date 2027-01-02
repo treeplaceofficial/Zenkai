@@ -419,6 +419,7 @@
     <string name="i_even_yes">レートは安定しています</string>
     <string name="i_even_no">レートに変動があります</string>
     <string name="i_even_off">%1$s · 10%% 超のずれ：%2$s%%</string>
+    <string name="i_vfr_note">アダプティブVFR：静止画面での長い間隔は容量節約のための仕様であり、フレーム落ちではありません</string>
     <string name="i_part_read">先頭部分のみ読み込み：%1$s</string>
     <string name="rp_copy">レポートをコピー</string>
     <string name="rp_copied">レポートをコピーしました</string>

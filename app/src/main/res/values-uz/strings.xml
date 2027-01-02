@@ -421,6 +421,7 @@
     <string name="i_even_yes">Chastota barqaror</string>
     <string name="i_even_no">Chastota oʻzgarib turadi</string>
     <string name="i_even_off">%1$s · 10%% dan ortiq ogʻish: %2$s%%</string>
+    <string name="i_vfr_note">Moslashuvchan VFR: harakatsiz ekrandagi uzun oraliqlar xotirani tejaydi va kadr tushishi emas</string>
     <string name="i_part_read">faylning boshi oʻqildi, %1$s</string>
     <string name="rp_copy">Hisobotni nusxalash</string>
     <string name="rp_copied">Hisobot nusxalandi</string>

@@ -10,6 +10,9 @@ object FrameStats {
     private const val STEADY = 0.01
     /** Gaps >= 250 ms represent a static/paused screen rather than a dropped frame. */
     private const val STILL_PAUSE_US = 250_000L
+    /** Adaptive VFR (KEY_REPEAT_PREVIOUS_FRAME_AFTER = 100 ms) emits ~100 ms static repeats on >= 25 FPS recordings. */
+    private const val VFR_STATIC_US = 90_000L
+    private const val VFR_HIGH_FPS_USUAL_MAX_US = 40_000L
 
     class Result(
         val frames: Int, val avgFps: Double, val peak: Int,
@@ -22,14 +25,24 @@ object FrameStats {
         val p50Ms: Double = minMs,
         val p95Ms: Double = maxMs,
         val p99Ms: Double = maxMs,
-        /** Estimated skipped frames during active motion (excluding static-screen pauses >= 250 ms). */
+        /** Estimated skipped frames during active motion (excluding VFR static repeats and pauses). */
         val droppedEstimate: Int = 0,
         /** Number of static-screen pauses (>= 250 ms gap). */
         val stillPauses: Int = 0,
-        /** Average FPS during active motion (excluding static-screen pauses >= 250 ms). */
+        /** Average FPS during active motion (excluding VFR static repeats and pauses). */
         val activeAvgFps: Double = avgFps,
+        /** Number of adaptive VFR static-screen repeat intervals (90–250 ms on >= 25 FPS video). */
+        val vfrStaticGaps: Int = 0,
+        /** Share of active-motion intervals deviating > 10% from median (excluding static VFR intervals). */
+        val activeOffShare: Double = offShare,
+        /** True when static-screen adaptive VFR intervals were observed. */
+        val isAdaptiveVfr: Boolean = false,
+        /** Frame interval percentiles during active motion (excluding VFR static gaps). */
+        val activeP95Ms: Double = p95Ms,
+        val activeP99Ms: Double = p99Ms,
     ) {
         val steady get() = offShare <= STEADY
+        val activeSteady get() = activeOffShare <= STEADY
         val jitterMs get() = (p95Ms - p50Ms).coerceAtLeast(0.0)
         /** 1% low FPS derived from p99 frame interval. */
         val p1Fps get() = if (p99Ms > 0.0) 1000.0 / p99Ms else 0.0
@@ -64,16 +77,26 @@ object FrameStats {
         val p95Ms = percentile(sortedGaps, 0.95) / 1000.0
         val p99Ms = percentile(sortedGaps, 0.99) / 1000.0
 
+        val highRate = usual in 1..VFR_HIGH_FPS_USUAL_MAX_US
+        val staticThreshold = if (highRate) VFR_STATIC_US else STILL_PAUSE_US
+
         var stillPauses = 0
+        var vfrStaticGaps = 0
         var dropped = 0
         var activeSpan = 0L
         var activeGaps = 0
+        var activeOff = 0
+        val activeList = LongArray(gaps.size)
         for (g in gaps) {
             if (g >= STILL_PAUSE_US) {
                 stillPauses++
+            } else if (g >= staticThreshold) {
+                vfrStaticGaps++
             } else {
+                activeList[activeGaps] = g
                 activeSpan += g
                 activeGaps++
+                if (abs(g - usual) > usual * OFF) activeOff++
                 if (usual > 0 && g > usual * 1.5) {
                     dropped += ((g.toDouble() / usual) - 1.0).toInt().coerceAtLeast(1)
                 }
@@ -81,13 +104,19 @@ object FrameStats {
         }
         val avgFps = gaps.size * 1_000_000.0 / span
         val activeAvgFps = if (activeSpan > 0 && activeGaps > 0) activeGaps * 1_000_000.0 / activeSpan else avgFps
+        val offShare = off.toDouble() / gaps.size
+        val activeOffShare = if (activeGaps > 0) activeOff.toDouble() / activeGaps else offShare
+        val activeSorted = if (activeGaps > 0) activeList.copyOf(activeGaps).also { it.sort() } else sortedGaps
+        val activeP95Ms = percentile(activeSorted, 0.95) / 1000.0
+        val activeP99Ms = percentile(activeSorted, 0.99) / 1000.0
+        val isAdaptiveVfr = vfrStaticGaps > 0 || (highRate && stillPauses > 0)
         return Result(
             frames = t.size,
             avgFps = avgFps,
             peak = peak,
             minMs = sortedGaps.first() / 1000.0,
             maxMs = sortedGaps.last() / 1000.0,
-            offShare = off.toDouble() / gaps.size,
+            offShare = offShare,
             durationUs = span + usual,
             p50Ms = p50Ms,
             p95Ms = p95Ms,
@@ -95,6 +124,11 @@ object FrameStats {
             droppedEstimate = dropped,
             stillPauses = stillPauses,
             activeAvgFps = activeAvgFps,
+            vfrStaticGaps = vfrStaticGaps,
+            activeOffShare = activeOffShare,
+            isAdaptiveVfr = isAdaptiveVfr,
+            activeP95Ms = activeP95Ms,
+            activeP99Ms = activeP99Ms,
         )
     }
 }

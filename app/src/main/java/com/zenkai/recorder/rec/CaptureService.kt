@@ -192,6 +192,32 @@ class CaptureService : LifecycleService() {
     private var hz = 60
     private var displayListener: DisplayManager.DisplayListener? = null
     private var audioPrefsJob: Job? = null
+    private var wakeLock: android.os.PowerManager.WakeLock? = null
+
+    private fun acquireWakeLock() {
+        runCatching {
+            val wl = wakeLock ?: getSystemService(android.os.PowerManager::class.java)
+                ?.newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "Zenkai:RecordingWakeLock")
+                ?.apply { setReferenceCounted(false) }
+                ?.also { wakeLock = it }
+            if (wl != null && !wl.isHeld) {
+                wl.acquire(6L * 60L * 60L * 1000L) // 6h safety ceiling; always released on stop/fail/destroy
+            }
+        }.onFailure { Log.w(TAG, "wakeLock acquire", it) }
+    }
+
+    private fun releaseWakeLock() {
+        runCatching {
+            wakeLock?.let { if (it.isHeld) it.release() }
+        }.onFailure { Log.w(TAG, "wakeLock release", it) }
+        wakeLock = null
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // Foldable unfold/fold, tablet resize, or screen rotation during active capture.
+        if (mode == MODE_RECORD && Rec.state.value.recording) turned()
+    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
@@ -225,7 +251,7 @@ class CaptureService : LifecycleService() {
         stopAsked = false
         parts = 1; sessionId = java.util.UUID.randomUUID().toString(); content = null; plan = null; rung = 0; seen = null; renewing = false
         marks = MarkLog(); heatMax = 0; lowered = false; startWall = System.currentTimeMillis()
-        p = prefs.now()
+        p = prefs.now().withEffectiveAudio()
         log = Reports.Live(this)
         mode = intent.getIntExtra(EXTRA_MODE, MODE_RECORD)
         val code = intent.getIntExtra(EXTRA_CODE, Activity.RESULT_CANCELED)
@@ -277,6 +303,7 @@ class CaptureService : LifecycleService() {
     }
 
     private fun record() {
+        acquireWakeLock()
         audioPrefsJob?.cancel()
         audioPrefsJob = lifecycleScope.launch {
             App.app.settings.flow.collect { latest ->
@@ -319,17 +346,19 @@ class CaptureService : LifecycleService() {
      * its size and the surface it draws into are changed.
      */
     private fun show(w: Int, h: Int, target: android.view.Surface?) {
+        val safeW = Geometry.even(w).coerceAtLeast(16)
+        val safeH = Geometry.even(h).coerceAtLeast(16)
         val s = source()
-        val density = Geometry.density(dpi, minOf(s.first, s.second), minOf(w, h))
+        val density = Geometry.density(dpi, minOf(s.first, s.second), minOf(safeW, safeH))
         val v = vd
         if (v == null) {
-            vd = projection!!.createVirtualDisplay("Zenkai", w, h, density, DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, target, displayCallback, main)
+            vd = projection!!.createVirtualDisplay("Zenkai", safeW, safeH, density, DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, target, displayCallback, main)
                 ?: throw IllegalStateException("no virtual display")
         } else {
-            if (w != vdW || h != vdH) { v.surface = null; v.resize(w, h, density) }
+            if (safeW != vdW || safeH != vdH) { v.surface = null; v.resize(safeW, safeH, density) }
             v.surface = target
         }
-        vdW = w; vdH = h
+        vdW = safeW; vdH = safeH
     }
 
     /**
@@ -1046,54 +1075,58 @@ class CaptureService : LifecycleService() {
         lifecycleScope.launch {
             var saved: Uri? = null
             val elapsed = Rec.state.value.elapsed()
-            withContext(Dispatchers.IO) {
-                runCatching { c?.finish() }
-                runCatching { v?.release() }
-                runCatching { c?.release() }
-                // The encoder is closed on its own thread: a media service that hangs must not keep the session forever.
-                val done = CompletableDeferred<Boolean>()
-                Thread({
-                    done.complete(runCatching { e?.stop() ?: false }.onFailure { Crash.note(this@CaptureService, "engine stop", it) }.getOrDefault(false))
-                }, "rec-stop").start()
-                val stopResult = withTimeoutOrNull(25_000) { done.await() }
-                if (stopResult == null) Log.w(TAG, "the encoder did not stop in time")
-                val ok = stopResult == true
-                val writerAlive = (stopResult == null) || ((e as? CodecEngine)?.writerTimedOut == true)
-                runCatching { mp?.unregisterCallback(projectionCallback) }
-                runCatching { mp?.stop() }
-                if (o != null) {
-                    Rec.set(this@CaptureService) { it.copy(phase = Phase.FINALIZING) }
-                    // The crash-safe journal becomes an ordinary MP4 that every app opens and seeks in.
-                    val shown = java.util.concurrent.atomic.AtomicInteger(-1)
-                    // The copy never waits for the notification: it only posts a new percent.
-                    saved = finalizeOutput(o, ok, writerAlive) { part ->
-                        val pct = (part * 100).toInt()
-                        if (shown.getAndSet(pct) != pct) main.post { notify(savingNotification(part)) }
+            try {
+                withContext(Dispatchers.IO) {
+                    runCatching { c?.finish() }
+                    runCatching { v?.release() }
+                    runCatching { c?.release() }
+                    // The encoder is closed on its own thread: a media service that hangs must not keep the session forever.
+                    val done = CompletableDeferred<Boolean>()
+                    Thread({
+                        done.complete(runCatching { e?.stop() ?: false }.onFailure { Crash.note(this@CaptureService, "engine stop", it) }.getOrDefault(false))
+                    }, "rec-stop").start()
+                    val stopResult = withTimeoutOrNull(25_000) { done.await() }
+                    if (stopResult == null) Log.w(TAG, "the encoder did not stop in time")
+                    val ok = stopResult == true
+                    val writerAlive = (stopResult == null) || ((e as? CodecEngine)?.writerTimedOut == true)
+                    runCatching { mp?.unregisterCallback(projectionCallback) }
+                    runCatching { mp?.stop() }
+                    if (o != null) {
+                        Rec.set(this@CaptureService) { it.copy(phase = Phase.FINALIZING) }
+                        // The crash-safe journal becomes an ordinary MP4 that every app opens and seeks in.
+                        val shown = java.util.concurrent.atomic.AtomicInteger(-1)
+                        // The copy never waits for the notification: it only posts a new percent.
+                        saved = finalizeOutput(o, ok, writerAlive) { part ->
+                            val pct = (part * 100).toInt()
+                            if (shown.getAndSet(pct) != pct) main.post { notify(savingNotification(part)) }
+                        }
                     }
                 }
+                val error = when {
+                    saved != null -> null
+                    e == null -> Rec.state.value.error
+                    else -> getString(R.string.err_empty)
+                }
+                val fileName = if (saved != null) o?.name.orEmpty() else ""
+                if (fileName.isNotEmpty()) com.zenkai.recorder.core.Marks.put(this@CaptureService, fileName, marks.part(elapsed))
+                report(st, e, fileName, elapsed, reason, error)
+                Rec.set(this@CaptureService) { RecState(lastSaved = saved ?: it.lastSaved, lastShot = it.lastShot, error = error) }
+                saved?.let { Done.video(this@CaptureService, it, elapsed, when (reason) {
+                    "lock" -> R.string.stopped_lock
+                    "system" -> R.string.stopped_system
+                    "write" -> R.string.err_write
+                    "space" -> R.string.low_space
+                    "hot" -> R.string.hot_stop
+                    "error" -> R.string.err_engine
+                    else -> 0
+                }) }
+                if (saved == null && error != null && e != null) toast(error)
+                com.zenkai.recorder.core.Phone.Running.clear(this@CaptureService)
+            } finally {
+                releaseWakeLock()
+                ServiceCompat.stopForeground(this@CaptureService, ServiceCompat.STOP_FOREGROUND_REMOVE)
+                stopSelf()
             }
-            val error = when {
-                saved != null -> null
-                e == null -> Rec.state.value.error
-                else -> getString(R.string.err_empty)
-            }
-            val fileName = if (saved != null) o?.name.orEmpty() else ""
-            if (fileName.isNotEmpty()) com.zenkai.recorder.core.Marks.put(this@CaptureService, fileName, marks.part(elapsed))
-            report(st, e, fileName, elapsed, reason, error)
-            Rec.set(this@CaptureService) { RecState(lastSaved = saved ?: it.lastSaved, lastShot = it.lastShot, error = error) }
-            saved?.let { Done.video(this@CaptureService, it, elapsed, when (reason) {
-                "lock" -> R.string.stopped_lock
-                "system" -> R.string.stopped_system
-                "write" -> R.string.err_write
-                "space" -> R.string.low_space
-                "hot" -> R.string.hot_stop
-                "error" -> R.string.err_engine
-                else -> 0
-            }) }
-            if (saved == null && error != null && e != null) toast(error)
-            com.zenkai.recorder.core.Phone.Running.clear(this@CaptureService)
-            ServiceCompat.stopForeground(this@CaptureService, ServiceCompat.STOP_FOREGROUND_REMOVE)
-            stopSelf()
         }
     }
 
@@ -1151,6 +1184,7 @@ class CaptureService : LifecycleService() {
         }
         out = null
         removeExtras()
+        releaseWakeLock()
         runCatching { mp?.unregisterCallback(projectionCallback) }
         runCatching { mp?.stop() }
         if (mode == MODE_RECORD) report(Rec.state.value, null, "", 0, "error", msg)
@@ -1203,6 +1237,7 @@ class CaptureService : LifecycleService() {
         projection = null
         runCatching { vd?.release() }; vd = null
         runCatching { shotReader?.close() }; shotReader = null
+        releaseWakeLock()
         runCatching { mp?.unregisterCallback(projectionCallback) }
         runCatching { mp?.stop() }
         Rec.set(this) { RecState(lastSaved = it.lastSaved, lastShot = it.lastShot) }
@@ -1234,6 +1269,7 @@ class CaptureService : LifecycleService() {
 
     override fun onDestroy() {
         removeExtras()
+        releaseWakeLock()
         if (projection != null) {
             runCatching { vd?.release() }
             runCatching { comp?.release() }

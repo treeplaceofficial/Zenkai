@@ -37,7 +37,11 @@ class Compositor(
     /** A picture drawn over the video at [x],[y] (pixels from the top left of the video). */
     class Mark(val bitmap: Bitmap, val x: Int, val y: Int, val alpha: Float)
 
-    private val thread = HandlerThread("sr-gl").apply { start() }
+    private val thread = object : HandlerThread("ZenkaiGlCompositorThread") {
+        override fun onLooperPrepared() {
+            runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_DISPLAY) }
+        }
+    }.apply { start() }
     private val handler = Handler(thread.looper)
     private var dpy: EGLDisplay = EGL14.EGL_NO_DISPLAY
     private var ctx: EGLContext = EGL14.EGL_NO_CONTEXT
@@ -124,7 +128,7 @@ class Compositor(
     /** Slots the strict grid had to leave empty: the encoder is too slow for this rate. */
     val missed get() = pacer?.missed ?: 0L
 
-    private fun nowUs() = System.nanoTime() / 1000
+    private fun nowUs() = MediaClock.nowUs()
 
     /** Takes the newest screen picture; gives the time it was shown (µs of the system clock). */
     private fun pull(): Long {
@@ -132,7 +136,7 @@ class Compositor(
         st.getTransformMatrix(m)
         val ts = st.timestamp / 1000
         val now = nowUs()
-        if (shift == Long.MIN_VALUE) shift = if (kotlin.math.abs(ts - now) > 5_000_000L) now - ts else 0L
+        if (shift == Long.MIN_VALUE) shift = if (kotlin.math.abs(ts - now) > 50_000L) now - ts else 0L
         return (ts + shift).coerceAtMost(now)
     }
 

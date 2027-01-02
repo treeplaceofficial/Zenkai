@@ -421,6 +421,7 @@
     <string name="i_even_yes">The rate is steady</string>
     <string name="i_even_no">The rate varies</string>
     <string name="i_even_off">%1$s · off by more than 10%%: %2$s%%</string>
+    <string name="i_vfr_note">Adaptive VFR: longer intervals on a static screen save storage and are not frame drops</string>
     <string name="i_part_read">the beginning was read, %1$s</string>
     <string name="rp_copy">Copy the report</string>
     <string name="rp_copied">The report is copied</string>

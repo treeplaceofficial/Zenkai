@@ -151,6 +151,24 @@ data class Prefs(
     val needsMic get() = audio == AUDIO_MIC || audio == AUDIO_BOTH
     val needsInner get() = audio == AUDIO_INNER || audio == AUDIO_BOTH
 
+    /**
+     * Graceful API-level audio degradation: AudioPlaybackCapture (internal app audio) is only
+     * available on Android 10+ (API 29). On Android 8–9 (API 26–28), AUDIO_INNER degrades to
+     * AUDIO_NONE and AUDIO_BOTH degrades to AUDIO_MIC without crashing or leaving stale state.
+     */
+    fun effectiveAudio(sdkInt: Int = android.os.Build.VERSION.SDK_INT): Int =
+        if (sdkInt >= android.os.Build.VERSION_CODES.Q) audio
+        else when (audio) {
+            AUDIO_INNER -> AUDIO_NONE
+            AUDIO_BOTH -> AUDIO_MIC
+            else -> audio
+        }
+
+    fun withEffectiveAudio(sdkInt: Int = android.os.Build.VERSION.SDK_INT): Prefs {
+        val eff = effectiveAudio(sdkInt)
+        return if (eff == audio) this else copy(audio = eff)
+    }
+
     companion object {
         const val AUDIO_NONE = 0
         const val AUDIO_MIC = 1
