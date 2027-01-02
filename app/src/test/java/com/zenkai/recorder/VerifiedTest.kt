@@ -64,7 +64,7 @@ class ManifestTest {
 
     @Test fun noBackgroundNetworkStateOrForbiddenPermissions() {
         val asked = all("uses-permission").filter { it.getAttribute("tools:node") != "remove" }.map { it.getAttribute("android:name") }
-        assertFalse(asked.any { it.endsWith(".ACCESS_NETWORK_STATE") || it.endsWith(".ACCESS_WIFI_STATE") || it.endsWith(".QUERY_ALL_PACKAGES") })
+        assertFalse(asked.any { it.endsWith(".ACCESS_NETWORK_STATE") || it.endsWith(".ACCESS_WIFI_STATE") || it.endsWith(".QUERY_ALL_PACKAGES") || it.endsWith(".WRITE_EXTERNAL_STORAGE") })
         assertTrue("the libraries' own one is taken out", all("uses-permission").any { it.getAttribute("android:name").endsWith(".ACCESS_NETWORK_STATE") && it.getAttribute("tools:node") == "remove" })
     }
 

@@ -7,21 +7,21 @@
 | Параметр | Значение | Комментарий |
 | --- | --- | --- |
 | `applicationId` | `com.zenkai.recorder` | Неизменяемый идентификатор пакета |
-| `minSdk` | `26` (Android 8.0) | Минимальная поддерживаемая версия ОС |
-| Основной диапазон | Android 10–17 (API 29–37) | Полный набор функций, включая внутренний звук |
+| `minSdk` | `29` (Android 10) | Минимальная поддерживаемая версия ОС |
+| Поддерживаемый диапазон | Android 10–17 (API 29–37) | Полный набор функций, включая внутренний звук и Scoped Storage |
 | `compileSdk` / `targetSdk` | `37` | Актуальные платформенные требования и FGS |
 | ABI | `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64` | Проверяется автоматически в `scripts/verify_apk.sh` |
 
 ## Матрица функций по версиям Android
 
-| Возможность | Android 8–9 (API 26–28) | Android 10–13 (API 29–33) | Android 14–15 (API 34–35) | Android 16–17 (API 36–37) |
-| --- | --- | --- | --- | --- |
-| Запись экрана (`MediaProjection`, H.264/H.265) | Да | Да | Да | Да |
-| Системный звук (`AudioPlaybackCapture`) | Нет (ограничение ОС) | Да (если приложение разрешает) | Да (если приложение разрешает) | Да (если приложение разрешает) |
-| Хранилище и восстановление после сбоя | Файловая система / SAF + `RecoveryJournal` | MediaStore / SAF + `RecoveryJournal` | MediaStore / SAF + `RecoveryJournal` | MediaStore / SAF + `RecoveryJournal` |
-| Плавающий островок (`SYSTEM_ALERT_WINDOW`) | Да | Да | Да | Да |
-| Системные Live Updates (`POST_PROMOTED_NOTIFICATIONS`) | Нет | Нет | Нет | Да |
-| Встроенный выбор языка (25 языков + RTL) | Да (`LocaleHelper`) | Да (`LocaleHelper`) | Да (`LocaleHelper` + `LocaleManager`) | Да (`LocaleHelper` + `LocaleManager`) |
+| Возможность | Android 10–13 (API 29–33) | Android 14–15 (API 34–35) | Android 16–17 (API 36–37) |
+| --- | --- | --- | --- |
+| Запись экрана (`MediaProjection`, H.264/H.265) | Да | Да | Да |
+| Системный звук (`AudioPlaybackCapture`) | Да (если приложение разрешает) | Да (если приложение разрешает) | Да (если приложение разрешает) |
+| Хранилище и восстановление после сбоя | MediaStore / SAF + `RecoveryJournal` | MediaStore / SAF + `RecoveryJournal` | MediaStore / SAF + `RecoveryJournal` |
+| Плавающий островок (`SYSTEM_ALERT_WINDOW`) | Да | Да | Да |
+| Системные Live Updates (`POST_PROMOTED_NOTIFICATIONS`) | Нет | Нет | Да |
+| Встроенный выбор языка (25 языков + RTL) | Да (`LocaleHelper`, + `LocaleManager` с API 33) | Да (`LocaleHelper` + `LocaleManager`) | Да (`LocaleHelper` + `LocaleManager`) |
 
 ## Платформенные ограничения Android (не зависят от Zenkai)
 

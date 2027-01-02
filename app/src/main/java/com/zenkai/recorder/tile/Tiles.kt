@@ -43,7 +43,7 @@ class RecordTile : TileService() {
         val s = Rec.state.value
         t.state = if (s.recording || s.phase == Phase.COUNTDOWN) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         t.label = getString(if (s.recording) R.string.stop else R.string.tile_record)
-        if (Build.VERSION.SDK_INT >= 29) t.subtitle = when {
+        t.subtitle = when {
             s.phase == Phase.PAUSED -> getString(R.string.n_paused)
             s.recording -> getString(R.string.n_recording)
             else -> null

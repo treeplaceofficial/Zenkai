@@ -34,16 +34,16 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Multi-API Android compatibility matrix (Android 8.0 API 26 through Android 15 API 35).
+ * Multi-API Android compatibility matrix (Android 10 API 29 through Android 15 API 35).
  *
  * Verifies core OS-version-sensitive subsystems on every supported API tier:
  * - LocaleHelper synchronous wrap() & RTL layoutDirection across all 25 built-in languages
- * - Phone background/battery/exit APIs without NoSuchMethodError / SecurityException on older SDKs
+ * - Phone background/battery/exit APIs without NoSuchMethodError / SecurityException
  * - Diagnostics localized parts generation (including localized `d_technical`, zero English leaks)
  * - Persistent Own quality profile & AppIcon visibility invariants
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 29, 30, 31, 33, 34, 35])
+@Config(sdk = [29, 30, 31, 33, 34, 35])
 class MultiApiCompatibilityTest {
 
     @After
@@ -83,15 +83,12 @@ class MultiApiCompatibilityTest {
     }
 
     @Test
-    fun phoneReadinessAndExitApisWorkSafelyAcrossSdk26To35() {
+    fun phoneReadinessAndExitApisWorkSafelyAcrossSdk29To35() {
         val ctx: Context = RuntimeEnvironment.getApplication()
-        // These must never throw on API 26..35
+        // These must never throw on API 29..35
         Phone.powerSave(ctx)
         Phone.freed(ctx)
-        val restricted = Phone.restricted(ctx)
-        if (Build.VERSION.SDK_INT < 28) {
-            assertFalse("isBackgroundRestricted does not exist below API 28", restricted)
-        }
+        Phone.restricted(ctx)
         val exit = Phone.lastExit(ctx)
         if (Build.VERSION.SDK_INT < 30) {
             assertEquals(-1, exit)

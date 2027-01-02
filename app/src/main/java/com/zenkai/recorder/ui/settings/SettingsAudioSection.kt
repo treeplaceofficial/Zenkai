@@ -77,13 +77,11 @@ internal fun Sound() {
         }
         val src = listOf(R.string.audio_mic_long, R.string.audio_inner_long, R.string.audio_both_long).map { ctx.getString(it) }
         ChoiceRow(Icons.Outlined.SpeakerGroup, stringResource(R.string.source), src, (p.audio - 1).coerceAtLeast(0), enabled = p.hasAudio,
-            disabled = if (Build.VERSION.SDK_INT < 29) setOf(1, 2) else emptySet(), headers = if (Build.VERSION.SDK_INT < 29) mapOf(1 to ctx.getString(R.string.rd_inner_no)) else emptyMap(),
             sub = if (p.needsInner) ctx.getString(R.string.inner_hint) else null, hint = stringResource(R.string.h2_source)) { i ->
-            val chosen = if (Build.VERSION.SDK_INT < 29) Prefs.AUDIO_MIC else i + 1
-            save { it.copy(audio = chosen) }
+            save { it.copy(audio = i + 1) }
             if (ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) perms.launch(arrayOf(Manifest.permission.RECORD_AUDIO))
         }
-        if (p.audio == Prefs.AUDIO_BOTH && Build.VERSION.SDK_INT >= 29) {
+        if (p.audio == Prefs.AUDIO_BOTH) {
             SwitchRow(Icons.AutoMirrored.Outlined.CallSplit, stringResource(R.string.split), stringResource(R.string.split_sub), p.split) { v -> save { it.copy(split = v) } }
             if (!p.split) {
                 SwitchRow(Icons.Outlined.GraphicEq, stringResource(R.string.audio_ducking), stringResource(R.string.audio_ducking_sub), p.audioDucking) { v -> save { it.copy(audioDucking = v) } }
@@ -108,7 +106,7 @@ internal fun Sound() {
                 }
             }
             if (p.needsMic) SliderRow(Icons.Outlined.Equalizer, stringResource(R.string.mic_volume), p.micBoost.toFloat(), 25f..300f, 10, { "${it.toInt()}%" }, hint = stringResource(R.string.h2_mic_volume)) { v -> save { it.copy(micBoost = v.toInt()) } }
-            if (p.needsInner && Build.VERSION.SDK_INT >= 29) SliderRow(Icons.Outlined.Equalizer, stringResource(R.string.inner_volume), p.innerVolume.toFloat(), 0f..200f, 7, { "${it.toInt()}%" }, hint = stringResource(R.string.h2_inner_volume)) { v -> save { it.copy(innerVolume = v.toInt()) } }
+            if (p.needsInner) SliderRow(Icons.Outlined.Equalizer, stringResource(R.string.inner_volume), p.innerVolume.toFloat(), 0f..200f, 7, { "${it.toInt()}%" }, hint = stringResource(R.string.h2_inner_volume)) { v -> save { it.copy(innerVolume = v.toInt()) } }
             if (p.needsMic) SwitchRow(Icons.Outlined.Shield, stringResource(R.string.mic_gate), stringResource(R.string.mic_gate_sub), p.micGate) { v -> save { it.copy(micGate = v) } }
             if (p.needsMic && remember { android.media.audiofx.NoiseSuppressor.isAvailable() }) SwitchRow(Icons.Outlined.Mic, stringResource(R.string.mic_clean), stringResource(R.string.mic_clean_sub), p.micClean) { v -> save { it.copy(micClean = v) } }
             if (p.needsMic) MicTestRow(p) {

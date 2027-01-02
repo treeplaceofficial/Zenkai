@@ -228,7 +228,7 @@ object Diagnostics {
         res += Part(
             ctx.getString(R.string.d_audio),
             listOf(
-                ctx.getString(if (Build.VERSION.SDK_INT >= 29) R.string.d_inner_yes else R.string.d_inner_no),
+                ctx.getString(R.string.d_inner_yes),
                 ctx.getString(R.string.d_mics, micSummary),
                 ctx.getString(if (AudioCapture.hasRaw(ctx)) R.string.d_raw_yes else R.string.d_raw_no),
             ),

@@ -107,13 +107,9 @@ object DeviceCapabilitiesRepository {
         val codecs = inspectEncoders(screen.w, screen.h, effectiveMaxHz)
         val av1 = inspectAv1Support(codecs)
         val hasAudioPerm = ctx.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED
-        val internalStatus = when {
-            Build.VERSION.SDK_INT < 29 -> CapabilityStatus.RESTRICTED_BY_OS
-            !hasAudioPerm -> CapabilityStatus.REQUIRES_PERMISSION
-            else -> CapabilityStatus.SUPPORTED
-        }
+        val internalStatus = if (hasAudioPerm) CapabilityStatus.SUPPORTED else CapabilityStatus.REQUIRES_PERMISSION
         val audio = AudioSnapshot(
-            internalCaptureSupported = Build.VERSION.SDK_INT >= 29,
+            internalCaptureSupported = true,
             internalCaptureStatus = internalStatus,
             rawMicSupported = AudioCapture.hasRaw(ctx),
             inputNames = AudioCapture.inputs(ctx).map { (it.product.ifBlank { it.address }).ifBlank { "#${it.type}" } },
@@ -147,11 +143,7 @@ object DeviceCapabilitiesRepository {
     }
 
     private fun isHardware(info: MediaCodecInfo): Boolean =
-        if (Build.VERSION.SDK_INT >= 29) {
-            info.isHardwareAccelerated && !info.isSoftwareOnly
-        } else {
-            Encoders.isHardwareCodecName(info.name)
-        }
+        info.isHardwareAccelerated && !info.isSoftwareOnly
 
     /**
      * Queries all regular video encoders for H.265, H.264, and AV1 without excluding `*.cq` names.
@@ -165,7 +157,7 @@ object DeviceCapabilitiesRepository {
         for ((mime, label) in TRACKED_MIMES) {
             val matching = list.filter { info -> info.supportedTypes.any { it.equals(mime, ignoreCase = true) } }
             for (info in matching) {
-                if (Build.VERSION.SDK_INT >= 29 && info.isAlias) continue
+                if (info.isAlias) continue
                 val caps = runCatching { info.getCapabilitiesForType(mime) }.getOrNull() ?: continue
                 val vc = caps.videoCapabilities ?: continue
                 val ec = caps.encoderCapabilities

@@ -16,7 +16,7 @@
    - все 4 ABI (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`);
    - для релизного APK — проверка подписи V2 + V3 и отпечатка SHA-256 сертификата.
 
-## 2. Матрица реальных устройств и OEM (Android 8–17 / API 37)
+## 2. Матрица реальных устройств и OEM (Android 10–17 / API 29–37)
 
 | Устройство / Класс | ОС / Оболочка | Что проверяется |
 | :--- | :--- | :--- |
@@ -24,7 +24,7 @@
 | **Xiaomi 14 / Pixel** | HyperOS / Stock Android 16–17 | Кодеки H.264, H.265, AV1 (независимо Encoder & Decoder); fMP4 vs classic MP4 (штатная остановка, `kill`, перезагрузка, сбой финализации) |
 | **Samsung / One UI** | One UI / Android 14–16 | Адаптивность, складные/планшетные экраны, `AudioPlaybackCapture` |
 | **iQOO / Vivo / OnePlus** | OriginOS / ColorOS / OxygenOS | Высокий FPS (120–185 Гц), FGS-ограничения, смена аудиомаршрута (встроенный / проводной / USB) |
-| **Android 8–9 (legacy)** | Legacy `FILE` storage | SAF / прямой `FILE` backend, `RecoveryJournal` (порча 1-й/средней/последней строки, сбой `fd.sync()`, защита `.bak`) |
+| **Android 10–11 (API 29–30)** | Scoped Storage / SAF | `MediaStore` (`IS_PENDING`, `RecoverableSecurityException` на API 29), SAF `TREE`, `RecoveryJournal` (порча 1-й/средней/последней строки, сбой `fd.sync()`, защита `.bak`) |
 
 ## 3. Обязательные функциональные, сетевые и адаптивные сценарии
 

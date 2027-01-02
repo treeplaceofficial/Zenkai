@@ -20,7 +20,7 @@ object Ready {
         fun row(name: Int, ok: Boolean, yes: Int = R.string.granted, no: Int = R.string.not_granted) = Row(s(name), s(if (ok) yes else no), ok)
         val folder = runCatching { val o = Storage.newVideo(ctx, p); val ok = android.system.Os.write(o.pfd.fileDescriptor, ByteArray(4096), 0, 4096) == 4096; o.discard(); ok }.getOrDefault(false)
         val rows = ArrayList<Row>()
-        rows += row(R.string.rd_inner, Build.VERSION.SDK_INT >= 29, R.string.rd_yes, R.string.rd_inner_no)
+        rows += row(R.string.rd_inner, true, R.string.rd_yes, R.string.rd_inner_no)
         rows += row(R.string.p_mic, has(Manifest.permission.RECORD_AUDIO))
         rows += row(R.string.p_overlay, Overlay.can(ctx))
         rows += row(R.string.p_notif, Build.VERSION.SDK_INT < 33 || has(Manifest.permission.POST_NOTIFICATIONS))

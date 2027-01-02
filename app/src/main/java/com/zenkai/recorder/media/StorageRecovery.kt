@@ -64,72 +64,70 @@ internal object StorageRecovery {
             }
 
             // 2. Orphaned MediaStore IS_PENDING=1 rows not present in the journal (Android 10+).
-            if (Build.VERSION.SDK_INT >= 29) {
-                for (coll in listOf(
-                    MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY),
-                    MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY),
-                )) {
-                    val proj = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DATE_ADDED, MediaStore.MediaColumns.DISPLAY_NAME)
-                    val sel = "${MediaStore.MediaColumns.IS_PENDING}=1 AND ${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?"
-                    val args = arrayOf("%/${Storage.FOLDER}/%")
-                    val c = if (Build.VERSION.SDK_INT >= 30) {
-                        ctx.contentResolver.query(
-                            coll,
-                            proj,
-                            Bundle().apply {
-                                putString(android.content.ContentResolver.QUERY_ARG_SQL_SELECTION, sel)
-                                putStringArray(android.content.ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, args)
-                                putInt(MediaStore.QUERY_ARG_MATCH_PENDING, MediaStore.MATCH_INCLUDE)
-                            },
-                            null,
-                        )
-                    } else {
-                        @Suppress("DEPRECATION")
-                        ctx.contentResolver.query(MediaStore.setIncludePending(coll), proj, sel, args, null)
-                    }
-                    c?.use {
-                        while (it.moveToNext()) {
-                            if (it.getLong(1) >= before) continue
-                            val dname = it.getString(2).orEmpty()
-                            val uri = ContentUris.withAppendedId(coll, it.getLong(0))
-                            val uriStr = uri.toString()
-                            if (uriStr in handled || uriStr in alreadyQuarantined) continue
-                            if (!coll.toString().contains("video")) {
-                                val imgCheck = runCatching {
-                                    ctx.contentResolver.openFileDescriptor(uri, "r")?.use { fd ->
-                                        val sz = fd.statSize
-                                        if (sz <= 0L) return@use 0
-                                        val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                                        BitmapFactory.decodeFileDescriptor(fd.fileDescriptor, null, opts)
-                                        if (opts.outWidth > 0 && opts.outHeight > 0) 1 else -1
-                                    } ?: 0
-                                }.getOrDefault(-1)
-                                when (imgCheck) {
-                                    0 -> runCatching { ctx.contentResolver.delete(uri, null, null) }
-                                    1 -> runCatching {
-                                        ctx.contentResolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
-                                    }
+            for (coll in listOf(
+                MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY),
+                MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY),
+            )) {
+                val proj = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DATE_ADDED, MediaStore.MediaColumns.DISPLAY_NAME)
+                val sel = "${MediaStore.MediaColumns.IS_PENDING}=1 AND ${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?"
+                val args = arrayOf("%/${Storage.FOLDER}/%")
+                val c = if (Build.VERSION.SDK_INT >= 30) {
+                    ctx.contentResolver.query(
+                        coll,
+                        proj,
+                        Bundle().apply {
+                            putString(android.content.ContentResolver.QUERY_ARG_SQL_SELECTION, sel)
+                            putStringArray(android.content.ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, args)
+                            putInt(MediaStore.QUERY_ARG_MATCH_PENDING, MediaStore.MATCH_INCLUDE)
+                        },
+                        null,
+                    )
+                } else {
+                    @Suppress("DEPRECATION")
+                    ctx.contentResolver.query(MediaStore.setIncludePending(coll), proj, sel, args, null)
+                }
+                c?.use {
+                    while (it.moveToNext()) {
+                        if (it.getLong(1) >= before) continue
+                        val dname = it.getString(2).orEmpty()
+                        val uri = ContentUris.withAppendedId(coll, it.getLong(0))
+                        val uriStr = uri.toString()
+                        if (uriStr in handled || uriStr in alreadyQuarantined) continue
+                        if (!coll.toString().contains("video")) {
+                            val imgCheck = runCatching {
+                                ctx.contentResolver.openFileDescriptor(uri, "r")?.use { fd ->
+                                    val sz = fd.statSize
+                                    if (sz <= 0L) return@use 0
+                                    val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                                    BitmapFactory.decodeFileDescriptor(fd.fileDescriptor, null, opts)
+                                    if (opts.outWidth > 0 && opts.outHeight > 0) 1 else -1
+                                } ?: 0
+                            }.getOrDefault(-1)
+                            when (imgCheck) {
+                                0 -> runCatching { ctx.contentResolver.delete(uri, null, null) }
+                                1 -> runCatching {
+                                    ctx.contentResolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
                                 }
-                                continue
                             }
-                            when (recoverStoreUri(ctx, uri, dname)) {
-                                RecoverOutcome.RECOVERED -> saved++
-                                RecoverOutcome.QUARANTINED -> {
-                                    quarantined++
-                                    RecoveryJournal.track(
-                                        ctx,
-                                        RecoveryJournal.Entry(
-                                            sessionId = "orphan",
-                                            uri = uriStr,
-                                            name = dname,
-                                            where = Item.Where.STORE,
-                                            startedAtSec = it.getLong(1),
-                                            state = RecoveryJournal.State.QUARANTINED,
-                                        ),
-                                    )
-                                }
-                                RecoverOutcome.EMPTY_REMOVED, RecoverOutcome.MISSING -> {}
+                            continue
+                        }
+                        when (recoverStoreUri(ctx, uri, dname)) {
+                            RecoverOutcome.RECOVERED -> saved++
+                            RecoverOutcome.QUARANTINED -> {
+                                quarantined++
+                                RecoveryJournal.track(
+                                    ctx,
+                                    RecoveryJournal.Entry(
+                                        sessionId = "orphan",
+                                        uri = uriStr,
+                                        name = dname,
+                                        where = Item.Where.STORE,
+                                        startedAtSec = it.getLong(1),
+                                        state = RecoveryJournal.State.QUARANTINED,
+                                    ),
+                                )
                             }
+                            RecoverOutcome.EMPTY_REMOVED, RecoverOutcome.MISSING -> {}
                         }
                     }
                 }
@@ -149,7 +147,6 @@ internal object StorageRecovery {
     }
 
     private fun recoverStoreUri(ctx: Context, uri: Uri, dname: String): RecoverOutcome {
-        if (Build.VERSION.SDK_INT < 29) return RecoverOutcome.MISSING
         val pfd = runCatching { ctx.contentResolver.openFileDescriptor(uri, "r") }.getOrNull() ?: return RecoverOutcome.MISSING
         val (size, plays) = pfd.use { fd ->
             val sz = runCatching { fd.statSize }.getOrDefault(0L)

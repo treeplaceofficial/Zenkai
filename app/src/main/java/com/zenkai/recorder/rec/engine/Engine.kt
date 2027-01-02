@@ -51,7 +51,7 @@ object Encoders {
     )
     private val SW_PREFIXES = listOf("OMX.google.", "c2.android.", "OMX.ffmpeg.")
 
-    /** Pure cross-vendor codec name classifier used on API 26–28 (and testable without Android). */
+    /** Pure cross-vendor codec name classifier (fallback / testable without Android). */
     internal fun isHardwareCodecName(name: String): Boolean {
         if (SW_PREFIXES.any { name.startsWith(it, ignoreCase = true) } || name.contains(".sw.", ignoreCase = true) || name.contains("sw", ignoreCase = true) && !HW_VENDOR_PREFIXES.any { name.startsWith(it, ignoreCase = true) }) {
             return false
@@ -61,8 +61,7 @@ object Encoders {
     }
 
     private fun hardware(i: MediaCodecInfo): Boolean =
-        if (Build.VERSION.SDK_INT >= 29) i.isHardwareAccelerated && !i.isSoftwareOnly
-        else isHardwareCodecName(i.name)
+        i.isHardwareAccelerated && !i.isSoftwareOnly
 
     fun has(mime: String): Boolean = MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.any { i ->
         i.isEncoder && i.supportedTypes.any { it.equals(mime, true) }
@@ -77,7 +76,7 @@ object Encoders {
                 .mapNotNull { runCatching { it.getCapabilitiesForType(mime).videoCapabilities }.getOrNull() }
             all.filter { i ->
                 i.isEncoder &&
-                    (Build.VERSION.SDK_INT < 29 || !i.isAlias) &&
+                    !i.isAlias &&
                     i.supportedTypes.any { it.equals(mime, true) }
             }.mapNotNull { info ->
                 val caps = runCatching { info.getCapabilitiesForType(mime) }.getOrNull() ?: return@mapNotNull null
@@ -85,7 +84,7 @@ object Encoders {
                 val vc = caps.videoCapabilities ?: return@mapNotNull null
                 val listed = caps.profileLevels.map { it.profile }.toSet()
                 val better = profile8Bit(mime, listed)
-                // Enforce 16px macroblock alignment for hardware encoders (prevents CodecException on MediaTek/Exynos/Unisoc/API 26-29).
+                // Enforce 16px macroblock alignment for hardware encoders (prevents CodecException on MediaTek/Exynos/Unisoc).
                 val alignW = maxOf(16, vc.widthAlignment)
                 val alignH = maxOf(16, vc.heightAlignment)
                 object : Ladder.Coder {
@@ -138,7 +137,7 @@ object Encoders {
 
     fun caps(mime: String, w: Int, h: Int): Caps? {
         val info = MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos
-            .filter { i -> i.isEncoder && (Build.VERSION.SDK_INT < 29 || !i.isAlias) && i.supportedTypes.any { it.equals(mime, true) } && (mime != AV1 || hardware(i)) }
+            .filter { i -> i.isEncoder && !i.isAlias && i.supportedTypes.any { it.equals(mime, true) } && (mime != AV1 || hardware(i)) }
             .sortedByDescending { hardware(it) }.firstOrNull() ?: return null
         val c = runCatching { info.getCapabilitiesForType(mime) }.getOrNull() ?: return null
         val vc = c.videoCapabilities ?: return null
@@ -154,7 +153,7 @@ object Encoders {
 
     /** Some phones offer CQ only for tiny pictures (a separate encoder); it must take the whole size. */
     private fun cqFits(c: MediaCodecInfo.CodecCapabilities, w: Int, h: Int): Boolean =
-        Build.VERSION.SDK_INT >= 28 && runCatching { (c.encoderCapabilities?.qualityRange?.upper ?: 0) > 0 && c.videoCapabilities?.isSizeSupported(w, h) == true }.getOrDefault(false)
+        runCatching { (c.encoderCapabilities?.qualityRange?.upper ?: 0) > 0 && c.videoCapabilities?.isSizeSupported(w, h) == true }.getOrDefault(false)
 
     const val AV1 = "video/av01"
 
@@ -207,15 +206,13 @@ object Encoders {
         if (p.profile != 0) setInteger(MediaFormat.KEY_PROFILE, p.profile)
         // Adaptive VFR: a still screen gives no new frames, so repeat after 100 ms to save space without stalls.
         runCatching { setLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, 100_000L) }
-        if (Build.VERSION.SDK_INT >= 29) {
-            runCatching { setFloat(MediaFormat.KEY_MAX_FPS_TO_ENCODER, p.fps.toFloat()) }
-            runCatching { setInteger(MediaFormat.KEY_MAX_B_FRAMES, 0) }
-        }
+        runCatching { setFloat(MediaFormat.KEY_MAX_FPS_TO_ENCODER, p.fps.toFloat()) }
+        runCatching { setInteger(MediaFormat.KEY_MAX_B_FRAMES, 0) }
         // The screen is 8-bit SDR BT.709, as SurfaceFlinger composes it: say so to the encoder and the players.
         setInteger(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT709)
         setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_LIMITED)
         setInteger(MediaFormat.KEY_COLOR_TRANSFER, MediaFormat.COLOR_TRANSFER_SDR_VIDEO)
-        // Real-time priority and low-latency pipeline (isolated try/catch for legacy OMX drivers on API 26-28).
+        // Real-time priority and low-latency pipeline (isolated try/catch for vendor drivers).
         runCatching { setInteger(MediaFormat.KEY_PRIORITY, 0) }
         runCatching { setInteger(MediaFormat.KEY_OPERATING_RATE, p.fps) }
         if (Build.VERSION.SDK_INT >= 30) {

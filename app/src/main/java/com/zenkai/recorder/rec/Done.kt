@@ -75,10 +75,7 @@ object Done {
     }
 
     private fun thumb(ctx: Context, uri: Uri): Bitmap? = runCatching {
-        if (Build.VERSION.SDK_INT >= 29) ctx.contentResolver.loadThumbnail(uri, Size(256, 256), null)
-        else android.media.MediaMetadataRetriever().run {
-            try { setDataSource(ctx, uri); getFrameAtTime(0) } finally { release() }
-        }
+        ctx.contentResolver.loadThumbnail(uri, Size(256, 256), null)
     }.getOrNull()
 }
 

@@ -8,7 +8,7 @@ import android.os.LocaleList
 import java.util.Locale
 
 /**
- * Built-in 25-language manager for Zenkai (Android 8–17, offline-only, zero network).
+ * Built-in 25-language manager for Zenkai (Android 10–17, offline-only, zero network).
  * - Empty tag ("") follows the Android system locale (falling back to English if unsupported).
  * - Manual user choice is persisted in SharedPreferences for synchronous cold-start wrap(),
  *   and mirrored to Android 13+ LocaleManager for OS-level consistency.

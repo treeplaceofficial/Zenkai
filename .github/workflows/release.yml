@@ -195,13 +195,13 @@ jobs:
           **Канал / Channel**: $channel_note
           versionCode: $code
           **Дата выпуска / Release date**: $date_utc
-          **Поддержка Android**: Android 10–17 (основной диапазон), минимальная Android 8.0 (API 26)
+          **Поддержка Android**: Android 10–17 (API 29–37)
           **APK SHA-256**: \`$sha\`
 
           Подробный список изменений и исправлений: [CHANGELOG.md](https://github.com/treeplaceofficial/Zenkai/blob/main/CHANGELOG.md)
 
           Известные ограничения платформы Android:
-          - Системный звук (\`AudioPlaybackCapture\`) доступен с Android 10+ и только для приложений, разрешающих захват.
+          - Системный звук (\`AudioPlaybackCapture\`) доступен только для приложений, разрешающих захват.
           - Защищённый DRM-контент (\`FLAG_SECURE\`) и системные звонки не записываются по ограничениям ОС.
           - Системный островок (Live Updates) доступен с Android 16+.
           EOF

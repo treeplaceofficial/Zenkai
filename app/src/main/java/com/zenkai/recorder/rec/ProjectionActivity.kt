@@ -100,7 +100,6 @@ class ProjectionActivity : ComponentActivity() {
             if (p.hasAudio && missing(Manifest.permission.RECORD_AUDIO)) need += Manifest.permission.RECORD_AUDIO
             if (p.cam && missing(Manifest.permission.CAMERA)) need += Manifest.permission.CAMERA
         }
-        if (Build.VERSION.SDK_INT < 29 && missing(Manifest.permission.WRITE_EXTERNAL_STORAGE)) need += Manifest.permission.WRITE_EXTERNAL_STORAGE
         if (need.isEmpty()) ask() else perms.launch(need.toTypedArray())
     }
 

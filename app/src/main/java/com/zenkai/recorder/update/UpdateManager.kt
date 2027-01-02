@@ -376,16 +376,13 @@ object UpdateManager {
     }
 
     /** Returns true when Android allows this app to launch the system package installer. */
-    fun canInstallPackages(ctx: Context): Boolean =
-        if (Build.VERSION.SDK_INT >= 26) ctx.packageManager.canRequestPackageInstalls() else true
+    fun canInstallPackages(ctx: Context): Boolean = ctx.packageManager.canRequestPackageInstalls()
 
     /** Opens Android's "Install unknown apps" permission screen specifically for Zenkai. */
     fun openInstallPermissionSettings(ctx: Context) {
-        if (Build.VERSION.SDK_INT >= 26) {
-            val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}"))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            runCatching { ctx.startActivity(intent) }
-        }
+        val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { ctx.startActivity(intent) }
     }
 
     /** Hands a verified APK to the Android system package installer via FileProvider content URI. */

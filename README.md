@@ -14,7 +14,7 @@
   <a href="https://github.com/treeplaceofficial/Zenkai/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/treeplaceofficial/Zenkai/ci.yml?branch=main&label=CI&style=flat-square" alt="CI Status"></a>
   <a href="https://github.com/treeplaceofficial/Zenkai/actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/treeplaceofficial/Zenkai/codeql.yml?branch=main&label=CodeQL&style=flat-square" alt="CodeQL Status"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0--or--later-blue?style=flat-square" alt="License GPL-3.0-or-later"></a>
-  <a href="#android-compatibility"><img src="https://img.shields.io/badge/Android-8.0%E2%80%9317%20(API%2026%E2%80%9337)-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0-17"></a>
+  <a href="#android-compatibility"><img src="https://img.shields.io/badge/Android-10%E2%80%9317%20(API%2029%E2%80%9337)-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 10-17"></a>
   <a href="#built-in-languages"><img src="https://img.shields.io/badge/Languages-25%20built--in-6C63FF?style=flat-square" alt="25 Built-in Languages"></a>
 </p>
 
@@ -67,7 +67,7 @@ See [`SECURITY.md`](SECURITY.md) for the full threat model and verification rule
 - Rotation & foldable handling without losing previously recorded segments, `PARTIAL_WAKE_LOCK` background survival, plus smooth 6-step thermal (`≥ 5 s` hysteresis) and free-space monitoring.
 
 ### Audio
-- Modes: mute, microphone, internal audio (`AudioPlaybackCapture`, Android 10+; gracefully degraded on Android 8–9), or both — mixed into one track or saved as **two separate audio tracks**.
+- Modes: mute, microphone, internal audio (`AudioPlaybackCapture`), or both — mixed into one track or saved as **two separate audio tracks**.
 - **Studio DSP (`AudioDsp`):** voice-triggered **Auto-Ducking** (~−10 dB smooth app-audio dip while speaking), hysteresis **Noise Gate**, and **soft-knee peak limiter** preventing voice clipping even at up to 300% gain.
 - **Real-time volume balance:** live click-free microphone & app-sound sliders available both in Settings and inside the expanded Zenkai Dynamic Island during recording.
 - Microphone input selector (built-in, wired, USB), sample rate, bitrate, codec (`AAC-LC` / `HE-AAC`), deterministic sample-counter `AudioPtsClock`, and **live microphone VU meter** before recording with dB level and silence/clipping/busy-mic warnings.
@@ -79,7 +79,7 @@ See [`SECURITY.md`](SECURITY.md) for the full threat model and verification rule
 - System notification and **Android 16+ Live Updates**, Quick Settings Tiles, facecam overlay, logo/text watermark, screen drawing, and timestamp markers.
 
 ### Reliability, Player & Tools
-- Atomic crash recovery (`RecoveryJournal` with `fd.sync()` + `.bak` backup) across `MediaStore`, SAF (`TREE`), and legacy `FILE` storage (Android 8–9), plus automatic recovery of pending screenshots.
+- Atomic crash recovery (`RecoveryJournal` with `fd.sync()` + `.bak` backup) across `MediaStore` and SAF (`TREE`), plus automatic recovery of pending screenshots.
 - Two-tier RAM + disk thumbnail cache (`Thumbs`, `RGB_565`, bounded decoder pool, in-flight deduplication, look-ahead prefetch) + **Baseline & Startup Profiles** for smooth 120 Hz library scrolling.
 - Built-in Media3 video player (`TextureView` with seamless `16:9 ↔ Fit` shared-bounds transition and swipe-down dismiss, OEM-neutral frosted-glass `VideoTimelineBar` scrubber with floating scrub preview and mark ticks, 3.5 s auto-hiding HUD, priority gestures, VFR frame-by-frame stepping, real audio track selector) and 1x–5x screenshot viewer.
 - Trimming in two modes: **Fast Remux** (GOP-aligned lossless) and **Exact Re-encode** (`Media3 Transformer` with MP4 edit-list trimming disabled and post-export physical sample verification), plus **Merge**, **M4A audio extraction**, **Frame Grab**, and **GIF** export.
@@ -89,12 +89,11 @@ See [`SECURITY.md`](SECURITY.md) for the full threat model and verification rule
 
 ## Android Compatibility
 
-Built with `minSdk = 26`, `targetSdk = 37`, `compileSdk = 37` ([`app/build.gradle.kts`](app/build.gradle.kts)).
+Built with `minSdk = 29`, `targetSdk = 37`, `compileSdk = 37` ([`app/build.gradle.kts`](app/build.gradle.kts)).
 
 | Android Version | API Level | Support & Capabilities |
 | :--- | :---: | :--- |
-| **Android 8.0–9** | 26–28 | Full screen recording (H.264 / H.265), microphone audio, lossless tools, legacy `FILE` storage + `RecoveryJournal`, 25 languages. Internal audio (`AudioPlaybackCapture`) is not available on API < 29. |
-| **Android 10–11** | 29–30 | Adds `AudioPlaybackCapture` (internal audio & dual-track recording), Scoped Storage (`MediaStore` + SAF), and hardware codec telemetry. |
+| **Android 10–11** | 29–30 | Full screen recording (H.264 / H.265), `AudioPlaybackCapture` (internal audio & dual-track recording), Scoped Storage (`MediaStore` + SAF), `RecoveryJournal`, lossless tools, and 25 built-in languages. |
 | **Android 12–13** | 31–33 | Adds Material You Dynamic Color, per-app language sync (`LocaleManager` on API 33+), `POST_NOTIFICATIONS` runtime check, and granular media permissions. |
 | **Android 14–15** | 34–35 | Adds `MediaProjection` foreground service compliance, enhanced `SEGMENT_FREQUENT_TICK` haptics on dock scrubbing, and AV1 hardware encoding where supported by SoC. |
 | **Android 16–17** | 36–37 | Adds system **Live Updates** (`POST_PROMOTED_NOTIFICATIONS`) status-bar / OEM island integration and full API 37 target compliance. |

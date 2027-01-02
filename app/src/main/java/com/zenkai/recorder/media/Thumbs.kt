@@ -125,17 +125,13 @@ object Thumbs {
         }
 
         val decoded = runCatching {
-            if (item.where == Item.Where.STORE && Build.VERSION.SDK_INT >= 29) {
+            if (item.where == Item.Where.STORE) {
                 ctx.contentResolver.loadThumbnail(item.uri, Size(px, px), null)
             } else if (item.video) {
                 MediaMetadataRetriever().run {
                     try {
                         setDataSource(ctx, item.uri)
-                        if (Build.VERSION.SDK_INT >= 27) {
-                            getScaledFrameAtTime(500_000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, px, px)
-                        } else {
-                            getFrameAtTime(500_000)
-                        }
+                        getScaledFrameAtTime(500_000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, px, px)
                     } finally {
                         release()
                     }

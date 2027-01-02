@@ -7,7 +7,7 @@ import android.os.SystemClock
  *
  * Uses `SystemClock.elapsedRealtimeNanos()` (CLOCK_BOOTTIME), which is strictly monotonic,
  * immune to NTP/network wall-clock adjustments, and matches `AudioTimestamp.TIMEBASE_BOOTTIME`
- * as well as SurfaceFlinger / VirtualDisplay timestamps on Android 8–17.
+ * as well as SurfaceFlinger / VirtualDisplay timestamps on Android 10–17.
  */
 object MediaClock {
     fun nowNs(): Long = SystemClock.elapsedRealtimeNanos()

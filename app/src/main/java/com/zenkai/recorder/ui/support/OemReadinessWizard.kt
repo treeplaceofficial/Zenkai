@@ -72,7 +72,7 @@ internal fun OemReadinessWizardDialog(
 
     // Aggregate all verifiable readiness checks into a live progress score.
     val checks = buildList {
-        if (Build.VERSION.SDK_INT >= 28) add(!restricted)
+        add(!restricted)
         add(freed)
         add(!powerSave)
         add(overlayOk)
@@ -133,18 +133,16 @@ internal fun OemReadinessWizardDialog(
                 Spacer(Modifier.height(10.dp))
 
                 // Core Android checks with direct system deep links
-                if (Build.VERSION.SDK_INT >= 28) {
-                    ItemRow(
-                        Icons.Outlined.RestartAlt,
-                        stringResource(R.string.st_bg),
-                        null,
-                        onClick = { Phone.openApp(ctx) },
-                        value = stringResource(if (restricted) R.string.st_bg_no else R.string.st_bg_ok),
-                        bad = restricted,
-                        good = !restricted,
-                        chevron = restricted,
-                    )
-                }
+                ItemRow(
+                    Icons.Outlined.RestartAlt,
+                    stringResource(R.string.st_bg),
+                    null,
+                    onClick = { Phone.openApp(ctx) },
+                    value = stringResource(if (restricted) R.string.st_bg_no else R.string.st_bg_ok),
+                    bad = restricted,
+                    good = !restricted,
+                    chevron = restricted,
+                )
                 ItemRow(
                     Icons.Outlined.BatterySaver,
                     stringResource(R.string.st_doze),
