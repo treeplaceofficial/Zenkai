@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
+    <!-- Strictly offline-first: never upload preferences or local logs to cloud backup. -->
     <cloud-backup>
-        <include domain="file" path="datastore/"/>
+        <exclude domain="root" path="."/>
     </cloud-backup>
+    <!-- Local cable/D2D transfer of non-sensitive user preferences only. -->
     <device-transfer>
         <include domain="file" path="datastore/"/>
     </device-transfer>

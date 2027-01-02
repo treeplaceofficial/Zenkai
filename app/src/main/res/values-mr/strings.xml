@@ -275,7 +275,7 @@
     <string name="err_share_app">फाइल तयार करता आली नाही</string>
     <string name="privacy">गोपनीयता</string>
     <string name="privacy_sub">विनामूल्य, जाहिराती, ॲनालिटिक्स किंवा पार्श्वभूमी नेटवर्क नाही</string>
-    <string name="privacy_text">Zenkai पूर्णपणे विनामूल्य आहे: कोणत्याही जाहिराती, खरेदी किंवा सदस्यता नाहीत. ते कोणतेही विश्लेषण गोळा करत नाही आणि पार्श्वभूमी नेटवर्क सेवा चालवत नाही. इंटरनेटचा वापर केवळ अधिकृत GitHub Releases वर नवीन आवृत्ती तपासण्यासाठी आणि आपण «डाउनलोड» टॅप केल्यावर पडताळलेले अपडेट डाउनलोड करण्यासाठी होतो. रेकॉर्डिंग आणि स्क्रीनशॉट फक्त तुमच्या फोनवर राहतात. तुम्ही सुरू केल्यावर केवळ रेकॉर्डिंगदरम्यानच मायक्रोफोन आणि कॅमेरा कार्य करतात आणि नेहमी सूचना दिसते.</string>
+    <string name="privacy_text">Zenkai पूर्णपणे मोफत आहे; यात जाहिराती, अ‍ॅनालिटिक्स किंवा पार्श्वभूमी नेटवर्क विनंत्या नाहीत. इंटरनेट फक्त तुमच्या विनंतीवरून GitHub वरून अपडेट तपासण्यासाठी आणि डाउनलोड करण्यासाठी वापरले जाते. बग रिपोर्ट स्थानिक पातळीवर तयार होतात आणि फक्त तुमच्या संमतीने शेअर केले जातात. रेकॉर्डिंग, स्क्रीनशॉट आणि सेटिंग्ज फक्त तुमच्या डिव्हाइसवर राहतात (क्लाउड बॅकअप बंद).</string>
     <string name="no_errors">आतापर्यंत कोणतीही त्रुटी नाही</string>
     <string name="reset_sub">रेकॉर्डिंग्ज जशाच्या तशा राहतील</string>
     <string name="fps_screen">%1$d FPS — स्क्रीन जास्तीत जास्त %2$d Hz दाखवते, यापेक्षा जास्त नवीन फ्रेम्स नसतील</string>
@@ -523,6 +523,7 @@
     <string name="full_report">अहवाल कॉपी करा</string>
     <string name="full_report_sub">बिघाड समजून घेण्यासाठी मॉडेल, फर्मवेअर, एन्कोडर, फोन तपासणी आणि शेवटची 5 रेकॉर्डिंग्ज</string>
     <string name="full_report_look">हा संपूर्ण मजकूर आहे. ॲप स्वतःहून काहीही पाठवत नाही; यात फायली किंवा ॲप्सची कोणतीही नावे नाहीत</string>
+    <string name="bug_note_hint">काय घडले ते लिहा (पर्यायी)</string>
     <string name="fw_autostart">ऑटोस्टार्ट</string>
     <string name="fw_background">पार्श्वभूमीत कार्य</string>
     <string name="fw_battery">मर्यादेशिवाय बॅटरी</string>
@@ -815,8 +816,8 @@
     <string name="upd_hub_offline">v%1$s · इंटरनेट कनेक्शन नाही</string>
     <string name="upd_hub_tap_install">सध्याची v%1$s · इंस्टॉल करण्यासाठी टॅप करा</string>
     <string name="upd_hub_offline_sub">अ‍ॅप पूर्णपणे ऑफलाइन चालते</string>
-    <string name="ui_rotation">इंटरफेस रोटेशन</string>
-    <string name="ui_rotation_hint">समर्थित असल्यास 0°, 90°, 180° आणि 270° वर अ‍ॅप रोटेशन नियंत्रित करते</string>
+    <string name="ui_rotation">ऑटो-रोटेट</string>
+    <string name="ui_rotation_hint">चालू असताना डिव्हाइसची दिशा फॉलो करते; बंद असताना सध्याची दिशा कायम ठेवते (सिस्टम रोटेट बटण उपलब्ध राहते)</string>
     <string name="ui_rot_free">स्वयंचलित (मुक्त 360°)</string>
     <string name="ui_rot_system">सिस्टमनुसार</string>
     <string name="ui_rot_portrait">फक्त पोर्ट्रेट</string>

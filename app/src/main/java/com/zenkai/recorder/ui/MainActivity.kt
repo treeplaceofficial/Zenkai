@@ -168,12 +168,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             val p = prefs()
             val dark = isDark(p)
-            // 360° orientation policy (0°, 90°, 180°, 270° where supported by sensors & Android 16+ sw600dp policy).
-            LaunchedEffect(p.uiRotation) {
-                requestedOrientation = when (p.uiRotation) {
-                    Prefs.UI_ROTATION_FREE -> ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
-                    Prefs.UI_ROTATION_PORTRAIT -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-                    else -> ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+            // Two-state Auto-rotate policy: ON follows device sensor; OFF keeps current orientation (system rotation button stays available).
+            LaunchedEffect(p.uiAutoRotate) {
+                requestedOrientation = if (p.uiAutoRotate) {
+                    ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
+                } else {
+                    ActivityInfo.SCREEN_ORIENTATION_LOCKED
                 }
             }
             LaunchedEffect(dark) {
@@ -185,7 +185,6 @@ class MainActivity : ComponentActivity() {
             }
             ZenkaiTheme(p) { Root(fromOutside = opening.value, consumed = { opening.value = null }) }
         }
-        Crash.offer(this)
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 Lib.refresh(this@MainActivity)
@@ -198,8 +197,6 @@ class MainActivity : ComponentActivity() {
                         App.app.settings.update { it.copy(saidFps = true) }
                     }
                 }
-                // Once per phone and settings: measure what the encoder really holds, quietly, while nothing records.
-                App.app.scope.launch { kotlinx.coroutines.delay(2500); runCatching { com.zenkai.recorder.rec.engine.DeviceTest.run(applicationContext, force = false) } }
                 // Files changed elsewhere (a gallery, a file manager, the media store coming up) show here too.
                 val again = Runnable { Lib.refresh(this@MainActivity) }
                 val watcher = object : android.database.ContentObserver(android.os.Handler(mainLooper)) {
@@ -298,8 +295,9 @@ private fun Root(
     val record: () -> Unit = { if (phone.found.entry.hard && !p.tipXiaomi) { xiaomiTip = true } else go() }
 
     LaunchedEffect(Unit) {
-        com.zenkai.recorder.update.UpdateManager.checkAutoIfNeeded(ctx)
+        com.zenkai.recorder.update.UpdateManager.hydrateLocalState(ctx)
     }
+    var pendingCrash by remember { mutableStateOf(Crash.consumePending(ctx)) }
 
     val updateState by com.zenkai.recorder.update.UpdateManager.state.collectAsState()
     val hasUpdateBadge = updateState is com.zenkai.recorder.update.UpdateState.UpdateAvailable ||
@@ -350,6 +348,32 @@ private fun Root(
     }
 
     CompositionLocalProvider(LocalZenkaiOverlayHost provides overlayHost) {
+        pendingCrash?.let { crashText ->
+            ZenkaiGlassDialog(
+                onDismissRequest = { pendingCrash = null },
+                key = "crash_offer",
+                title = { Text(stringResource(R.string.crash_title)) },
+                text = { Text(stringResource(R.string.crash_text)) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        pendingCrash = null
+                        openIntent(
+                            ctx,
+                            Intent.createChooser(
+                                Intent(Intent.ACTION_SEND)
+                                    .setType("text/plain")
+                                    .putExtra(Intent.EXTRA_SUBJECT, "Zenkai crash")
+                                    .putExtra(Intent.EXTRA_TEXT, crashText),
+                                null,
+                            ),
+                        )
+                    }) { Text(stringResource(R.string.crash_send)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { pendingCrash = null }) { Text(stringResource(R.string.close)) }
+                },
+            )
+        }
         if (xiaomiTip) ZenkaiGlassDialog(
             onDismissRequest = { xiaomiTip = false; save { it.copy(tipXiaomi = true) } },
             key = "xiaomi_tip",
@@ -504,31 +528,25 @@ private fun Root(
                                                 }
                                             }
                                         }
-                                        if (wide) {
-                                            // Landscape: smooth FadeThrough; NavigationRail absorbs Start insets, so content absorbs End + Bottom.
-                                            androidx.compose.animation.AnimatedContent(
-                                                targetState = currentTab,
-                                                transitionSpec = {
-                                                    (fadeIn(tween(210, easing = ZenkaiMotion.EmphasizedDecelerate)) +
-                                                        scaleIn(tween(210, easing = ZenkaiMotion.EmphasizedDecelerate), initialScale = 0.985f)) togetherWith
-                                                        fadeOut(tween(140, easing = ZenkaiMotion.EmphasizedAccelerate))
-                                                },
-                                                label = "wideTabFadeThrough",
-                                                modifier = Modifier
-                                                    .fillMaxSize()
-                                                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.End + WindowInsetsSides.Bottom)),
-                                            ) { page ->
-                                                renderTabPage(page)
-                                            }
-                                        } else {
-                                            HorizontalPager(
-                                                state = pagerState,
-                                                beyondViewportPageCount = 1,
-                                                userScrollEnabled = currentRoute == Routes.MAIN_TABS && !viewerOpen,
-                                                modifier = Modifier.fillMaxSize(),
-                                            ) { page ->
-                                                renderTabPage(page)
-                                            }
+                                        // One shared HorizontalPager across portrait and landscape (beyondViewportPageCount = 3)
+                                        // preserves all 4 tabs and scroll states across rotation with zero duplicate nav state.
+                                        HorizontalPager(
+                                            state = pagerState,
+                                            beyondViewportPageCount = 3,
+                                            userScrollEnabled = currentRoute == Routes.MAIN_TABS && !viewerOpen,
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .then(
+                                                    if (wide) {
+                                                        Modifier.windowInsetsPadding(
+                                                            WindowInsets.safeDrawing.only(WindowInsetsSides.End + WindowInsetsSides.Bottom),
+                                                        )
+                                                    } else {
+                                                        Modifier
+                                                    },
+                                                ),
+                                        ) { page ->
+                                            renderTabPage(page)
                                         }
                                         // Independent smooth scale+fade FAB on Videos tab (never clips against NavigationRail or 3-button nav bar).
                                         val fabNavBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()

@@ -184,11 +184,11 @@ private fun RestoreOrientationOnDispose() {
     DisposableEffect(activity) {
         onDispose {
             val act = activity ?: return@onDispose
-            val rot = runCatching { App.app.settings.now().uiRotation }.getOrDefault(Prefs.UI_ROTATION_SYSTEM)
-            act.requestedOrientation = when (rot) {
-                Prefs.UI_ROTATION_FREE -> ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
-                Prefs.UI_ROTATION_PORTRAIT -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-                else -> ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+            val auto = runCatching { App.app.settings.now().uiAutoRotate }.getOrDefault(true)
+            act.requestedOrientation = if (auto) {
+                ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
+            } else {
+                ActivityInfo.SCREEN_ORIENTATION_LOCKED
             }
         }
     }
@@ -940,16 +940,6 @@ private fun VideoPlayerContent(
                         player.repeatMode = if (repeatOne) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
                     },
                     onToggleCrop = { hudTick++; cropMode = !cropMode },
-                    onToggleRotate = {
-                        hudTick++
-                        val act = activity ?: return@ViewerBottomHud
-                        val isLand = act.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-                        act.requestedOrientation = if (isLand) {
-                            ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
-                        } else {
-                            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-                        }
-                    },
                 )
             }
         }

@@ -71,19 +71,12 @@ object UpdateManager {
         }
     }
 
-    /** Pure decision helper for whether opening the Support tab should trigger a cached update check. */
-    internal fun shouldAutoCheck(
-        current: UpdateState,
-        lastCheckedAtMs: Long,
-        nowMs: Long,
-        ttlMs: Long = CACHE_TTL_MS,
-        errorCooldownMs: Long = ERROR_RETRY_COOLDOWN_MS,
-    ): Boolean = when (current) {
-        is UpdateState.Idle -> true
-        is UpdateState.UpToDate, is UpdateState.UpdateAvailable ->
-            lastCheckedAtMs <= 0L || (nowMs - lastCheckedAtMs) >= ttlMs
-        is UpdateState.Error ->
-            lastCheckedAtMs <= 0L || (nowMs - lastCheckedAtMs) >= errorCooldownMs
+    /** Pure decision helper for whether a user-initiated check can start without interrupting an active transfer. */
+    internal fun canStartManualCheck(current: UpdateState): Boolean = when (current) {
+        is UpdateState.Idle,
+        is UpdateState.UpToDate,
+        is UpdateState.UpdateAvailable,
+        is UpdateState.Error -> true
         is UpdateState.Checking,
         is UpdateState.Downloading,
         is UpdateState.Verifying,
@@ -100,21 +93,12 @@ object UpdateManager {
     var source: UpdateSource = GitHubUpdateSource
 
     /**
-     * Silent automatic release check (the ONLY self-initiated network call in the app, strictly
-     * against allowlisted GitHub Releases HTTPS URLs). Respects [CACHE_TTL_MS] and NEVER
-     * downloads or installs an APK without explicit user confirmation.
+     * Hydrates previously cached local update state without performing ANY network request.
+     * Strictly Offline-First: GitHub Releases API is contacted ONLY when the user explicitly taps
+     * "Check for updates" ([check]).
      */
-    fun checkAutoIfNeeded(ctx: Context) {
-        val appCtx = ctx.applicationContext
-        hydrateCacheIfNeeded(appCtx)
-        if (shouldAutoCheck(_state.value, lastCheckedAtMs, System.currentTimeMillis())) {
-            check(appCtx, silent = true)
-        }
-    }
-
-    /** Hydrates cache and runs a TTL-gated silent check when opening the Support tab. */
-    fun checkOnSupportOpen(ctx: Context) {
-        checkAutoIfNeeded(ctx)
+    fun hydrateLocalState(ctx: Context) {
+        hydrateCacheIfNeeded(ctx.applicationContext)
     }
 
     /** Cleans up any leftover `.part` downloads from a previous interrupted session. */

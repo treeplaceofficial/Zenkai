@@ -1,16 +1,12 @@
 package com.zenkai.recorder.core
 
-import android.app.Activity
-import android.app.AlertDialog
 import android.content.Context
-import android.content.Intent
 import android.os.Build
 import com.zenkai.recorder.BuildConfig
-import com.zenkai.recorder.R
 import java.io.File
 
 /**
- * Keeps the last crash on the phone and offers to send it at the next start.
+ * Keeps the last crash on the phone and exposes it for the Compose [ZenkaiOverlayHost] prompt at the next start.
  * Only the error and where it came from: no file names, no pictures.
  */
 object Crash {
@@ -39,23 +35,12 @@ object Crash {
 
     fun lastError(ctx: Context): String? = runCatching { File(ctx.filesDir, "last_error.txt").takeIf { it.exists() }?.readText() }.getOrNull()
 
-    fun offer(a: Activity) {
-        val f = file(a)
-        if (!f.exists()) return
+    /** Reads and consumes a pending crash report for presentation via ZenkaiGlassDialog inside ZenkaiOverlayHost. */
+    fun consumePending(ctx: Context): String? {
+        val f = file(ctx)
+        if (!f.exists()) return null
         val text = runCatching { f.readText() }.getOrDefault("")
-        f.delete()
-        if (text.isBlank()) return
-        runCatching {
-            AlertDialog.Builder(a).setTitle(R.string.crash_title).setMessage(R.string.crash_text)
-                .setPositiveButton(R.string.crash_send) { _, _ ->
-                    a.startActivity(
-                        Intent.createChooser(
-                            Intent(Intent.ACTION_SEND).setType("text/plain")
-                                .putExtra(Intent.EXTRA_SUBJECT, "Zenkai crash").putExtra(Intent.EXTRA_TEXT, text), null
-                        )
-                    )
-                }
-                .setNegativeButton(R.string.close, null).show()
-        }
+        runCatching { f.delete() }
+        return text.takeIf { it.isNotBlank() }
     }
 }

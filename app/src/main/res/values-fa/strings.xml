@@ -276,7 +276,7 @@
     <string name="err_share_app">آماده‌سازی فایل ناموفق بود</string>
     <string name="privacy">حریم خصوصی</string>
     <string name="privacy_sub">رایگان، بدون تبلیغات، آمارگیری یا شبکه پس‌زمینه</string>
-    <string name="privacy_text">Zenkai کاملاً رایگان است: بدون تبلیغات، خرید درون‌برنامه‌ای یا اشتراک. هیچ داده‌ای برای تحلیل گردآوری نمی‌کند و هیچ سرویس شبکه‌ای در پس‌زمینه اجرا نمی‌شود. دسترسی اینترنت تنها برای بررسی نسخه‌های جدید در GitHub Releases رسمی و بارگیری به‌روزرسانی‌های تأییدشده هنگام زدن دکمه دانلود استفاده می‌شود. ضبط‌ها و اسکرین‌شات‌ها روی گوشی شما می‌مانند. میکروفون و دوربین فقط هنگام ضبط و در صورت روشن کردن آن‌ها فعال می‌شوند و اعلان همیشه آن را نشان می‌دهد.</string>
+    <string name="privacy_text">Zenkai کاملاً رایگان است و هیچ تبلیغ، تحلیلگر یا درخواست شبکه پس‌زمینه ندارد. اینترنت فقط به درخواست شما برای بررسی و دانلود به‌روزرسانی‌ها از GitHub استفاده می‌شود. گزارش‌های خطا به‌صورت محلی ساخته شده و فقط با رضایت شما به اشتراک گذاشته می‌شوند. ضبط‌ها، اسکرین‌شات‌ها و تنظیمات فقط روی دستگاه شما می‌مانند (پشتیبان‌گیری ابری غیرفعال است).</string>
     <string name="no_errors">تاکنون خطایی رخ نداده است</string>
     <string name="reset_sub">ضبط‌ها حفظ می‌شوند</string>
     <string name="fps_screen">%1$d FPS — صفحه حداکثر %2$d هرتز نمایش می‌دهد، فریم جدید بیشتری تولید نمی‌شود</string>
@@ -524,6 +524,7 @@
     <string name="full_report">کپی گزارش</string>
     <string name="full_report_sub">مدل، فریمور، انکودرها، نتیجه بررسی گوشی و ۵ ضبط آخر، برای پیگیری خطا</string>
     <string name="full_report_look">این کل متن گزارش است. برنامه خودبه‌خود چیزی ارسال نمی‌کند؛ هیچ نام فایل یا برنامه‌ای در آن نیست</string>
+    <string name="bug_note_hint">توضیح دهید چه اتفاقی افتاد (اختیاری)</string>
     <string name="fw_autostart">شروع خودکار</string>
     <string name="fw_background">اجرا در پس‌زمینه</string>
     <string name="fw_battery">باتری بدون محدودیت</string>
@@ -816,8 +817,8 @@
     <string name="upd_hub_offline">v%1$s · بدون اتصال اینترنت</string>
     <string name="upd_hub_tap_install">نسخه فعلی v%1$s · برای نصب بزنید</string>
     <string name="upd_hub_offline_sub">برنامه کاملاً آفلاین کار می‌کند</string>
-    <string name="ui_rotation">چرخش رابط کاربری</string>
-    <string name="ui_rotation_hint">نحوه چرخش برنامه در زوایای 0°، 90°، 180° و 270° در صورت پشتیبانی را کنترل می‌کند</string>
+    <string name="ui_rotation">چرخش خودکار</string>
+    <string name="ui_rotation_hint">در حالت روشن از جهت دستگاه پیروی می‌کند؛ در حالت خاموش جهت فعلی را حفظ می‌کند (دکمه چرخش سیستم در دسترس است)</string>
     <string name="ui_rot_free">خودکار (آزاد 360°)</string>
     <string name="ui_rot_system">مطابق سیستم</string>
     <string name="ui_rot_portrait">فقط عمودی</string>

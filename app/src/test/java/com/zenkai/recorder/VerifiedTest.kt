@@ -79,12 +79,21 @@ class ManifestTest {
     }
 
     @Test fun theBackupHoldsOnlySettings() {
-        for (f in listOf("backup_rules", "data_rules")) {
-            val d = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(java.io.File("src/main/res/xml/$f.xml"))
-            val l = d.getElementsByTagName("include")
-            assertTrue(l.length > 0)
-            for (i in 0 until l.length) assertEquals("datastore/", (l.item(i) as org.w3c.dom.Element).getAttribute("path"))
-        }
+        val appEl = all("application").first()
+        assertEquals("false", appEl.getAttribute("android:allowBackup"))
+
+        val backupDoc = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(java.io.File("src/main/res/xml/backup_rules.xml"))
+        assertEquals(0, backupDoc.getElementsByTagName("include").length)
+        assertTrue(backupDoc.getElementsByTagName("exclude").length > 0)
+
+        val dataDoc = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(java.io.File("src/main/res/xml/data_rules.xml"))
+        val cloud = dataDoc.getElementsByTagName("cloud-backup").item(0) as org.w3c.dom.Element
+        assertEquals(0, cloud.getElementsByTagName("include").length)
+        assertTrue(cloud.getElementsByTagName("exclude").length > 0)
+        val transfer = dataDoc.getElementsByTagName("device-transfer").item(0) as org.w3c.dom.Element
+        val l = transfer.getElementsByTagName("include")
+        assertTrue(l.length > 0)
+        for (i in 0 until l.length) assertEquals("datastore/", (l.item(i) as org.w3c.dom.Element).getAttribute("path"))
     }
 }
 

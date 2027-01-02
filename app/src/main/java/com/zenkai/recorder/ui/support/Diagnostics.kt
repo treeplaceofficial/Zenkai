@@ -166,6 +166,13 @@ object Diagnostics {
                     "\n   " + ctx.getString(R.string.d_enc_line, c.maxSupportedWidth, c.maxSupportedHeight, c.maxFpsAtScreen, mbps(c.declaredMaxBitrateBps), modes)
             }
         }
+        val av1 = DeviceCapabilitiesRepository.inspectAv1Support(capsList)
+        val decLabel = if (av1.decoderName != null) {
+            "AV1 Decoder · ${av1.decoderName} · " + ctx.getString(if (av1.decoderHardware) R.string.d_hw else R.string.d_sw)
+        } else {
+            "AV1 Decoder — " + ctx.getString(R.string.d_none)
+        }
+        out += decLabel
         return out
     }
 

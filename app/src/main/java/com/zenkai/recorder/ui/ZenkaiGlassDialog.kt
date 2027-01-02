@@ -363,6 +363,15 @@ fun ZenkaiBottomSheet(
     }
 }
 
+/** Semantic alias for [ZenkaiBottomSheet] hosted inside root [ZenkaiOverlayHost]. */
+@Composable
+fun ZenkaiModalSheet(
+    onDismissRequest: () -> Unit,
+    dismissible: Boolean = true,
+    key: String = remember { UUID.randomUUID().toString() },
+    content: @Composable ColumnScope.() -> Unit,
+) = ZenkaiBottomSheet(onDismissRequest = onDismissRequest, dismissible = dismissible, key = key, content = content)
+
 /** Root overlay host placed at the top of MainActivity's root Box. */
 @Composable
 fun ZenkaiOverlayHost(host: ZenkaiOverlayHostState) {

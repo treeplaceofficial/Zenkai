@@ -275,7 +275,7 @@
     <string name="err_share_app">ਫ਼ਾਈਲ ਤਿਆਰ ਨਹੀਂ ਹੋ ਸਕੀ</string>
     <string name="privacy">ਗੋਪਨੀਯਤਾ</string>
     <string name="privacy_sub">ਮੁਫ਼ਤ, ਕੋਈ ਵਿਗਿਆਪਨ, ਐਨਾਲਿਟਿਕਸ ਜਾਂ ਬੈਕਗ੍ਰਾਊਂਡ ਨੈੱਟਵਰਕ ਨਹੀਂ</string>
-    <string name="privacy_text">Zenkai ਪੂਰੀ ਤਰ੍ਹਾਂ ਮੁਫ਼ਤ ਹੈ: ਕੋਈ ਵਿਗਿਆਪਨ, ਖ਼ਰੀਦਦਾਰੀ ਜਾਂ ਗਾਹਕੀ ਨਹੀਂ। ਇਹ ਕੋਈ ਵਿਸ਼ਲੇਸ਼ਣ ਇਕੱਠਾ ਨਹੀਂ ਕਰਦਾ ਅਤੇ ਬੈਕਗ੍ਰਾਊਂਡ ਨੈੱਟਵਰਕ ਸੇਵਾਵਾਂ ਨਹੀਂ ਚਲਾਉਂਦਾ। ਇੰਟਰਨੈੱਟ ਸਿਰਫ਼ ਅਧਿਕਾਰਤ GitHub Releases \'ਤੇ ਨਵੇਂ ਸੰਸਕਰਣਾਂ ਦੀ ਜਾਂਚ ਕਰਨ ਅਤੇ «ਡਾਊਨਲੋਡ» ਦਬਾਉਣ \'ਤੇ ਤਸਦੀਕਸ਼ੁਦਾ ਅੱਪਡੇਟ ਡਾਊਨਲੋਡ ਕਰਨ ਲਈ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ। ਰਿਕਾਰਡਿੰਗਾਂ ਅਤੇ ਸਕ੍ਰੀਨਸ਼ਾਟ ਤੁਹਾਡੇ ਫ਼ੋਨ \'ਤੇ ਹੀ ਰਹਿੰਦੇ ਹਨ। ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਅਤੇ ਕੈਮਰਾ ਸਿਰਫ਼ ਰਿਕਾਰਡਿੰਗ ਦੌਰਾਨ ਚੱਲਦੇ ਹਨ ਜਦੋਂ ਤੁਸੀਂ ਉਹਨਾਂ ਨੂੰ ਚਾਲੂ ਕਰਦੇ ਹੋ, ਅਤੇ ਸੂਚਨਾ ਹਮੇਸ਼ਾ ਦਿਖਾਈ ਦਿੰਦੀ ਹੈ।</string>
+    <string name="privacy_text">Zenkai ਪੂਰੀ ਤਰ੍ਹਾਂ ਮੁਫ਼ਤ ਹੈ, ਇਸ ਵਿੱਚ ਕੋਈ ਇਸ਼ਤਿਹਾਰ, ਐਨਾਲਿਟਿਕਸ ਜਾਂ ਬੈਕਗ੍ਰਾਊਂਡ ਨੈੱਟਵਰਕ ਬੇਨਤੀਆਂ ਨਹੀਂ ਹਨ। ਇੰਟਰਨੈੱਟ ਸਿਰਫ਼ ਤੁਹਾਡੀ ਬੇਨਤੀ ਉੱਤੇ GitHub ਤੋਂ ਅੱਪਡੇਟ ਜਾਂਚਣ ਅਤੇ ਡਾਊਨਲੋਡ ਕਰਨ ਲਈ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ। ਬੱਗ ਰਿਪੋਰਟਾਂ ਲੋਕਲ ਤੌਰ ਤੇ ਬਣਦੀਆਂ ਹਨ ਅਤੇ ਸਿਰਫ਼ ਤੁਹਾਡੀ ਸਹਿਮਤੀ ਨਾਲ ਸਾਂਝੀਆਂ ਹੁੰਦੀਆਂ ਹਨ। ਰਿਕਾਰਡਿੰਗਾਂ, ਸਕ੍ਰੀਨਸ਼ਾਟ ਅਤੇ ਸੈਟਿੰਗਾਂ ਸਿਰਫ਼ ਡਿਵਾਈਸ ਤੇ ਰਹਿੰਦੀਆਂ ਹਨ (ਕਲਾਊਡ ਬੈਕਅੱਪ ਬੰਦ ਹੈ)।</string>
     <string name="no_errors">ਹੁਣ ਤੱਕ ਕੋਈ ਤਰੁੱਟੀ ਨਹੀਂ</string>
     <string name="reset_sub">ਰਿਕਾਰਡਿੰਗਾਂ ਸੁਰੱਖਿਅਤ ਰਹਿਣਗੀਆਂ</string>
     <string name="fps_screen">%1$d FPS — ਸਕ੍ਰੀਨ ਵੱਧ ਤੋਂ ਵੱਧ %2$d Hz ਦਿਖਾਉਂਦੀ ਹੈ, ਇਸ ਤੋਂ ਵੱਧ ਨਵੇਂ ਫ਼੍ਰੇਮ ਨਹੀਂ ਹੋਣਗੇ</string>
@@ -523,6 +523,7 @@
     <string name="full_report">ਰਿਪੋਰਟ ਕਾਪੀ ਕਰੋ</string>
     <string name="full_report_sub">ਮਾਡਲ, ਫ਼ਰਮਵੇਅਰ, ਐਨਕੋਡਰ, ਫ਼ੋਨ ਜਾਂਚ ਅਤੇ ਆਖ਼ਰੀ 5 ਰਿਕਾਰਡਿੰਗਾਂ, ਖ਼ਰਾਬੀ ਸੁਲਝਾਉਣ ਲਈ</string>
     <string name="full_report_look">ਇਹੀ ਪੂਰਾ ਟੈਕਸਟ ਹੈ। ਐਪ ਆਪਣੇ ਆਪ ਕੁਝ ਨਹੀਂ ਭੇਜਦੀ; ਇੱਥੇ ਫ਼ਾਈਲਾਂ ਜਾਂ ਐਪਾਂ ਦੇ ਕੋਈ ਨਾਂ ਨਹੀਂ ਹਨ</string>
+    <string name="bug_note_hint">ਦੱਸੋ ਕਿ ਕੀ ਹੋਇਆ (ਵਿਕਲਪਿਕ)</string>
     <string name="fw_autostart">ਆਟੋਸਟਾਰਟ</string>
     <string name="fw_background">ਬੈਕਗ੍ਰਾਊਂਡ ਵਿੱਚ ਕੰਮ</string>
     <string name="fw_battery">ਬਿਨਾਂ ਸੀਮਾ ਬੈਟਰੀ</string>
@@ -815,8 +816,8 @@
     <string name="upd_hub_offline">v%1$s · ਇੰਟਰਨੈੱਟ ਕਨੈਕਸ਼ਨ ਨਹੀਂ</string>
     <string name="upd_hub_tap_install">ਮੌਜੂਦਾ v%1$s · ਇੰਸਟਾਲ ਕਰਨ ਲਈ ਟੈਪ ਕਰੋ</string>
     <string name="upd_hub_offline_sub">ਐਪ ਪੂਰੀ ਤਰ੍ਹਾਂ ਆਫ਼ਲਾਈਨ ਕੰਮ ਕਰਦੀ ਹੈ</string>
-    <string name="ui_rotation">ਇੰਟਰਫੇਸ ਰੋਟੇਸ਼ਨ</string>
-    <string name="ui_rotation_hint">ਸਮਰਥਿਤ ਹੋਣ ਤੇ 0°, 90°, 180° ਅਤੇ 270° ਤੇ ਐਪ ਰੋਟੇਸ਼ਨ ਕੰਟਰੋਲ ਕਰਦਾ ਹੈ</string>
+    <string name="ui_rotation">ਆਟੋ-ਰੋਟੇਟ</string>
+    <string name="ui_rotation_hint">ਚਾਲੂ ਹੋਣ ਤੇ ਡਿਵਾਈਸ ਦੀ ਦਿਸ਼ਾ ਅਨੁਸਾਰ ਘੁੰਮਦਾ ਹੈ; ਬੰਦ ਹੋਣ ਤੇ ਮੌਜੂਦਾ ਦਿਸ਼ਾ ਰੱਖਦਾ ਹੈ (ਸਿਸਟਮ ਰੋਟੇਟ ਬਟਨ ਉਪਲਬਧ ਰਹਿੰਦਾ ਹੈ)</string>
     <string name="ui_rot_free">ਆਟੋਮੈਟਿਕ (ਮੁਕਤ 360°)</string>
     <string name="ui_rot_system">ਸਿਸਟਮ ਅਨੁਸਾਰ</string>
     <string name="ui_rot_portrait">ਸਿਰਫ਼ ਪੋਰਟਰੇਟ</string>

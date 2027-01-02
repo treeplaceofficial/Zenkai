@@ -276,7 +276,7 @@
     <string name="err_share_app">Nie udało się przygotować pliku</string>
     <string name="privacy">Prywatność</string>
     <string name="privacy_sub">Za darmo, bez reklam, analityki i ruchu w tle</string>
-    <string name="privacy_text">Zenkai jest całkowicie darmowy: bez reklam, zakupów i subskrypcji. Nie zbiera analityki ani nie uruchamia usług sieciowych w tle. Internet jest używany wyłącznie do sprawdzania nowych wersji w oficjalnym GitHub Releases oraz pobierania zweryfikowanych aktualizacji po kliknięciu „Pobierz”. Nagrania i zrzuty ekranu pozostają wyłącznie na Twoim telefonie. Mikrofon i kamera działają tylko podczas nagrywania, gdy je włączysz, a powiadomienie jest zawsze widoczne.</string>
+    <string name="privacy_text">Zenkai jest w pełni darmowy, bez reklam, analityki i zapytań sieciowych w tle. Internet służy wyłącznie do sprawdzania i pobierania aktualizacji z GitHub na Twoje wyraźne żądanie. Raporty błędów powstają lokalnie i są udostępniane tylko za Twoją zgodą. Nagrania, zrzuty ekranu i ustawienia pozostają wyłącznie na urządzeniu (kopia w chmurze wyłączona).</string>
     <string name="no_errors">Jak dotąd bez błędów</string>
     <string name="reset_sub">Nagrania pozostają</string>
     <string name="fps_screen">%1$d FPS — ekran wyświetla maks. %2$d Hz, nowych klatek nie będzie więcej</string>
@@ -526,6 +526,7 @@
     <string name="full_report">Kopiuj raport</string>
     <string name="full_report_sub">Model, nakładka, enkodery, wynik testu telefonu i 5 ostatnich nagrań — do analizy problemu</string>
     <string name="full_report_look">To cały tekst. Aplikacja nic sama nie wysyła; nie ma tu nazw plików ani aplikacji</string>
+    <string name="bug_note_hint">Opisz, co się stało (opcjonalnie)</string>
     <string name="fw_autostart">Automatyczne uruchamianie</string>
     <string name="fw_background">Praca w tle</string>
     <string name="fw_battery">Bateria bez ograniczeń</string>
@@ -818,8 +819,8 @@
     <string name="upd_hub_offline">v%1$s · Brak połączenia z internetem</string>
     <string name="upd_hub_tap_install">Obecna v%1$s · stuknij, aby zainstalować</string>
     <string name="upd_hub_offline_sub">Aplikacja działa całkowicie offline</string>
-    <string name="ui_rotation">Obrót interfejsu</string>
-    <string name="ui_rotation_hint">Określa, jak aplikacja obraca się w pozycjach 0°, 90°, 180° i 270°, tam gdzie jest to obsługiwane</string>
+    <string name="ui_rotation">Autoobracanie</string>
+    <string name="ui_rotation_hint">Włączone: obraca się z urządzeniem; wyłączone: zachowuje bieżącą orientację (systemowy przycisk obrotu pozostaje dostępny)</string>
     <string name="ui_rot_free">Automatyczny (swobodny 360°)</string>
     <string name="ui_rot_system">Jak w systemie</string>
     <string name="ui_rot_portrait">Tylko pionowo</string>

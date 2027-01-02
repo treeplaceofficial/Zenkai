@@ -264,7 +264,7 @@ with zipfile.ZipFile(apk_path, "r") as zf:
         if m_so:
             abi_libs.setdefault(m_so.group(1), set()).add(m_so.group(2))
     if abi_libs:
-        for required_abi in ("arm64-v8a", "armeabi-v7a"):
+        for required_abi in ("arm64-v8a", "armeabi-v7a", "x86", "x86_64"):
             if required_abi not in abi_libs:
                 fail(f"Missing required device ABI '{required_abi}' in APK lib/ (found: {sorted(abi_libs)})")
         ref_abi = next(iter(abi_libs))

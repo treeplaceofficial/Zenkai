@@ -276,7 +276,7 @@
     <string name="err_share_app">Faylni tayyorlab boʻlmadi</string>
     <string name="privacy">Maxfiylik</string>
     <string name="privacy_sub">Bepul, reklama, analitika va fon tarmogʻisiz</string>
-    <string name="privacy_text">Zenkai butunlay bepul: reklama, xarid va obunalarsiz. U analitika yigʻmaydi va fon rejimida tarmoq xizmatlarini ishga tushirmaydi. Internet faqat rasmiy GitHub Releases sahifasidan yangi versiyalarni tekshirish va siz «Yuklab olish» tugmasini bosganingizda tekshirilgan yangilanishlarni yuklab olish uchun ishlatiladi. Yozuvlar va skrinshotlar telefoningizda qoladi. Mikrofon va kamera faqat siz yoqqaningizda, yozuv paytida ishlaydi va bu haqda doim bildirishnoma koʻrinib turadi.</string>
+    <string name="privacy_text">Zenkai mutlaqo bepul, reklama, tahlil va fon tarmoq so\'rovlarisiz ishlaydi. Internet faqat sizning so\'rovingiz bilan GitHub\'dan yangilanishlarni tekshirish va yuklab olish uchun ishlatiladi. Xato hisobotlari mahalliy shakllanadi va faqat roziligingiz bilan ulashiladi. Yozuvlar, skrinshotlar va sozlamalar qurilmada qoladi (bulutli zaxira o\'chirilgan).</string>
     <string name="no_errors">Hozircha xatoliklar yoʻq</string>
     <string name="reset_sub">Yozuvlar saqlanib qoladi</string>
     <string name="fps_screen">%1$d FPS — ekran koʻpi bilan %2$d Gs koʻrsatadi, bundan koʻp yangi kadr boʻlmaydi</string>
@@ -524,6 +524,7 @@
     <string name="full_report">Hisobotni nusxalash</string>
     <string name="full_report_sub">Nosozlikni aniqlash uchun model, tizim qobigʻi, enkoderlar, telefon tekshiruvi va oxirgi 5 ta yozuv</string>
     <string name="full_report_look">Bu toʻliq matn. Ilova hech narsani oʻzicha yubormaydi; bu yerda fayl yoki ilova nomlari yoʻq</string>
+    <string name="bug_note_hint">Nima bo\'lganini yozing (ixtiyoriy)</string>
     <string name="fw_autostart">Avtoishga tushish</string>
     <string name="fw_background">Fon rejimida ishlash</string>
     <string name="fw_battery">Cheklovsiz batareya</string>
@@ -816,8 +817,8 @@
     <string name="upd_hub_offline">v%1$s · Internet aloqasi yoʻq</string>
     <string name="upd_hub_tap_install">Joriy v%1$s · oʻrnatish uchun bosing</string>
     <string name="upd_hub_offline_sub">Ilova toʻliq oflayn ishlaydi</string>
-    <string name="ui_rotation">Interfeys aylanishi</string>
-    <string name="ui_rotation_hint">Qoʻllab-quvvatlanadigan joylarda ilovaning 0°, 90°, 180° va 270° ga aylanishini boshqaradi</string>
+    <string name="ui_rotation">Avtoburish</string>
+    <string name="ui_rotation_hint">Yoqilganda qurilma holatiga ergashadi; o\'chirilganda joriy yo\'nalishni saqlaydi (tizim burish tugmasi ishlaydi)</string>
     <string name="ui_rot_free">Avtomatik (erkin 360°)</string>
     <string name="ui_rot_system">Tizim boʻyicha</string>
     <string name="ui_rot_portrait">Faqat vertikal</string>

@@ -275,7 +275,7 @@
     <string name="err_share_app">تعذّر تجهيز الملف</string>
     <string name="privacy">الخصوصية</string>
     <string name="privacy_sub">مجاني، بدون إعلانات أو تحليلات أو اتصال خلفي بالإنترنت</string>
-    <string name="privacy_text">تطبيق Zenkai مجاني بالكامل: بلا إعلانات أو مشتريات أو اشتراكات. لا يجمع أي تحليلات ولا يشغّل خدمات شبكة في الخلفية. يُستخدم الإنترنت فقط للتحقق من الإصدارات الرسمية على GitHub Releases وتنزيل التحديثات الموثّقة عند الضغط على «تنزيل». تبقى التسجيلات ولقطات الشاشة على هاتفك فقط. يعمل الميكروفون والكاميرا أثناء التسجيل فقط عندما تفعّلهما، ويظهر إشعار بذلك دائماً.</string>
+    <string name="privacy_text">Zenkai مجاني بالكامل بدون إعلانات أو تحليلات أو طلبات شبكة في الخلفية. يُستخدم الإنترنت فقط للتحقق من التحديثات وتنزيلها من GitHub عند طلبك الصريح. تُنشأ تقارير الأخطاء محلياً ولا تُشارك إلا بموافقتك (لا يوجد إرسال تلقائي لخادم). تبقى التسجيلات ولقطات الشاشة والإعدادات على جهازك فقط مع تعطيل النسخ الاحتياطي السحابي.</string>
     <string name="no_errors">لا توجد أخطاء حتى الآن</string>
     <string name="reset_sub">تبقى التسجيلات</string>
     <string name="fps_screen">%1$d إطار/ث — تعرض الشاشة %2$d هرتز كحد أقصى، ولن تكون هناك إطارات جديدة أكثر</string>
@@ -527,6 +527,7 @@
     <string name="full_report">نسخ التقرير</string>
     <string name="full_report_sub">الطراز وواجهة النظام والمرمّزات وفحص الهاتف وآخر 5 تسجيلات لتشخيص الأعطال</string>
     <string name="full_report_look">هذا هو النص بالكامل. لا يرسل التطبيق شيئاً من تلقاء نفسه؛ ولا توجد هنا أسماء ملفات أو تطبيقات</string>
+    <string name="bug_note_hint">صف ما حدث (اختياري)</string>
     <string name="fw_autostart">التشغيل التلقائي</string>
     <string name="fw_background">العمل في الخلفية</string>
     <string name="fw_battery">بطارية بلا قيود</string>
@@ -819,8 +820,8 @@
     <string name="upd_hub_offline">v%1$s · لا يوجد اتصال بالإنترنت</string>
     <string name="upd_hub_tap_install">الحالي v%1$s · اضغط للتثبيت</string>
     <string name="upd_hub_offline_sub">يعمل التطبيق بالكامل دون اتصال</string>
-    <string name="ui_rotation">تدوير الواجهة</string>
-    <string name="ui_rotation_hint">يتحكم في تدوير التطبيق بزاوية 0° و90° و180° و270° عند الدعم</string>
+    <string name="ui_rotation">التدوير التلقائي</string>
+    <string name="ui_rotation_hint">عند التفعيل يتبع اتجاه الجهاز؛ وعند الإيقاف يحافظ على الاتجاه الحالي مع بقاء زر التدوير بالنظام متاحاً</string>
     <string name="ui_rot_free">تلقائي (حر 360°)</string>
     <string name="ui_rot_system">حسب النظام</string>
     <string name="ui_rot_portrait">عمودي فقط</string>

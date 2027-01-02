@@ -108,7 +108,7 @@ fun ShotsScreen(
                 }
         }
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(108.dp),
+            columns = GridCells.Adaptive(180.dp),
             state = gridState,
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = if (wide) 32.dp else navBottom + com.zenkai.recorder.ui.FloatingDockBottomClearance),
             horizontalArrangement = Arrangement.spacedBy(6.dp),

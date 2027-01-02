@@ -253,7 +253,7 @@ fun VideosScreen(
             }
 
             LazyVerticalGrid(
-                GridCells.Adaptive(380.dp),
+                GridCells.Adaptive(260.dp),
                 Modifier.fillMaxSize(),
                 state = gridState,
                 contentPadding = PaddingValues(bottom = if (wide) 96.dp else navBottom + com.zenkai.recorder.ui.FloatingDockFabBottomClearance),

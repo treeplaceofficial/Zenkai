@@ -555,7 +555,6 @@ internal fun ViewerBottomHud(
     onSelectAudioTrack: (Tracks.Group) -> Unit,
     onToggleRepeat: () -> Unit,
     onToggleCrop: () -> Unit,
-    onToggleRotate: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -706,11 +705,6 @@ internal fun ViewerBottomHud(
                 label = stringResource(if (cropMode) R.string.player_crop else R.string.player_fit),
                 active = cropMode,
                 onClick = onToggleCrop,
-            )
-            HudToolButton(
-                icon = Icons.Rounded.ScreenRotation,
-                label = stringResource(R.string.player_rotate),
-                onClick = onToggleRotate,
             )
         }
     }

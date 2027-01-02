@@ -275,7 +275,7 @@
     <string name="err_share_app">Dosya hazırlanamadı</string>
     <string name="privacy">Gizlilik</string>
     <string name="privacy_sub">Ücretsiz, reklamsız, analiz veya arka plan ağı yok</string>
-    <string name="privacy_text">Zenkai tamamen ücretsizdir: reklam, satın alma veya abonelik yoktur. Analitik toplamaz ve arka planda ağ hizmeti çalıştırmaz. İnternet yalnızca resmi GitHub Releases üzerinden yeni sürümleri kontrol etmek ve «İndir» düğmesine bastığınızda doğrulanmış güncellemeleri indirmek için kullanılır. Kayıtlar ve ekran görüntüleri yalnızca telefonunuzda kalır. Mikrofon ve kamera yalnızca kayıt sırasında ve siz açtığınızda çalışır, bildirim her zaman görünür.</string>
+    <string name="privacy_text">Zenkai tamamen ücretsizdir; reklam, analiz ve arka plan ağ isteği içermez. İnternet yalnızca sizin isteğinizle GitHub üzerinden güncellemeleri kontrol etmek ve indirmek için kullanılır. Hata raporları yerel olarak hazırlanır ve yalnızca açık onayınızla paylaşılır. Kayıtlar, ekran görüntüleri ve ayarlar yalnızca cihazınızda kalır (bulut yedeği kapalı).</string>
     <string name="no_errors">Şimdiye kadar hata yok</string>
     <string name="reset_sub">Kayıtlar kalır</string>
     <string name="fps_screen">%1$d FPS — ekran en fazla %2$d Hz gösterir, daha fazla yeni kare olmaz</string>
@@ -523,6 +523,7 @@
     <string name="full_report">Raporu kopyala</string>
     <string name="full_report_sub">Hata çözümü için model, yazılım, kodlayıcılar, telefon testi ve son 5 kayıt</string>
     <string name="full_report_look">Metnin tamamı budur. Uygulama kendiliğinden hiçbir şey göndermez; dosya veya uygulama adı yoktur</string>
+    <string name="bug_note_hint">Ne olduğunu açıklayın (isteğe bağlı)</string>
     <string name="fw_autostart">Otomatik başlatma</string>
     <string name="fw_background">Arka planda çalışma</string>
     <string name="fw_battery">Sınırsız pil</string>
@@ -815,8 +816,8 @@
     <string name="upd_hub_offline">v%1$s · İnternet bağlantısı yok</string>
     <string name="upd_hub_tap_install">Mevcut v%1$s · yüklemek için dokunun</string>
     <string name="upd_hub_offline_sub">Uygulama tamamen çevrimdışı çalışır</string>
-    <string name="ui_rotation">Arayüz döndürme</string>
-    <string name="ui_rotation_hint">Desteklendiğinde 0°, 90°, 180° ve 270° döndürmeyi kontrol eder</string>
+    <string name="ui_rotation">Otomatik döndürme</string>
+    <string name="ui_rotation_hint">Açıkken cihaz yönünü takip eder; kapalıyken mevcut yönü korur (sistem döndürme düğmesi kullanılabilir)</string>
     <string name="ui_rot_free">Otomatik (serbest 360°)</string>
     <string name="ui_rot_system">Sistem gibi</string>
     <string name="ui_rot_portrait">Yalnızca dikey</string>

@@ -275,7 +275,7 @@
     <string name="err_share_app">ফাইল প্রস্তুত করা যায়নি</string>
     <string name="privacy">গোপনীয়তা</string>
     <string name="privacy_sub">বিনামূল্যে, কোনো বিজ্ঞাপন, অ্যানালিটিক্স বা ব্যাকগ্রাউন্ড নেটওয়ার্ক নেই</string>
-    <string name="privacy_text">Zenkai সম্পূর্ণ বিনামূল্যে: কোনো বিজ্ঞাপন, ক্রয় বা সাবস্ক্রিপশন নেই। এটি কোনো অ্যানালিটিক্স সংগ্রহ করে না এবং ব্যাকগ্রাউন্ড নেটওয়ার্ক সার্ভিস চালায় না। ইন্টারনেট শুধুমাত্র অফিসিয়াল GitHub Releases-এ নতুন সংস্করণ পরীক্ষা করতে এবং আপনি «ডাউনলোড» ট্যাপ করলে যাচাইকৃত আপডেট ডাউনলোড করতে ব্যবহৃত হয়। রেকর্ডিং ও স্ক্রিনশট কেবল আপনার ফোনেই থাকে। আপনি চালু করলে কেবল রেকর্ডিং চলাকালীন মাইক্রোফোন ও ক্যামেরা কাজ করে এবং সবসময় নোটিফিকেশন দেখায়।</string>
+    <string name="privacy_text">Zenkai সম্পূর্ণ বিনামূল্যে, এতে কোনো বিজ্ঞাপন, অ্যানালিটিক্স বা ব্যাকগ্রাউন্ড নেটওয়ার্ক অনুরোধ নেই। ইন্টারনেট শুধুমাত্র আপনার অনুরোধে GitHub থেকে আপডেট পরীক্ষা ও ডাউনলোডের জন্য ব্যবহৃত হয়। বাগ রিপোর্ট স্থানীয়ভাবে তৈরি হয় এবং কেবল আপনার সম্মতিতে শেয়ার করা যায়। রেকর্ডিং, স্ক্রিনশট ও সেটিংস কেবল আপনার ডিভাইসেই থাকে (ক্লাউড ব্যাকআপ বন্ধ)।</string>
     <string name="no_errors">এখন পর্যন্ত কোনো ত্রুটি নেই</string>
     <string name="reset_sub">রেকর্ডিংগুলো থেকে যাবে</string>
     <string name="fps_screen">%1$d FPS — স্ক্রিন সর্বোচ্চ %2$d Hz দেখায়, এর বেশি নতুন ফ্রেম হবে না</string>
@@ -523,6 +523,7 @@
     <string name="full_report">প্রতিবেদন কপি করুন</string>
     <string name="full_report_sub">ব্যর্থতা বুঝতে মডেল, ফার্মওয়্যার, এনকোডার, ফোন পরীক্ষা ও শেষ ৫টি রেকর্ডিং</string>
     <string name="full_report_look">এটি সম্পূর্ণ লেখা। অ্যাপ নিজে থেকে কিছু পাঠায় না; এতে ফাইল বা অ্যাপের কোনো নাম নেই</string>
+    <string name="bug_note_hint">কী ঘটেছে তা লিখুন (ঐচ্ছিক)</string>
     <string name="fw_autostart">অটোস্টার্ট</string>
     <string name="fw_background">ব্যাকগ্রাউন্ডে কাজ</string>
     <string name="fw_battery">সীমাহীন ব্যাটারি</string>
@@ -815,8 +816,8 @@
     <string name="upd_hub_offline">v%1$s · ইন্টারনেট সংযোগ নেই</string>
     <string name="upd_hub_tap_install">বর্তমান v%1$s · ইনস্টল করতে ট্যাপ করুন</string>
     <string name="upd_hub_offline_sub">অ্যাপটি সম্পূর্ণ অফলাইনে কাজ করে</string>
-    <string name="ui_rotation">ইন্টারফেস ঘূর্ণন</string>
-    <string name="ui_rotation_hint">সমর্থিত হলে 0°, 90°, 180° এবং 270° কোণে অ্যাপ ঘূর্ণন নিয়ন্ত্রণ করে</string>
+    <string name="ui_rotation">স্বয়ংক্রিয় ঘূর্ণন</string>
+    <string name="ui_rotation_hint">চালু থাকলে ডিভাইসের অবস্থান অনুসরণ করে; বন্ধ থাকলে বর্তমান ওরিয়েন্টেশন ধরে রাখে (সিস্টেম ঘূর্ণন বোতাম কাজ করে)</string>
     <string name="ui_rot_free">স্বয়ংক্রিয় (মুক্ত 360°)</string>
     <string name="ui_rot_system">সিস্টেম অনুযায়ী</string>
     <string name="ui_rot_portrait">শুধুমাত্র পোর্ট্রেট</string>

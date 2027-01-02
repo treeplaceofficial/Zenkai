@@ -275,7 +275,7 @@
     <string name="err_share_app">Não foi possível preparar o arquivo</string>
     <string name="privacy">Privacidade</string>
     <string name="privacy_sub">Grátis, sem anúncios, telemetria ou rede em segundo plano</string>
-    <string name="privacy_text">O Zenkai é totalmente gratuito: sem anúncios, compras ou assinaturas. Não coleta análises nem executa serviços de rede em segundo plano. A internet é usada exclusivamente para verificar novas versões no GitHub Releases oficial e baixar atualizações verificadas quando você tocar em «Baixar». Gravações e capturas ficam apenas no seu celular. Microfone e câmera funcionam só durante a gravação, quando ativados por você, sempre com notificação visível.</string>
+    <string name="privacy_text">O Zenkai é totalmente gratuito, sem anúncios, telemetria ou conexões em segundo plano. A internet é usada somente para verificar e baixar atualizações do GitHub quando você solicitar. Relatórios de erro são gerados localmente e compartilhados apenas com seu consentimento explícito. Gravações, capturas e ajustes ficam no dispositivo (backup na nuvem desativado).</string>
     <string name="no_errors">Nenhum erro até agora</string>
     <string name="reset_sub">As gravações são mantidas</string>
     <string name="fps_screen">%1$d FPS — a tela mostra no máximo %2$d Hz, não haveria mais quadros novos</string>
@@ -523,6 +523,7 @@
     <string name="full_report">Copiar relatório</string>
     <string name="full_report_sub">Modelo, firmware, codificadores, teste do celular e últimas 5 gravações para investigar uma falha</string>
     <string name="full_report_look">Este é o texto completo. O app não envia nada sozinho; não há nomes de arquivos nem de apps aqui</string>
+    <string name="bug_note_hint">Descreva o que aconteceu (opcional)</string>
     <string name="fw_autostart">Início automático</string>
     <string name="fw_background">Trabalho em segundo plano</string>
     <string name="fw_battery">Bateria sem restrições</string>
@@ -815,8 +816,8 @@
     <string name="upd_hub_offline">v%1$s · Sem conexão com a internet</string>
     <string name="upd_hub_tap_install">Atual v%1$s · toque para instalar</string>
     <string name="upd_hub_offline_sub">O app funciona totalmente offline</string>
-    <string name="ui_rotation">Rotação da interface</string>
-    <string name="ui_rotation_hint">Controla a rotação em 0°, 90°, 180° e 270° quando suportado</string>
+    <string name="ui_rotation">Rotação automática</string>
+    <string name="ui_rotation_hint">Ativado: acompanha a orientação do dispositivo; desativado: mantém a orientação atual (botão de rotação do sistema disponível)</string>
     <string name="ui_rot_free">Automático (livre 360°)</string>
     <string name="ui_rot_system">Seguir sistema</string>
     <string name="ui_rot_portrait">Somente retrato</string>

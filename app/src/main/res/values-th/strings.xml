@@ -275,7 +275,7 @@
     <string name="err_share_app">ไม่สามารถเตรียมไฟล์ได้</string>
     <string name="privacy">ความเป็นส่วนตัว</string>
     <string name="privacy_sub">ฟรี ไม่มีโฆษณา ไม่เก็บสถิติ และไม่ใช้เครือข่ายเบื้องหลัง</string>
-    <string name="privacy_text">Zenkai ใช้งานได้ฟรีทั้งหมด ไม่มีโฆษณา การซื้อ หรือการสมัครสมาชิก ไม่เก็บข้อมูลวิเคราะห์และไม่รันบริการเครือข่ายเบื้องหลัง อินเทอร์เน็ตใช้เพื่อตรวจสอบเวอร์ชันใหม่บน GitHub Releases อย่างเป็นทางการและดาวน์โหลดอัปเดตที่ตรวจสอบแล้วเมื่อคุณแตะ «ดาวน์โหลด» เท่านั้น วิดีโอและภาพหน้าจอจะอยู่ในเครื่องของคุณเสมอ ไมโครโฟนและกล้องจะทำงานเฉพาะขณะบันทึกเมื่อคุณเปิดใช้งาน และแสดงการแจ้งเตือนตลอดเวลา</string>
+    <string name="privacy_text">Zenkai ใช้งานฟรีทั้งหมด ไม่มีโฆษณา ไม่มีการเก็บสถิติ และไม่มีการเชื่อมต่อเบื้องหลัง อินเทอร์เน็ตใช้เฉพาะเมื่อคุณสั่งตรวจสอบและดาวน์โหลดอัปเดตจาก GitHub เท่านั้น รายงานข้อผิดพลาดสร้างในเครื่องและแชร์เฉพาะเมื่อคุณยินยอม วิดีโอ ภาพหน้าจอ และการตั้งค่าจะอยู่บนเครื่องเท่านั้น (ปิดการสำรองข้อมูลบนคลาวด์)</string>
     <string name="no_errors">ยังไม่มีข้อผิดพลาด</string>
     <string name="reset_sub">วิดีโอที่บันทึกไว้จะยังคงอยู่</string>
     <string name="fps_screen">%1$d FPS — หน้าจอแสดงผลสูงสุด %2$d Hz จึงไม่มีเฟรมใหม่มากกว่านั้น</string>
@@ -523,6 +523,7 @@
     <string name="full_report">คัดลอกรายงาน</string>
     <string name="full_report_sub">รุ่นเครื่อง เฟิร์มแวร์ ตัวเข้ารหัส ผลตรวจสอบเครื่อง และการบันทึก 5 ครั้งล่าสุด เพื่อช่วยแก้ปัญหา</string>
     <string name="full_report_look">นี่คือข้อความทั้งหมด แอปไม่ส่งอะไรออกไปเอง และไม่มีชื่อไฟล์หรือชื่อแอปอยู่ในนี้</string>
+    <string name="bug_note_hint">อธิบายสิ่งที่เกิดขึ้น (ไม่บังคับ)</string>
     <string name="fw_autostart">เริ่มทำงานอัตโนมัติ</string>
     <string name="fw_background">ทำงานในพื้นหลัง</string>
     <string name="fw_battery">แบตเตอรี่ไม่จำกัด</string>
@@ -815,8 +816,8 @@
     <string name="upd_hub_offline">v%1$s · ไม่มีการเชื่อมต่ออินเทอร์เน็ต</string>
     <string name="upd_hub_tap_install">ปัจจุบัน v%1$s · แตะเพื่อติดตั้ง</string>
     <string name="upd_hub_offline_sub">แอปทำงานแบบออฟไลน์ได้ทั้งหมด</string>
-    <string name="ui_rotation">การหมุนหน้าจอ</string>
-    <string name="ui_rotation_hint">ควบคุมการหมุนแอปที่ 0°, 90°, 180° และ 270° เมื่ออุปกรณ์รองรับ</string>
+    <string name="ui_rotation">หมุนหน้าจออัตโนมัติ</string>
+    <string name="ui_rotation_hint">เมื่อเปิดจะหมุนตามเครื่อง เมื่อปิดจะคงแนวเดิมไว้ (ปุ่มหมุนของระบบยังใช้งานได้)</string>
     <string name="ui_rot_free">อัตโนมัติ (อิสระ 360°)</string>
     <string name="ui_rot_system">ตามระบบ</string>
     <string name="ui_rot_portrait">แนวตั้งเท่านั้น</string>

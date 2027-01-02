@@ -230,4 +230,27 @@ class EnterpriseMediaEngineTest {
         assertTrue("Active p99 must stay <= 9.50 ms", r.activeP99Ms <= 9.50)
         assertEquals(120.0, r.activeAvgFps, 0.5)
     }
+
+    // ---- Section 4 & 11: 7-State Capability Model & 2-State Auto-rotate ----
+
+    @Test
+    fun capabilityStatusCoversAllSevenRequiredHardwareStates() {
+        assertEquals(7, DeviceCapabilitiesRepository.CapabilityStatus.entries.size)
+        val names = DeviceCapabilitiesRepository.CapabilityStatus.entries.map { it.name }.toSet()
+        assertTrue("SUPPORTED" in names)
+        assertTrue("UNSUPPORTED" in names)
+        assertTrue("RESTRICTED_BY_OS" in names)
+        assertTrue("RESTRICTED_BY_OEM" in names)
+        assertTrue("REQUIRES_PERMISSION" in names)
+        assertTrue("TEMPORARILY_UNAVAILABLE" in names)
+        assertTrue("UNKNOWN_NOT_TESTED" in names)
+    }
+
+    @Test
+    fun uiAutoRotateHasStrictlyTwoStatesWithLegacyMigration() {
+        assertTrue(Prefs(uiRotation = Prefs.UI_ROTATION_AUTO).uiAutoRotate)
+        assertTrue(Prefs(uiRotation = Prefs.UI_ROTATION_SYSTEM).uiAutoRotate)
+        assertFalse(Prefs(uiRotation = Prefs.UI_ROTATION_LOCKED).uiAutoRotate)
+        assertFalse(Prefs(uiRotation = Prefs.UI_ROTATION_PORTRAIT).uiAutoRotate)
+    }
 }

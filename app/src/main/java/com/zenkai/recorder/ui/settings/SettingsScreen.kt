@@ -384,19 +384,13 @@ private fun Look() {
         }
         if (Build.VERSION.SDK_INT >= 31) SwitchRow(Icons.Outlined.Palette, stringResource(R.string.dynamic), stringResource(R.string.dynamic_hint), p.dynamic) { v -> save { it.copy(dynamic = v) } }
         IconPicker(p)
-        val rotOptions = listOf(
-            stringResource(R.string.ui_rot_free),
-            stringResource(R.string.ui_rot_system),
-            stringResource(R.string.ui_rot_portrait),
-        )
-        ChoiceRow(
+        SwitchRow(
             icon = Icons.Outlined.ScreenRotation,
             title = stringResource(R.string.ui_rotation),
-            options = rotOptions,
-            selected = p.uiRotation.coerceIn(0, 2),
             sub = stringResource(R.string.ui_rotation_hint),
-        ) { idx ->
-            save { it.copy(uiRotation = idx) }
+            checked = p.uiAutoRotate,
+        ) { enabled ->
+            save { it.copy(uiRotation = if (enabled) Prefs.UI_ROTATION_AUTO else Prefs.UI_ROTATION_LOCKED) }
         }
         val sysLangLabel = stringResource(R.string.theme_system)
         val langOptions = remember(sysLangLabel) { listOf(sysLangLabel) + com.zenkai.recorder.core.LocaleHelper.SUPPORTED.map { it.nativeName } }
